@@ -41,7 +41,7 @@ export interface Rotation {
   id: string
   propertyId: string
   arrivalId: string
-  departureId: string
+  departureId?: string
 }
 
 export type MissionStatus = 'to_assign' | 'proposed' | 'accepted' | 'done'
