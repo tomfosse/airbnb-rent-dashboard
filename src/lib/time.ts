@@ -3,7 +3,7 @@ const MINUTE = 60_000
 const formatters = new Map<string, Intl.DateTimeFormat>()
 
 function formatterFor(timeZone: string, options: Intl.DateTimeFormatOptions) {
-  const key = JSON.stringify(options)
+  const key = `${timeZone}|${JSON.stringify(options)}`
   let format = formatters.get(key)
   if (!format) {
     format = new Intl.DateTimeFormat('fr-FR', { timeZone, ...options })
