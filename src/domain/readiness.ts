@@ -79,8 +79,8 @@ export function evaluateReadiness({ checkIn, missions, incidents, now }: Rotatio
 
   let status: Readiness = 'planned'
   if (pending.length === 0 && blockingIncidents.length === 0) status = 'ready'
-  else if (organizeCauses.length > 0) status = 'to_organize'
   else if (riskCauses.length > 0) status = 'at_risk'
+  else if (organizeCauses.length > 0) status = 'to_organize'
 
   return { status, causes: [...riskCauses, ...organizeCauses] }
 }
