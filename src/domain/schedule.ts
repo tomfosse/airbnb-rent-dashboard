@@ -1,4 +1,4 @@
-import { addMinutes, isBefore } from '../lib/time'
+import { addMinutes, isBefore, minutesBetween } from '../lib/time'
 import type { Mission } from './types'
 
 export const SAFETY_MARGIN_MINUTES = 30
@@ -47,5 +47,5 @@ export function preparationMargin(checkIn: string, missions: Mission[]): Prepara
   )
   const deadline = preparationDeadline(checkIn)
 
-  return { kind: 'known', minutes: Date.parse(deadline) - Date.parse(end), deadline, end, steps }
+  return { kind: 'known', minutes: minutesBetween(end, deadline), deadline, end, steps }
 }
