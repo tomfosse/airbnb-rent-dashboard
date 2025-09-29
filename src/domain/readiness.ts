@@ -1,6 +1,7 @@
-import { isBefore } from '../lib/time'
-import { missionDue } from './schedule'
-import type { Incident, Mission } from './types'
+import { formatDuration, isBefore } from '../lib/time'
+import { missionDue, preparationDeadline, preparationMargin } from './schedule'
+import type { PreparationMargin } from './schedule'
+import type { Incident, IncidentKind, Mission } from './types'
 
 export type Readiness = 'ready' | 'at_risk' | 'to_organize' | 'planned'
 
@@ -11,6 +12,14 @@ export const readinessLabels: Record<Readiness, string> = {
   planned: 'Planifié',
 }
 
+export const blockingLabels: Record<IncidentKind, string> = {
+  access: 'Accès bloqué',
+  damage: 'Dégât à vérifier',
+  water: 'Fuite d’eau',
+  supplies: 'Linge ou fournitures manquants',
+  other: 'Incident bloquant',
+}
+
 export type CauseCode =
   | 'blocking_incident'
   | 'overdue'
@@ -19,11 +28,27 @@ export type CauseCode =
   | 'no_slot'
   | 'awaiting_confirmation'
 
+const urgency: Record<CauseCode, number> = {
+  blocking_incident: 0,
+  overdue: 1,
+  late_finish: 2,
+  unassigned: 3,
+  no_slot: 4,
+  awaiting_confirmation: 5,
+}
+
 export interface Cause {
   code: CauseCode
   label: string
   missionId?: string
   incidentId?: string
+}
+
+export interface RotationReadiness {
+  status: Readiness
+  causes: Cause[]
+  deadline: string
+  margin: PreparationMargin
 }
 
 interface RotationSnapshot {
@@ -50,15 +75,26 @@ function organizeCause(mission: Mission): Cause | null {
   return null
 }
 
-export function evaluateReadiness({ checkIn, missions, incidents, now }: RotationSnapshot) {
+export function isRiskCause(cause: Cause) {
+  return urgency[cause.code] <= urgency.late_finish
+}
+
+export function evaluateReadiness({
+  checkIn,
+  missions,
+  incidents,
+  now,
+}: RotationSnapshot): RotationReadiness {
   const pending = missions.filter((mission) => mission.required && mission.status !== 'done')
   const blockingIncidents = incidents.filter((incident) => incident.blocking && !incident.closedAt)
+  const margin = preparationMargin(checkIn, missions)
+  const deadline = preparationDeadline(checkIn)
 
-  const riskCauses: Cause[] = [
+  const causes: Cause[] = [
     ...blockingIncidents.map(
       (incident): Cause => ({
         code: 'blocking_incident',
-        label: 'Incident bloquant',
+        label: blockingLabels[incident.kind],
         incidentId: incident.id,
       }),
     ),
@@ -71,16 +107,22 @@ export function evaluateReadiness({ checkIn, missions, incidents, now }: Rotatio
           missionId: mission.id,
         }),
       ),
+    ...pending.map(organizeCause).filter((cause): cause is Cause => cause !== null),
   ]
 
-  const organizeCauses = pending
-    .map(organizeCause)
-    .filter((cause): cause is Cause => cause !== null)
+  if (margin.kind === 'known' && margin.minutes < 0) {
+    causes.push({
+      code: 'late_finish',
+      label: `Préparation terminée ${formatDuration(margin.minutes)} après l’heure limite`,
+    })
+  }
+
+  causes.sort((a, b) => urgency[a.code] - urgency[b.code])
 
   let status: Readiness = 'planned'
   if (pending.length === 0 && blockingIncidents.length === 0) status = 'ready'
-  else if (riskCauses.length > 0) status = 'at_risk'
-  else if (organizeCauses.length > 0) status = 'to_organize'
+  else if (causes.some(isRiskCause)) status = 'at_risk'
+  else if (causes.length > 0) status = 'to_organize'
 
-  return { status, causes: [...riskCauses, ...organizeCauses] }
+  return { status, causes, deadline, margin }
 }
