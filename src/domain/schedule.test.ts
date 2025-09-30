@@ -34,6 +34,15 @@ describe('preparationMargin', () => {
     expect(margin).toMatchObject({ kind: 'known', minutes: -25 })
   })
 
+  it('pushes the inspection back when the cleaning runs late', () => {
+    const lateCleaning = [
+      step('Ménage', 1, '11:30', '14:20'),
+      step('Contrôle', 2, '14:10', '14:25'),
+    ]
+    const margin = preparationMargin(at('15:00'), lateCleaning)
+    expect(margin).toMatchObject({ kind: 'known', minutes: -5 })
+  })
+
   it('is unknown when a required step has no slot', () => {
     const margin = preparationMargin(at('15:00'), [...loftPrado, step('Accès', 3, null, null)])
     expect(margin.kind).toBe('unknown')

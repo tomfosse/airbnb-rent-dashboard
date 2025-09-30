@@ -1,4 +1,4 @@
-import { addMinutes, isBefore, minutesBetween } from '../lib/time'
+import { addMinutes, minutesBetween } from '../lib/time'
 import type { Mission } from './types'
 
 export const SAFETY_MARGIN_MINUTES = 30
@@ -28,6 +28,21 @@ function hasSlot(mission: Mission): mission is ScheduledMission {
   return mission.start !== null && mission.end !== null
 }
 
+function chainSteps(missions: ScheduledMission[]): PlannedStep[] {
+  let previousEnd = Number.NEGATIVE_INFINITY
+  return missions.map((mission) => {
+    const slotStart = Date.parse(mission.start)
+    const duration = Date.parse(mission.end) - slotStart
+    const start = Math.max(slotStart, previousEnd)
+    previousEnd = start + duration
+    return {
+      mission,
+      start: new Date(start).toISOString(),
+      end: new Date(previousEnd).toISOString(),
+    }
+  })
+}
+
 export function preparationMargin(checkIn: string, missions: Mission[]): PreparationMargin {
   const remaining = missions
     .filter((mission) => mission.required && mission.status !== 'done')
@@ -38,13 +53,8 @@ export function preparationMargin(checkIn: string, missions: Mission[]): Prepara
   const missing = remaining.filter((mission) => !hasSlot(mission))
   if (missing.length > 0) return { kind: 'unknown', missing }
 
-  const steps = remaining
-    .filter(hasSlot)
-    .map((mission) => ({ mission, start: mission.start, end: mission.end }))
-  const end = steps.reduce(
-    (latest, step) => (isBefore(latest, step.end) ? step.end : latest),
-    steps[0].end,
-  )
+  const steps = chainSteps(remaining.filter(hasSlot))
+  const end = steps[steps.length - 1].end
   const deadline = preparationDeadline(checkIn)
 
   return { kind: 'known', minutes: minutesBetween(end, deadline), deadline, end, steps }
