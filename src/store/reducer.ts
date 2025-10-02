@@ -1,0 +1,117 @@
+import type { HistoryEvent, Mission, RelaisState } from '../domain/types'
+import { addMinutes, formatDay, formatHour } from '../lib/time'
+
+export type RelaisAction =
+  | {
+      type: 'mission/assign'
+      missionId: string
+      assigneeId: string
+      start: string
+      end: string
+      due: string | null
+      actorId: string
+    }
+  | { type: 'mission/accept'; missionId: string; actorId: string }
+  | { type: 'mission/decline'; missionId: string; actorId: string }
+  | { type: 'mission/complete'; missionId: string; actorId: string }
+  | { type: 'demo/reset'; state: RelaisState }
+
+type NewEvent = Omit<HistoryEvent, 'id' | 'at'>
+
+function personName(state: RelaisState, personId: string) {
+  return state.people.find((person) => person.id === personId)?.name ?? 'Personne inconnue'
+}
+
+function timeZoneOf(state: RelaisState, rotationId: string) {
+  const rotation = state.rotations.find((item) => item.id === rotationId)
+  const property = state.properties.find((item) => item.id === rotation?.propertyId)
+  return property?.timeZone ?? 'Europe/Paris'
+}
+
+function slotLabel(state: RelaisState, mission: Mission) {
+  if (!mission.start || !mission.end) return 'Sans créneau'
+  const timeZone = timeZoneOf(state, mission.rotationId)
+  return `${formatDay(mission.start, timeZone)} · ${formatHour(mission.start, timeZone)} – ${formatHour(mission.end, timeZone)}`
+}
+
+function findMission(state: RelaisState, missionId: string) {
+  const mission = state.missions.find((item) => item.id === missionId)
+  if (!mission) throw new Error(`Unknown mission ${missionId}`)
+  return mission
+}
+
+function updateMission(state: RelaisState, missionId: string, patch: Partial<Mission>) {
+  return {
+    ...state,
+    missions: state.missions.map((mission) =>
+      mission.id === missionId ? { ...mission, ...patch } : mission,
+    ),
+  }
+}
+
+function record(state: RelaisState, event: NewEvent): RelaisState {
+  const at = addMinutes(state.clock, 1)
+  return {
+    ...state,
+    clock: at,
+    history: [...state.history, { ...event, id: `evt-${state.history.length + 1}`, at }],
+  }
+}
+
+export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisState {
+  switch (action.type) {
+    case 'mission/assign': {
+      const next = updateMission(state, action.missionId, {
+        assigneeId: action.assigneeId,
+        start: action.start,
+        end: action.end,
+        due: action.due,
+        status: action.assigneeId === action.actorId ? 'accepted' : 'proposed',
+      })
+      const mission = findMission(next, action.missionId)
+      return record(next, {
+        rotationId: mission.rotationId,
+        action: 'mission_assigned',
+        actorId: action.actorId,
+        summary: `${mission.label} proposé à ${personName(state, action.assigneeId)}`,
+        after: slotLabel(next, mission),
+      })
+    }
+    case 'mission/accept': {
+      const mission = findMission(state, action.missionId)
+      return record(updateMission(state, mission.id, { status: 'accepted' }), {
+        rotationId: mission.rotationId,
+        action: 'mission_accepted',
+        actorId: action.actorId,
+        summary: `${mission.label} accepté par ${personName(state, action.actorId)}`,
+      })
+    }
+    case 'mission/decline': {
+      const mission = findMission(state, action.missionId)
+      const next = updateMission(state, mission.id, {
+        assigneeId: null,
+        start: null,
+        end: null,
+        status: 'to_assign',
+      })
+      return record(next, {
+        rotationId: mission.rotationId,
+        action: 'mission_declined',
+        actorId: action.actorId,
+        summary: `${mission.label} refusé par ${personName(state, action.actorId)}`,
+        before: slotLabel(state, mission),
+      })
+    }
+    case 'mission/complete': {
+      const mission = findMission(state, action.missionId)
+      return record(updateMission(state, mission.id, { status: 'done' }), {
+        rotationId: mission.rotationId,
+        action: 'mission_done',
+        actorId: action.actorId,
+        summary: `${mission.label} terminé par ${personName(state, action.actorId)}`,
+      })
+    }
+    case 'demo/reset':
+      return action.state
+  }
+}

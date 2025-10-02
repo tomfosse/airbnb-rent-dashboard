@@ -1,5 +1,6 @@
 import type {
   Booking,
+  HistoryEvent,
   Incident,
   Mission,
   Person,
@@ -11,7 +12,8 @@ import type {
 
 export const DEMO_DAY = '2025-10-17'
 
-const oct = (day: number, time: string) => `2025-10-${String(day).padStart(2, '0')}T${time}:00+02:00`
+const oct = (day: number, time: string) =>
+  `2025-10-${String(day).padStart(2, '0')}T${time}:00+02:00`
 
 const standardSteps: StepTemplate[] = [
   { kind: 'cleaning', label: 'Ménage', required: true, durationMinutes: 90 },
@@ -189,7 +191,8 @@ const missions: Mission[] = [
     end: oct(17, '12:45'),
     due: null,
     status: 'accepted',
-    instructions: 'Draps et serviettes dans le placard du couloir. Sortir les poubelles en partant.',
+    instructions:
+      'Draps et serviettes dans le placard du couloir. Sortir les poubelles en partant.',
   },
   {
     id: 'm-studio-inspection',
@@ -376,6 +379,68 @@ const incidents: Incident[] = [
   },
 ]
 
+const history: HistoryEvent[] = [
+  {
+    id: 'evt-1',
+    rotationId: 'rot-studio-1017',
+    action: 'mission_assigned',
+    actorId: 'nora',
+    at: oct(15, '18:20'),
+    summary: 'Ménage proposé à Lucie Marchetti',
+    after: 'ven. 17 oct. · 11 h 15 – 12 h 45',
+  },
+  {
+    id: 'evt-2',
+    rotationId: 'rot-studio-1017',
+    action: 'mission_accepted',
+    actorId: 'lucie',
+    at: oct(15, '19:02'),
+    summary: 'Ménage accepté par Lucie Marchetti',
+  },
+  {
+    id: 'evt-3',
+    rotationId: 'rot-julien-1017',
+    action: 'mission_done',
+    actorId: 'lucie',
+    at: oct(16, '15:34'),
+    summary: 'Ménage terminé par Lucie Marchetti',
+  },
+  {
+    id: 'evt-4',
+    rotationId: 'rot-julien-1017',
+    action: 'mission_done',
+    actorId: 'nora',
+    at: oct(16, '16:27'),
+    summary: 'Accès voyageur vérifié terminé par Nora Benali',
+  },
+  {
+    id: 'evt-5',
+    rotationId: 'rot-vallon-1018',
+    action: 'mission_assigned',
+    actorId: 'nora',
+    at: oct(17, '08:50'),
+    summary: 'Ménage proposé à Lucie Marchetti',
+    after: 'ven. 17 oct. · 14 h 30 – 16 h 30',
+  },
+  {
+    id: 'evt-6',
+    rotationId: 'rot-studio-1017',
+    action: 'incident_reported',
+    actorId: 'lucie',
+    at: oct(17, '09:05'),
+    summary: 'Accès bloqué signalé par Lucie Marchetti',
+    after: 'Bloquant',
+  },
+  {
+    id: 'evt-7',
+    rotationId: 'rot-loft-1017',
+    action: 'mission_done',
+    actorId: 'yanis',
+    at: oct(17, '09:12'),
+    summary: 'Accès voyageur vérifié terminé par Yanis Ferhat',
+  },
+]
+
 const seed: RelaisState = {
   clock: oct(17, '09:40'),
   people,
@@ -384,6 +449,7 @@ const seed: RelaisState = {
   rotations,
   missions,
   incidents,
+  history,
 }
 
 export function createDemoState(): RelaisState {

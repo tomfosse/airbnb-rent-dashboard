@@ -76,6 +76,28 @@ export interface Incident {
   closedBy: string | null
 }
 
+export type HistoryAction =
+  | 'mission_assigned'
+  | 'mission_accepted'
+  | 'mission_declined'
+  | 'mission_done'
+  | 'incident_reported'
+  | 'incident_updated'
+  | 'incident_closed'
+  | 'arrival_changed'
+  | 'booking_cancelled'
+
+export interface HistoryEvent {
+  id: string
+  rotationId: string | null
+  action: HistoryAction
+  actorId: string
+  at: string
+  summary: string
+  before?: string
+  after?: string
+}
+
 export interface RelaisState {
   clock: string
   people: Person[]
@@ -84,4 +106,5 @@ export interface RelaisState {
   rotations: Rotation[]
   missions: Mission[]
   incidents: Incident[]
+  history: HistoryEvent[]
 }
