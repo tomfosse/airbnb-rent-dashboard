@@ -87,19 +87,19 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
       })
     }
     case 'mission/decline': {
-      const next = updateMission(state, action.missionId, {
+      const mission = findMission(state, action.missionId)
+      const next = updateMission(state, mission.id, {
         assigneeId: null,
         start: null,
         end: null,
         status: 'to_assign',
       })
-      const mission = findMission(next, action.missionId)
       return record(next, {
         rotationId: mission.rotationId,
         action: 'mission_declined',
         actorId: action.actorId,
         summary: `${mission.label} refusé par ${personName(state, action.actorId)}`,
-        before: slotLabel(next, mission),
+        before: slotLabel(state, mission),
       })
     }
     case 'mission/complete': {
