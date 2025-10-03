@@ -43,9 +43,14 @@ export function AppShell() {
               ))}
             </select>
           </label>
-          <button type="button" className="shell__reset" onClick={handleReset}>
+          <button
+            type="button"
+            className="shell__reset"
+            onClick={handleReset}
+            aria-label="Réinitialiser la démo"
+          >
             <RotateCcw size={16} aria-hidden="true" />
-            Réinitialiser la démo
+            <span>Réinitialiser la démo</span>
           </button>
         </div>
       </header>
