@@ -58,3 +58,47 @@
   margin: 0 auto;
   padding: var(--space-6) var(--space-5) var(--space-7);
 }
+
+.shell__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.shell__person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.85rem;
+  color: rgb(244 239 228 / 78%);
+}
+
+.shell__person select {
+  padding: 6px 10px;
+  border: 1px solid rgb(244 239 228 / 30%);
+  border-radius: var(--radius-sm);
+  background: rgb(255 255 255 / 8%);
+  color: var(--brand-ink);
+}
+
+.shell__person option {
+  color: var(--ink);
+}
+
+.shell__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgb(244 239 228 / 30%);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--brand-ink);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.shell__reset:hover {
+  background: rgb(255 255 255 / 8%);
+}
