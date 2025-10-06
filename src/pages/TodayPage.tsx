@@ -1,7 +1,8 @@
-import { StatusBadge } from '../components/StatusBadge'
-import { formatDay, formatHour } from '../lib/time'
+import { formatDay } from '../lib/time'
 import { upcomingArrivals } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
+import { ArrivalCard } from './today/ArrivalCard'
+import './TodayPage.css'
 
 export function TodayPage() {
   const { state, currentPerson } = useRelais()
@@ -9,13 +10,16 @@ export function TodayPage() {
 
   return (
     <section>
-      <p>{formatDay(state.clock, 'Europe/Paris')}</p>
-      <h1>Aujourd’hui</h1>
-      <ul>
-        {arrivals.map(({ rotation, property, arrival, readiness }) => (
-          <li key={rotation.id}>
-            {formatHour(arrival.checkIn, property.timeZone)} · {property.name}{' '}
-            <StatusBadge status={readiness.status} /> {readiness.causes[0]?.label}
+      <header className="today__header">
+        <div>
+          <p className="today__date">{formatDay(state.clock, 'Europe/Paris')}</p>
+          <h1>Aujourd’hui</h1>
+        </div>
+      </header>
+      <ul className="today__list">
+        {arrivals.map((view) => (
+          <li key={view.rotation.id}>
+            <ArrivalCard view={view} />
           </li>
         ))}
       </ul>
