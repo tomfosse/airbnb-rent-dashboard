@@ -1,0 +1,63 @@
+import { evaluateReadiness } from '../domain/readiness'
+import type { RotationReadiness } from '../domain/readiness'
+import type {
+  Booking,
+  Incident,
+  Mission,
+  Person,
+  Property,
+  RelaisState,
+  Rotation,
+} from '../domain/types'
+import { addMinutes, isBefore } from '../lib/time'
+
+export interface RotationView {
+  rotation: Rotation
+  property: Property
+  arrival: Booking
+  departure?: Booking
+  missions: Mission[]
+  incidents: Incident[]
+  readiness: RotationReadiness
+}
+
+export function buildRotationView(state: RelaisState, rotation: Rotation): RotationView | null {
+  const property = state.properties.find((item) => item.id === rotation.propertyId)
+  const arrival = state.bookings.find((booking) => booking.id === rotation.arrivalId)
+  if (!property || !arrival) return null
+
+  const departure = state.bookings.find((booking) => booking.id === rotation.departureId)
+  const missions = state.missions
+    .filter((mission) => mission.rotationId === rotation.id)
+    .sort((a, b) => a.order - b.order)
+  const incidents = state.incidents.filter((incident) => incident.rotationId === rotation.id)
+  const readiness = evaluateReadiness({
+    checkIn: arrival.checkIn,
+    missions,
+    incidents,
+    now: state.clock,
+  })
+
+  return { rotation, property, arrival, departure, missions, incidents, readiness }
+}
+
+export function canManageProperty(person: Person, propertyId: string) {
+  return person.role === 'host' || person.propertyIds.includes(propertyId)
+}
+
+export function rotationViews(state: RelaisState, person: Person) {
+  return state.rotations
+    .filter((rotation) => canManageProperty(person, rotation.propertyId))
+    .map((rotation) => buildRotationView(state, rotation))
+    .filter((view): view is RotationView => view !== null)
+}
+
+export function upcomingArrivals(state: RelaisState, person: Person, hours = 24) {
+  const until = addMinutes(state.clock, hours * 60)
+  return rotationViews(state, person).filter(
+    ({ arrival }) =>
+      arrival.status === 'confirmed' &&
+      !isBefore(arrival.checkIn, state.clock) &&
+      isBefore(arrival.checkIn, until),
+  )
+}
