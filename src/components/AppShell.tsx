@@ -1,0 +1,62 @@
+import { RotateCcw } from 'lucide-react'
+import { Link, NavLink, Outlet } from 'react-router-dom'
+import { roleLabels } from '../domain/labels'
+import { useRelais } from '../store/useRelais'
+import './AppShell.css'
+
+const links = [{ to: '/', label: 'Aujourd’hui', end: true }]
+
+export function AppShell() {
+  const { state, currentPerson, setCurrentPersonId, resetDemo } = useRelais()
+
+  function handleReset() {
+    if (window.confirm('Réinitialiser la démo ? Toutes les modifications seront perdues.')) {
+      resetDemo()
+    }
+  }
+
+  return (
+    <div className="shell">
+      <header className="shell__header">
+        <Link className="shell__brand" to="/">
+          <img src="/relais.svg" alt="" width={28} height={28} />
+          Relais
+        </Link>
+        <nav className="shell__nav" aria-label="Navigation principale">
+          {links.map((link) => (
+            <NavLink key={link.to} to={link.to} end={link.end} className="shell__link">
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="shell__tools">
+          <label className="shell__person">
+            <span>Vue de</span>
+            <select
+              value={currentPerson.id}
+              onChange={(event) => setCurrentPersonId(event.target.value)}
+            >
+              {state.people.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.name} · {roleLabels[person.role]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="shell__reset"
+            onClick={handleReset}
+            aria-label="Réinitialiser la démo"
+          >
+            <RotateCcw size={16} aria-hidden="true" />
+            <span>Réinitialiser la démo</span>
+          </button>
+        </div>
+      </header>
+      <main className="shell__main">
+        <Outlet />
+      </main>
+    </div>
+  )
+}
