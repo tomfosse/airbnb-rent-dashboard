@@ -65,7 +65,7 @@ export function upcomingArrivals(state: RelaisState, person: Person, hours = 24)
 const riskRank = (view: RotationView) => (view.readiness.status === 'at_risk' ? 0 : 1)
 
 export function compareArrivals(a: RotationView, b: RotationView) {
-  return riskRank(b) - riskRank(a) || Date.parse(a.arrival.checkIn) - Date.parse(b.arrival.checkIn)
+  return riskRank(a) - riskRank(b) || Date.parse(a.arrival.checkIn) - Date.parse(b.arrival.checkIn)
 }
 
 export interface DepartureView {
