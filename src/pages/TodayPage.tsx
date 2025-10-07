@@ -1,12 +1,12 @@
 import { formatDay } from '../lib/time'
-import { upcomingArrivals } from '../store/selectors'
+import { compareArrivals, upcomingArrivals } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
 import { ArrivalCard } from './today/ArrivalCard'
 import './TodayPage.css'
 
 export function TodayPage() {
   const { state, currentPerson } = useRelais()
-  const arrivals = upcomingArrivals(state, currentPerson)
+  const arrivals = upcomingArrivals(state, currentPerson).sort(compareArrivals)
 
   return (
     <section>
