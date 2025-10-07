@@ -183,3 +183,37 @@
     grid-template-columns: 1fr;
   }
 }
+
+.today__summary {
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+}
+
+.today__summary strong {
+  color: var(--risk);
+}
+
+.today-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.today-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.today-filters select {
+  min-width: 190px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
