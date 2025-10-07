@@ -65,7 +65,31 @@ export function upcomingArrivals(state: RelaisState, person: Person, hours = 24)
 const riskRank = (view: RotationView) => (view.readiness.status === 'at_risk' ? 0 : 1)
 
 export function compareArrivals(a: RotationView, b: RotationView) {
-  return (
-    riskRank(b) - riskRank(a) || Date.parse(a.arrival.checkIn) - Date.parse(b.arrival.checkIn)
-  )
+  return riskRank(b) - riskRank(a) || Date.parse(a.arrival.checkIn) - Date.parse(b.arrival.checkIn)
+}
+
+export interface DepartureView {
+  booking: Booking
+  property: Property
+  nextRotationId?: string
+}
+
+export function upcomingDepartures(state: RelaisState, person: Person, hours = 24) {
+  const until = addMinutes(state.clock, hours * 60)
+  return state.bookings
+    .filter(
+      (booking) =>
+        booking.status === 'confirmed' &&
+        canManageProperty(person, booking.propertyId) &&
+        !isBefore(booking.checkOut, state.clock) &&
+        isBefore(booking.checkOut, until),
+    )
+    .map((booking): DepartureView | null => {
+      const property = state.properties.find((item) => item.id === booking.propertyId)
+      if (!property) return null
+      const nextRotation = state.rotations.find((rotation) => rotation.departureId === booking.id)
+      return { booking, property, nextRotationId: nextRotation?.id }
+    })
+    .filter((view): view is DepartureView => view !== null)
+    .sort((a, b) => Date.parse(a.booking.checkOut) - Date.parse(b.booking.checkOut))
 }
