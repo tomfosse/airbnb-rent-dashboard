@@ -61,3 +61,84 @@
 .rotation__panel > h2 {
   margin-bottom: var(--space-3);
 }
+
+.timeline__scale {
+  display: flex;
+  justify-content: space-between;
+  margin-left: 190px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.timeline__rows {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  margin: var(--space-2) 0 0;
+  list-style: none;
+}
+
+.timeline__row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.timeline__label {
+  font-size: 0.9rem;
+}
+
+.timeline__track {
+  position: relative;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.timeline__bar {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  min-width: 6px;
+  border-radius: 4px;
+  background: var(--planned);
+}
+
+.timeline__bar--done {
+  background: var(--ready);
+}
+
+.timeline__bar--proposed {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--organize),
+    var(--organize) 5px,
+    #b77a1d 5px,
+    #b77a1d 10px
+  );
+}
+
+.timeline__deadline {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--risk);
+}
+
+.timeline__legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.timeline__legend-deadline {
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  background: var(--risk);
+}

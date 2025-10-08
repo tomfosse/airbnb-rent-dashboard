@@ -5,6 +5,7 @@ import { StatusBadge } from '../components/StatusBadge'
 import { formatDay, formatHour } from '../lib/time'
 import { buildRotationView } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
+import { RotationTimeline } from './rotation/RotationTimeline'
 import './RotationPage.css'
 
 export function RotationPage() {
@@ -50,6 +51,8 @@ export function RotationPage() {
           <dd>{marginLabel(readiness.margin)}</dd>
         </div>
       </dl>
+
+      <RotationTimeline view={view} now={state.clock} />
     </article>
   )
 }
