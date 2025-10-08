@@ -24,7 +24,7 @@ export function TodayFilters({ properties, filters, onChange }: TodayFiltersProp
           value={filters.propertyId}
           onChange={(event) => onChange({ ...filters, propertyId: event.target.value })}
         >
-          <option value="">Tous les logements</option>
+          <option value="all">Tous les logements</option>
           {properties.map((property) => (
             <option key={property.id} value={property.id}>
               {property.name}
