@@ -1,4 +1,6 @@
+import { CalendarX2, SearchX } from 'lucide-react'
 import { useState } from 'react'
+import { EmptyState } from '../components/EmptyState'
 import { formatDay } from '../lib/time'
 import {
   canManageProperty,
@@ -13,9 +15,11 @@ import { TodayFilters } from './today/TodayFilters'
 import type { ArrivalFilters } from './today/TodayFilters'
 import './TodayPage.css'
 
+const defaultFilters: ArrivalFilters = { propertyId: 'all', status: 'all' }
+
 export function TodayPage() {
   const { state, currentPerson } = useRelais()
-  const [filters, setFilters] = useState<ArrivalFilters>({ propertyId: 'all', status: 'all' })
+  const [filters, setFilters] = useState(defaultFilters)
 
   const properties = state.properties.filter((property) =>
     canManageProperty(currentPerson, property.id),
@@ -47,13 +51,30 @@ export function TodayPage() {
           <h2 id="arrivals-title" className="today__section-title">
             Arrivées des prochaines 24 heures
           </h2>
-          <ul className="today__list">
-            {visibleArrivals.map((view) => (
-              <li key={view.rotation.id}>
-                <ArrivalCard view={view} />
-              </li>
-            ))}
-          </ul>
+          {arrivals.length === 0 ? (
+            <EmptyState icon={<CalendarX2 size={22} />} title="Aucune arrivée prévue">
+              Aucun voyageur n’arrive dans les prochaines 24 heures. Le planning reste consultable
+              pour anticiper les jours suivants.
+            </EmptyState>
+          ) : visibleArrivals.length === 0 ? (
+            <EmptyState
+              icon={<SearchX size={22} />}
+              title="Aucune arrivée ne correspond aux filtres"
+              action={
+                <button type="button" onClick={() => setFilters(defaultFilters)}>
+                  Effacer les filtres
+                </button>
+              }
+            />
+          ) : (
+            <ul className="today__list">
+              {visibleArrivals.map((view) => (
+                <li key={view.rotation.id}>
+                  <ArrivalCard view={view} />
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
         <DepartureList departures={departures} />
       </div>
