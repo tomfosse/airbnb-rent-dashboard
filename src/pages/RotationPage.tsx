@@ -1,0 +1,55 @@
+import { ArrowLeft } from 'lucide-react'
+import { Link, useParams } from 'react-router-dom'
+import { marginLabel } from '../components/marginLabel'
+import { StatusBadge } from '../components/StatusBadge'
+import { formatDay, formatHour } from '../lib/time'
+import { buildRotationView } from '../store/selectors'
+import { useRelais } from '../store/useRelais'
+import './RotationPage.css'
+
+export function RotationPage() {
+  const { rotationId } = useParams()
+  const { state } = useRelais()
+  const rotation = state.rotations.find((item) => item.id === rotationId)
+  const view = buildRotationView(state, rotation!)!
+
+  const { property, arrival, departure, readiness } = view
+  const timeZone = property.timeZone
+  const when = (iso: string) => `${formatDay(iso, timeZone)} · ${formatHour(iso, timeZone)}`
+
+  return (
+    <article className="rotation">
+      <Link to="/" className="rotation__back">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Aujourd’hui
+      </Link>
+
+      <header className="rotation__header">
+        <div>
+          <p className="rotation__address">{property.address}</p>
+          <h1>{property.name}</h1>
+        </div>
+        <StatusBadge status={readiness.status} />
+      </header>
+
+      <dl className="rotation__facts">
+        <div>
+          <dt>Départ précédent</dt>
+          <dd>{departure ? when(departure.checkOut) : 'Logement libre'}</dd>
+        </div>
+        <div>
+          <dt>Arrivée · {arrival.id}</dt>
+          <dd>{when(arrival.checkIn)}</dd>
+        </div>
+        <div>
+          <dt>Préparation terminée avant</dt>
+          <dd>{formatHour(readiness.deadline, timeZone)}</dd>
+        </div>
+        <div>
+          <dt>Marge</dt>
+          <dd>{marginLabel(readiness.margin)}</dd>
+        </div>
+      </dl>
+    </article>
+  )
+}
