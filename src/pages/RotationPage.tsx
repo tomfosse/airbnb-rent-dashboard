@@ -6,6 +6,7 @@ import { formatDay, formatHour } from '../lib/time'
 import { buildRotationView } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
 import { RotationTimeline } from './rotation/RotationTimeline'
+import { StepList } from './rotation/StepList'
 import './RotationPage.css'
 
 export function RotationPage() {
@@ -53,6 +54,7 @@ export function RotationPage() {
       </dl>
 
       <RotationTimeline view={view} now={state.clock} />
+      <StepList view={view} people={state.people} />
     </article>
   )
 }
