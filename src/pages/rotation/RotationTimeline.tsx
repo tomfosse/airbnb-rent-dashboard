@@ -1,6 +1,11 @@
 import { formatHour } from '../../lib/time'
 import type { RotationView } from '../../store/selectors'
 
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
+
+const earliest = (dates: string[]) =>
+  dates.reduce((first, date) => (Date.parse(date) < Date.parse(first) ? date : first))
+
 interface RotationTimelineProps {
   view: RotationView
   now: string
@@ -9,16 +14,20 @@ interface RotationTimelineProps {
 export function RotationTimeline({ view, now }: RotationTimelineProps) {
   const { property, arrival, departure, missions, readiness } = view
   const timeZone = property.timeZone
-  const windowStart = departure?.checkOut ?? now
+  const windowStart = earliest([
+    departure?.checkOut ?? now,
+    ...missions.flatMap((mission) => (mission.start ? [mission.start] : [])),
+  ])
   const windowEnd = arrival.checkIn
-  const span = Date.parse(windowEnd) - Date.parse(windowStart)
-  const position = (iso: string) => ((Date.parse(iso) - Date.parse(windowStart)) / span) * 100
+  const span = Math.max(Date.parse(windowEnd) - Date.parse(windowStart), 1)
+  const position = (iso: string) =>
+    clamp(((Date.parse(iso) - Date.parse(windowStart)) / span) * 100, 0, 100)
 
   return (
     <section className="rotation__panel timeline" aria-labelledby="timeline-title">
       <h2 id="timeline-title">Chronologie</h2>
       <div className="timeline__scale tabular">
-        <span>{departure ? `Départ ${formatHour(windowStart, timeZone)}` : 'Maintenant'}</span>
+        <span>{formatHour(windowStart, timeZone)}</span>
         <span>Arrivée {formatHour(windowEnd, timeZone)}</span>
       </div>
       <ol className="timeline__rows">
