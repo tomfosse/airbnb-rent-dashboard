@@ -6,6 +6,7 @@ import { formatDay, formatHour } from '../lib/time'
 import { buildRotationView } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
 import { CausesPanel } from './rotation/CausesPanel'
+import { HistoryLog } from './rotation/HistoryLog'
 import { RotationTimeline } from './rotation/RotationTimeline'
 import { StepList } from './rotation/StepList'
 import './RotationPage.css'
@@ -57,6 +58,11 @@ export function RotationPage() {
       <CausesPanel causes={readiness.causes} />
       <RotationTimeline view={view} now={state.clock} />
       <StepList view={view} people={state.people} />
+      <HistoryLog
+        events={state.history.filter((event) => event.rotationId === view.rotation.id)}
+        people={state.people}
+        timeZone={timeZone}
+      />
     </article>
   )
 }
