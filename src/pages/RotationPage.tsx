@@ -68,14 +68,20 @@ export function RotationPage() {
         </div>
       </dl>
 
-      <CausesPanel causes={readiness.causes} />
-      <RotationTimeline view={view} now={state.clock} />
-      <StepList view={view} people={state.people} />
-      <HistoryLog
-        events={state.history.filter((event) => event.rotationId === view.rotation.id)}
-        people={state.people}
-        timeZone={timeZone}
-      />
+      <div className="rotation__columns">
+        <div className="rotation__main">
+          <CausesPanel causes={readiness.causes} />
+          <RotationTimeline view={view} now={state.clock} />
+          <StepList view={view} people={state.people} />
+        </div>
+        <aside className="rotation__aside">
+          <HistoryLog
+            events={state.history.filter((event) => event.rotationId === view.rotation.id)}
+            people={state.people}
+            timeZone={timeZone}
+          />
+        </aside>
+      </div>
     </article>
   )
 }

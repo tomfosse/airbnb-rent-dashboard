@@ -315,3 +315,50 @@
 .history-log__empty {
   color: var(--ink-soft);
 }
+
+.rotation__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.rotation__main,
+.rotation__aside {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (max-width: 960px) {
+  .rotation__columns {
+    grid-template-columns: 1fr;
+  }
+
+  .rotation__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .rotation__panel {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .timeline__scale {
+    margin-left: 0;
+  }
+
+  .timeline__row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .step {
+    grid-template-columns: 1fr auto;
+  }
+
+  .step__times {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
