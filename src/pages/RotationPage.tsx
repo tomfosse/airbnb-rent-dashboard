@@ -1,5 +1,6 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, SearchX } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
+import { EmptyState } from '../components/EmptyState'
 import { marginLabel } from '../components/marginLabel'
 import { StatusBadge } from '../components/StatusBadge'
 import { formatDay, formatHour } from '../lib/time'
@@ -15,7 +16,19 @@ export function RotationPage() {
   const { rotationId } = useParams()
   const { state } = useRelais()
   const rotation = state.rotations.find((item) => item.id === rotationId)
-  const view = buildRotationView(state, rotation!)!
+  const view = rotation && buildRotationView(state, rotation)
+
+  if (!view) {
+    return (
+      <EmptyState
+        icon={<SearchX size={22} />}
+        title="Rotation introuvable"
+        action={<Link to="/">Revenir à Aujourd’hui</Link>}
+      >
+        Cette rotation n’existe pas ou a été retirée de la démo.
+      </EmptyState>
+    )
+  }
 
   const { property, arrival, departure, readiness } = view
   const timeZone = property.timeZone
