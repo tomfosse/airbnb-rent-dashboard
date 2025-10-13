@@ -1,0 +1,130 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Modal } from '../../components/Modal'
+import { roleLabels } from '../../domain/labels'
+import { missionDue } from '../../domain/schedule'
+import type { Mission } from '../../domain/types'
+import { addMinutes, dateInputValue, timeInputValue } from '../../lib/time'
+import type { RotationView } from '../../store/selectors'
+import { useRelais } from '../../store/useRelais'
+
+interface AssignDialogProps {
+  mission: Mission
+  view: RotationView
+  onClose: () => void
+}
+
+function suggestedStart(mission: Mission, view: RotationView, now: string) {
+  if (mission.start) return mission.start
+  const previous = view.missions.filter((item) => item.order < mission.order && item.end).at(-1)
+  return previous?.end ?? view.departure?.checkOut ?? now
+}
+
+export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
+  const { state, dispatch, currentPerson } = useRelais()
+  const timeZone = view.property.timeZone
+  const template = view.property.steps.find((step) => step.kind === mission.kind)
+  const start = suggestedStart(mission, view, state.clock)
+  const end = mission.end ?? addMinutes(start, template?.durationMinutes ?? 30)
+
+  const [assigneeId, setAssigneeId] = useState(mission.assigneeId ?? '')
+  const [day, setDay] = useState(dateInputValue(start, timeZone))
+  const [startTime, setStartTime] = useState(timeInputValue(start, timeZone))
+  const [endTime, setEndTime] = useState(timeInputValue(end, timeZone))
+  const [dueTime, setDueTime] = useState(
+    timeInputValue(missionDue(mission, view.arrival.checkIn), timeZone),
+  )
+  const [error, setError] = useState<string | null>(null)
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!assigneeId) {
+      setError('Choisissez la personne qui intervient.')
+      return
+    }
+    if (endTime <= startTime) {
+      setError('L’heure de fin doit suivre l’heure de début.')
+      return
+    }
+
+    dispatch({
+      type: 'mission/assign',
+      missionId: mission.id,
+      assigneeId,
+      start: new Date(`${day}T${startTime}`).toISOString(),
+      end: new Date(`${day}T${endTime}`).toISOString(),
+      due: new Date(`${day}T${dueTime}`).toISOString(),
+      actorId: currentPerson.id,
+    })
+    onClose()
+  }
+
+  return (
+    <Modal
+      title={`Attribuer : ${mission.label}`}
+      description={`${view.property.name} · arrivée ${timeInputValue(view.arrival.checkIn, timeZone)}`}
+      onClose={onClose}
+    >
+      <form className="form" onSubmit={handleSubmit} noValidate>
+        <label className="field">
+          Intervenant
+          <select value={assigneeId} onChange={(event) => setAssigneeId(event.target.value)}>
+            <option value="">Choisir une personne</option>
+            {state.people.map((person) => (
+              <option key={person.id} value={person.id}>
+                {person.name} · {roleLabels[person.role]}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="field">
+          Date
+          <input type="date" value={day} onChange={(event) => setDay(event.target.value)} />
+        </label>
+
+        <div className="form__row">
+          <label className="field">
+            Début
+            <input
+              type="time"
+              value={startTime}
+              onChange={(event) => setStartTime(event.target.value)}
+            />
+          </label>
+          <label className="field">
+            Fin
+            <input
+              type="time"
+              value={endTime}
+              onChange={(event) => setEndTime(event.target.value)}
+            />
+          </label>
+          <label className="field">
+            Échéance
+            <input
+              type="time"
+              value={dueTime}
+              onChange={(event) => setDueTime(event.target.value)}
+            />
+          </label>
+        </div>
+
+        {error && (
+          <p className="field__error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <div className="form__actions">
+          <button type="button" className="button" onClick={onClose}>
+            Annuler
+          </button>
+          <button type="submit" className="button button--primary">
+            Proposer la mission
+          </button>
+        </div>
+      </form>
+    </Modal>
+  )
+}

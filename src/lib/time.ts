@@ -43,3 +43,33 @@ export function formatDuration(minutes: number) {
   const rest = total % 60
   return rest === 0 ? `${hours} h` : `${hours} h ${String(rest).padStart(2, '0')}`
 }
+
+function zonedParts(iso: string, timeZone: string) {
+  const parts = formatterFor(timeZone, {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(iso))
+  const pick = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? '00'
+  return {
+    year: pick('year'),
+    month: pick('month'),
+    day: pick('day'),
+    hour: pick('hour'),
+    minute: pick('minute'),
+  }
+}
+
+export function dateInputValue(iso: string, timeZone: string) {
+  const { year, month, day } = zonedParts(iso, timeZone)
+  return `${year}-${month}-${day}`
+}
+
+export function timeInputValue(iso: string, timeZone: string) {
+  const { hour, minute } = zonedParts(iso, timeZone)
+  return `${hour}:${minute}`
+}

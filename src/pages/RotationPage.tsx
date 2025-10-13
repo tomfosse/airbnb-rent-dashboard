@@ -1,11 +1,14 @@
 import { ArrowLeft, SearchX } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { marginLabel } from '../components/marginLabel'
 import { StatusBadge } from '../components/StatusBadge'
+import type { Mission } from '../domain/types'
 import { formatDay, formatHour } from '../lib/time'
-import { buildRotationView } from '../store/selectors'
+import { buildRotationView, canManageProperty } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
+import { AssignDialog } from './rotation/AssignDialog'
 import { CausesPanel } from './rotation/CausesPanel'
 import { HistoryLog } from './rotation/HistoryLog'
 import { RotationTimeline } from './rotation/RotationTimeline'
@@ -14,7 +17,8 @@ import './RotationPage.css'
 
 export function RotationPage() {
   const { rotationId } = useParams()
-  const { state } = useRelais()
+  const { state, currentPerson } = useRelais()
+  const [assigning, setAssigning] = useState<Mission | null>(null)
   const rotation = state.rotations.find((item) => item.id === rotationId)
   const view = rotation && buildRotationView(state, rotation)
 
@@ -32,6 +36,7 @@ export function RotationPage() {
 
   const { property, arrival, departure, readiness } = view
   const timeZone = property.timeZone
+  const canManage = canManageProperty(currentPerson, property.id)
   const when = (iso: string) => `${formatDay(iso, timeZone)} · ${formatHour(iso, timeZone)}`
 
   return (
@@ -72,7 +77,18 @@ export function RotationPage() {
         <div className="rotation__main">
           <CausesPanel causes={readiness.causes} />
           <RotationTimeline view={view} now={state.clock} />
-          <StepList view={view} people={state.people} />
+          <StepList
+            view={view}
+            people={state.people}
+            renderActions={(mission) =>
+              canManage &&
+              mission.status !== 'done' && (
+                <button type="button" className="button" onClick={() => setAssigning(mission)}>
+                  {mission.status === 'to_assign' ? 'Attribuer' : 'Modifier'}
+                </button>
+              )
+            }
+          />
         </div>
         <aside className="rotation__aside">
           <HistoryLog
@@ -82,6 +98,10 @@ export function RotationPage() {
           />
         </aside>
       </div>
+
+      {assigning && (
+        <AssignDialog mission={assigning} view={view} onClose={() => setAssigning(null)} />
+      )}
     </article>
   )
 }

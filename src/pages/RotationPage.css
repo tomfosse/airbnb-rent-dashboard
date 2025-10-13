@@ -362,3 +362,13 @@
     grid-row: 2;
   }
 }
+
+.step {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+}
+
+.step__actions .button {
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 0.85rem;
+}
