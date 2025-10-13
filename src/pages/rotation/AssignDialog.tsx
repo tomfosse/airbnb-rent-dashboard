@@ -1,10 +1,12 @@
+import { TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Modal } from '../../components/Modal'
+import { findConflicts } from '../../domain/conflicts'
 import { roleLabels } from '../../domain/labels'
 import { missionDue } from '../../domain/schedule'
 import type { Mission } from '../../domain/types'
-import { addMinutes, dateInputValue, timeInputValue } from '../../lib/time'
+import { addMinutes, dateInputValue, formatHour, timeInputValue } from '../../lib/time'
 import type { RotationView } from '../../store/selectors'
 import { useRelais } from '../../store/useRelais'
 
@@ -36,6 +38,24 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
   )
   const [error, setError] = useState<string | null>(null)
 
+  const slotStart = new Date(`${day}T${startTime}`).toISOString()
+  const slotEnd = new Date(`${day}T${endTime}`).toISOString()
+  const conflicts =
+    assigneeId && endTime > startTime
+      ? findConflicts(state.missions, {
+          missionId: mission.id,
+          assigneeId,
+          start: slotStart,
+          end: slotEnd,
+        })
+      : []
+  const assigneeName = state.people.find((person) => person.id === assigneeId)?.name
+
+  function propertyNameOf(rotationId: string) {
+    const rotation = state.rotations.find((item) => item.id === rotationId)
+    return state.properties.find((property) => property.id === rotation?.propertyId)?.name
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!assigneeId) {
@@ -51,8 +71,8 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
       type: 'mission/assign',
       missionId: mission.id,
       assigneeId,
-      start: new Date(`${day}T${startTime}`).toISOString(),
-      end: new Date(`${day}T${endTime}`).toISOString(),
+      start: slotStart,
+      end: slotEnd,
       due: new Date(`${day}T${dueTime}`).toISOString(),
       actorId: currentPerson.id,
     })
@@ -110,6 +130,25 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
           </label>
         </div>
 
+        {conflicts.length > 0 && (
+          <div className="conflict-warning" role="status">
+            <TriangleAlert size={18} aria-hidden="true" />
+            <div>
+              <p>
+                <strong>Chevauchement de planning.</strong> {assigneeName} intervient déjà :
+              </p>
+              <ul>
+                {conflicts.map((conflict) => (
+                  <li key={conflict.id}>
+                    {conflict.label} · {propertyNameOf(conflict.rotationId)} ·{' '}
+                    {formatHour(conflict.start!, timeZone)} – {formatHour(conflict.end!, timeZone)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
         {error && (
           <p className="field__error" role="alert">
             {error}
@@ -121,7 +160,7 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
             Annuler
           </button>
           <button type="submit" className="button button--primary">
-            Proposer la mission
+            {conflicts.length > 0 ? 'Proposer malgré le chevauchement' : 'Proposer la mission'}
           </button>
         </div>
       </form>
