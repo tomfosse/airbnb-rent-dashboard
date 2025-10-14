@@ -6,7 +6,7 @@ import { findConflicts } from '../../domain/conflicts'
 import { roleLabels } from '../../domain/labels'
 import { missionDue } from '../../domain/schedule'
 import type { Mission } from '../../domain/types'
-import { addMinutes, dateInputValue, formatHour, timeInputValue } from '../../lib/time'
+import { addMinutes, dateInputValue, formatHour, timeInputValue, toZonedIso } from '../../lib/time'
 import type { RotationView } from '../../store/selectors'
 import { useRelais } from '../../store/useRelais'
 
@@ -38,8 +38,8 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
   )
   const [error, setError] = useState<string | null>(null)
 
-  const slotStart = new Date(`${day}T${startTime}`).toISOString()
-  const slotEnd = new Date(`${day}T${endTime}`).toISOString()
+  const slotStart = toZonedIso(day, startTime, timeZone)
+  const slotEnd = toZonedIso(day, endTime, timeZone)
   const conflicts =
     assigneeId && endTime > startTime
       ? findConflicts(state.missions, {
@@ -73,7 +73,7 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
       assigneeId,
       start: slotStart,
       end: slotEnd,
-      due: new Date(`${day}T${dueTime}`).toISOString(),
+      due: toZonedIso(day, dueTime, timeZone),
       actorId: currentPerson.id,
     })
     onClose()

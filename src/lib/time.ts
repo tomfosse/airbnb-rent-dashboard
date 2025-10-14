@@ -73,3 +73,18 @@ export function timeInputValue(iso: string, timeZone: string) {
   const { hour, minute } = zonedParts(iso, timeZone)
   return `${hour}:${minute}`
 }
+
+function offsetMinutes(timestamp: number, timeZone: string) {
+  const iso = new Date(timestamp).toISOString()
+  const { year, month, day, hour, minute } = zonedParts(iso, timeZone)
+  const wallClock = Date.UTC(+year, +month - 1, +day, +hour, +minute)
+  return Math.round((wallClock - Math.floor(timestamp / MINUTE) * MINUTE) / MINUTE)
+}
+
+export function toZonedIso(day: string, time: string, timeZone: string) {
+  const [year, month, date] = day.split('-').map(Number)
+  const [hour, minute] = time.split(':').map(Number)
+  const wallClock = Date.UTC(year, month - 1, date, hour, minute)
+  const guess = wallClock - offsetMinutes(wallClock, timeZone) * MINUTE
+  return new Date(wallClock - offsetMinutes(guess, timeZone) * MINUTE).toISOString()
+}
