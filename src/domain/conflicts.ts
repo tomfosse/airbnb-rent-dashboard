@@ -11,7 +11,7 @@ export interface Candidate extends Slot {
 }
 
 export function slotsOverlap(a: Slot, b: Slot) {
-  return Date.parse(a.start) <= Date.parse(b.end) && Date.parse(b.start) <= Date.parse(a.end)
+  return Date.parse(a.start) < Date.parse(b.end) && Date.parse(b.start) < Date.parse(a.end)
 }
 
 export function findConflicts(missions: Mission[], candidate: Candidate) {
