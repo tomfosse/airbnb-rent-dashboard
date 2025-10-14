@@ -1,15 +1,17 @@
+import type { ReactNode } from 'react'
 import { missionStatusLabels } from '../../domain/labels'
 import { missionDue } from '../../domain/schedule'
-import type { Person } from '../../domain/types'
+import type { Mission, Person } from '../../domain/types'
 import { formatHour } from '../../lib/time'
 import type { RotationView } from '../../store/selectors'
 
 interface StepListProps {
   view: RotationView
   people: Person[]
+  renderActions?: (mission: Mission) => ReactNode
 }
 
-export function StepList({ view, people }: StepListProps) {
+export function StepList({ view, people, renderActions }: StepListProps) {
   const { property, arrival, missions } = view
   const timeZone = property.timeZone
   const nameOf = (personId: string) =>
@@ -47,6 +49,7 @@ export function StepList({ view, people }: StepListProps) {
             <span className={`step__status step__status--${mission.status}`}>
               {missionStatusLabels[mission.status]}
             </span>
+            {renderActions && <div className="step__actions">{renderActions(mission)}</div>}
           </li>
         ))}
       </ul>
