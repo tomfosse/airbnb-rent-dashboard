@@ -1,0 +1,59 @@
+import { ShieldAlert } from 'lucide-react'
+import { incidentKindLabels } from '../../domain/labels'
+import type { Incident, Person } from '../../domain/types'
+import { formatHour } from '../../lib/time'
+import { useRelais } from '../../store/useRelais'
+
+interface IncidentListProps {
+  incidents: Incident[]
+  people: Person[]
+  timeZone: string
+  canManage: boolean
+}
+
+export function IncidentList({ incidents, people, timeZone, canManage }: IncidentListProps) {
+  const { dispatch, currentPerson } = useRelais()
+  const openIncidents = incidents.filter((incident) => !incident.closedAt)
+  const nameOf = (personId: string) =>
+    people.find((person) => person.id === personId)?.name ?? 'Personne inconnue'
+
+  if (openIncidents.length === 0) return null
+
+  return (
+    <section className="rotation__panel incidents" aria-labelledby="incidents-title">
+      <h2 id="incidents-title">Incidents</h2>
+      <ul>
+        {openIncidents.map((incident) => (
+          <li key={incident.id} className="incident incident--blocking">
+            <div className="incident__heading">
+              <ShieldAlert size={18} aria-hidden="true" />
+              <strong>{incidentKindLabels[incident.kind]}</strong>
+              {incident.blocking && <span className="incident__flag">Bloque l’arrivée</span>}
+            </div>
+            <p>{incident.note}</p>
+            <p className="incident__meta">
+              Signalé par {nameOf(incident.reportedBy)} à{' '}
+              {formatHour(incident.reportedAt, timeZone)}
+              {' · '}suivi par {nameOf(incident.ownerId)}
+            </p>
+            {canManage && (
+              <button
+                type="button"
+                className="button"
+                onClick={() =>
+                  dispatch({
+                    type: 'incident/close',
+                    incidentId: incident.id,
+                    actorId: currentPerson.id,
+                  })
+                }
+              >
+                Clôturer l’incident
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

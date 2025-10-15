@@ -12,6 +12,7 @@ import { AssignDialog } from './rotation/AssignDialog'
 import { CausesPanel } from './rotation/CausesPanel'
 import { HistoryLog } from './rotation/HistoryLog'
 import { IncidentForm } from './rotation/IncidentForm'
+import { IncidentList } from './rotation/IncidentList'
 import { RotationTimeline } from './rotation/RotationTimeline'
 import { StepList } from './rotation/StepList'
 import './RotationPage.css'
@@ -83,6 +84,12 @@ export function RotationPage() {
       <div className="rotation__columns">
         <div className="rotation__main">
           <CausesPanel causes={readiness.causes} />
+          <IncidentList
+            incidents={view.incidents}
+            people={state.people}
+            timeZone={timeZone}
+            canManage={canManage}
+          />
           <RotationTimeline view={view} now={state.clock} />
           <StepList
             view={view}
