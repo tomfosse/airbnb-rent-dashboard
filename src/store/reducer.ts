@@ -1,4 +1,5 @@
-import type { HistoryEvent, Mission, RelaisState } from '../domain/types'
+import { blockingLabels } from '../domain/readiness'
+import type { HistoryEvent, Incident, Mission, RelaisState } from '../domain/types'
 import { addMinutes, formatDay, formatHour } from '../lib/time'
 
 export type RelaisAction =
@@ -14,6 +15,11 @@ export type RelaisAction =
   | { type: 'mission/accept'; missionId: string; actorId: string }
   | { type: 'mission/decline'; missionId: string; actorId: string }
   | { type: 'mission/complete'; missionId: string; actorId: string }
+  | {
+      type: 'incident/report'
+      incident: Pick<Incident, 'rotationId' | 'kind' | 'note' | 'blocking' | 'ownerId'>
+      actorId: string
+    }
   | { type: 'demo/reset'; state: RelaisState }
 
 type NewEvent = Omit<HistoryEvent, 'id' | 'at'>
@@ -110,6 +116,27 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
         actorId: action.actorId,
         summary: `${mission.label} terminé par ${personName(state, action.actorId)}`,
       })
+    }
+    case 'incident/report': {
+      const reportedAt = addMinutes(state.clock, 1)
+      const incident: Incident = {
+        ...action.incident,
+        id: `inc-${state.incidents.length + 1}`,
+        reportedBy: action.actorId,
+        reportedAt,
+        closedAt: null,
+        closedBy: null,
+      }
+      return record(
+        { ...state, incidents: [...state.incidents, incident] },
+        {
+          rotationId: incident.rotationId,
+          action: 'incident_reported',
+          actorId: action.actorId,
+          summary: `${blockingLabels[incident.kind]} signalé par ${personName(state, action.actorId)}`,
+          after: incident.blocking ? 'Bloquant' : 'Non bloquant',
+        },
+      )
     }
     case 'demo/reset':
       return action.state
