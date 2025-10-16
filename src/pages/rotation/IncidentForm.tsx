@@ -49,10 +49,10 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
       })
       onClose()
     } catch {
-      setError('L’incident n’a pas pu être enregistré. Vérifiez la connexion puis réessayez.')
-    } finally {
       setSaving(false)
-      setNote('')
+      setError(
+        'L’incident n’a pas pu être enregistré. Votre saisie est conservée : vérifiez la connexion puis réessayez.',
+      )
     }
   }
 
@@ -119,7 +119,7 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
             Annuler
           </button>
           <button type="submit" className="button button--primary" disabled={saving}>
-            {saving ? 'Enregistrement…' : 'Enregistrer l’incident'}
+            {saving ? 'Enregistrement…' : error ? 'Réessayer' : 'Enregistrer l’incident'}
           </button>
         </div>
       </form>
