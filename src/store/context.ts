@@ -9,6 +9,8 @@ export interface RelaisContextValue {
   currentPerson: Person
   setCurrentPersonId: (personId: string) => void
   resetDemo: () => void
+  offline: boolean
+  setOffline: (offline: boolean) => void
 }
 
 export const RelaisContext = createContext<RelaisContextValue | null>(null)

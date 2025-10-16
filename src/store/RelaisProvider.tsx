@@ -9,6 +9,7 @@ const PERSON_KEY = 'relais:person'
 
 export function RelaisProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(relaisReducer, undefined, loadDemoState)
+  const [offline, setOffline] = useState(false)
   const [currentPersonId, setCurrentPersonId] = useState(
     () => window.localStorage.getItem(PERSON_KEY) ?? 'nora',
   )
@@ -29,8 +30,16 @@ export function RelaisProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ state, dispatch, currentPerson, setCurrentPersonId, resetDemo }),
-    [state, currentPerson, resetDemo],
+    () => ({
+      state,
+      dispatch,
+      currentPerson,
+      setCurrentPersonId,
+      resetDemo,
+      offline,
+      setOffline,
+    }),
+    [state, currentPerson, resetDemo, offline],
   )
 
   return <RelaisContext.Provider value={value}>{children}</RelaisContext.Provider>

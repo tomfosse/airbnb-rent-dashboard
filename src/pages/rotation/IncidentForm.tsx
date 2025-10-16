@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Modal } from '../../components/Modal'
 import { incidentKindLabels } from '../../domain/labels'
+import { simulateSave } from '../../store/api'
 import type { IncidentKind } from '../../domain/types'
 import { useRelais } from '../../store/useRelais'
 
@@ -14,7 +15,7 @@ interface IncidentFormProps {
 const kinds = Object.keys(incidentKindLabels) as IncidentKind[]
 
 export function IncidentForm({ rotationId, propertyName, onClose }: IncidentFormProps) {
-  const { state, dispatch, currentPerson } = useRelais()
+  const { state, dispatch, currentPerson, offline } = useRelais()
   const canFlagBlocking = currentPerson.role !== 'cleaner'
   const managers = state.people.filter((person) => person.role !== 'cleaner')
 
@@ -23,24 +24,36 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
   const [ownerId, setOwnerId] = useState(managers[0]?.id ?? currentPerson.id)
   const [blocking, setBlocking] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
 
   function handleKindChange(nextKind: IncidentKind) {
     setKind(nextKind)
     setBlocking(nextKind === 'access' || nextKind === 'water')
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!note.trim()) {
       setError('Décrivez le problème en quelques mots.')
       return
     }
-    dispatch({
-      type: 'incident/report',
-      incident: { rotationId, kind, note: note.trim(), blocking, ownerId },
-      actorId: currentPerson.id,
-    })
-    onClose()
+
+    setError(null)
+    setSaving(true)
+    try {
+      await simulateSave({ offline })
+      dispatch({
+        type: 'incident/report',
+        incident: { rotationId, kind, note: note.trim(), blocking, ownerId },
+        actorId: currentPerson.id,
+      })
+      onClose()
+    } catch {
+      setError('L’incident n’a pas pu être enregistré. Vérifiez la connexion puis réessayez.')
+    } finally {
+      setSaving(false)
+      setNote('')
+    }
   }
 
   return (
@@ -105,8 +118,8 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
           <button type="button" className="button" onClick={onClose}>
             Annuler
           </button>
-          <button type="submit" className="button button--primary">
-            Enregistrer l’incident
+          <button type="submit" className="button button--primary" disabled={saving}>
+            {saving ? 'Enregistrement…' : 'Enregistrer l’incident'}
           </button>
         </div>
       </form>
