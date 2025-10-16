@@ -24,7 +24,10 @@ export function IncidentList({ incidents, people, timeZone, canManage }: Inciden
       <h2 id="incidents-title">Incidents</h2>
       <ul>
         {openIncidents.map((incident) => (
-          <li key={incident.id} className="incident incident--blocking">
+          <li
+            key={incident.id}
+            className={incident.blocking ? 'incident incident--blocking' : 'incident'}
+          >
             <div className="incident__heading">
               <ShieldAlert size={18} aria-hidden="true" />
               <strong>{incidentKindLabels[incident.kind]}</strong>
@@ -37,19 +40,36 @@ export function IncidentList({ incidents, people, timeZone, canManage }: Inciden
               {' · '}suivi par {nameOf(incident.ownerId)}
             </p>
             {canManage && (
-              <button
-                type="button"
-                className="button"
-                onClick={() =>
-                  dispatch({
-                    type: 'incident/close',
-                    incidentId: incident.id,
-                    actorId: currentPerson.id,
-                  })
-                }
-              >
-                Clôturer l’incident
-              </button>
+              <div className="incident__actions">
+                <label className="checkbox">
+                  <input
+                    type="checkbox"
+                    checked={incident.blocking}
+                    onChange={(event) =>
+                      dispatch({
+                        type: 'incident/set-blocking',
+                        incidentId: incident.id,
+                        blocking: event.target.checked,
+                        actorId: currentPerson.id,
+                      })
+                    }
+                  />
+                  Bloque l’arrivée
+                </label>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'incident/close',
+                      incidentId: incident.id,
+                      actorId: currentPerson.id,
+                    })
+                  }
+                >
+                  Clôturer l’incident
+                </button>
+              </div>
             )}
           </li>
         ))}
