@@ -426,6 +426,18 @@
   font-weight: 600;
 }
 
+.incident--closed {
+  background: var(--surface-sunken);
+}
+
+.incident--closed p:not(.incident__meta) {
+  color: var(--ink-soft);
+}
+
+.incident__flag--closed {
+  background: var(--ready);
+}
+
 .incident__meta {
   font-size: 0.85rem;
   color: var(--ink-soft);
