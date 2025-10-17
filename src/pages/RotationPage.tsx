@@ -11,6 +11,8 @@ import { useRelais } from '../store/useRelais'
 import { AssignDialog } from './rotation/AssignDialog'
 import { CausesPanel } from './rotation/CausesPanel'
 import { HistoryLog } from './rotation/HistoryLog'
+import { IncidentForm } from './rotation/IncidentForm'
+import { IncidentList } from './rotation/IncidentList'
 import { RotationTimeline } from './rotation/RotationTimeline'
 import { StepList } from './rotation/StepList'
 import './RotationPage.css'
@@ -19,6 +21,7 @@ export function RotationPage() {
   const { rotationId } = useParams()
   const { state, currentPerson } = useRelais()
   const [assigning, setAssigning] = useState<Mission | null>(null)
+  const [reporting, setReporting] = useState(false)
   const rotation = state.rotations.find((item) => item.id === rotationId)
   const view = rotation && buildRotationView(state, rotation)
 
@@ -51,7 +54,12 @@ export function RotationPage() {
           <p className="rotation__address">{property.address}</p>
           <h1>{property.name}</h1>
         </div>
-        <StatusBadge status={readiness.status} />
+        <div className="rotation__header-actions">
+          <StatusBadge status={readiness.status} />
+          <button type="button" className="button" onClick={() => setReporting(true)}>
+            Signaler un incident
+          </button>
+        </div>
       </header>
 
       <dl className="rotation__facts">
@@ -76,6 +84,12 @@ export function RotationPage() {
       <div className="rotation__columns">
         <div className="rotation__main">
           <CausesPanel causes={readiness.causes} />
+          <IncidentList
+            incidents={view.incidents}
+            people={state.people}
+            timeZone={timeZone}
+            canManage={canManage}
+          />
           <RotationTimeline view={view} now={state.clock} />
           <StepList
             view={view}
@@ -99,6 +113,13 @@ export function RotationPage() {
         </aside>
       </div>
 
+      {reporting && (
+        <IncidentForm
+          rotationId={view.rotation.id}
+          propertyName={property.name}
+          onClose={() => setReporting(false)}
+        />
+      )}
       {assigning && (
         <AssignDialog mission={assigning} view={view} onClose={() => setAssigning(null)} />
       )}

@@ -1,4 +1,4 @@
-import { RotateCcw } from 'lucide-react'
+import { RotateCcw, Wifi, WifiOff } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { roleLabels } from '../domain/labels'
 import { useRelais } from '../store/useRelais'
@@ -7,7 +7,7 @@ import './AppShell.css'
 const links = [{ to: '/', label: 'Aujourd’hui', end: true }]
 
 export function AppShell() {
-  const { state, currentPerson, setCurrentPersonId, resetDemo } = useRelais()
+  const { state, currentPerson, setCurrentPersonId, resetDemo, offline, setOffline } = useRelais()
 
   function handleReset() {
     if (window.confirm('Réinitialiser la démo ? Toutes les modifications seront perdues.')) {
@@ -43,6 +43,20 @@ export function AppShell() {
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            className={offline ? 'shell__reset shell__reset--offline' : 'shell__reset'}
+            aria-pressed={offline}
+            onClick={() => setOffline(!offline)}
+            title="Simule une coupure réseau pour tester les erreurs d’enregistrement"
+          >
+            {offline ? (
+              <WifiOff size={16} aria-hidden="true" />
+            ) : (
+              <Wifi size={16} aria-hidden="true" />
+            )}
+            <span>{offline ? 'Hors ligne' : 'En ligne'}</span>
+          </button>
           <button
             type="button"
             className="shell__reset"

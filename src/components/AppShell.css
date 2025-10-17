@@ -104,6 +104,16 @@
   background: rgb(255 255 255 / 8%);
 }
 
+.shell__reset--offline {
+  border-color: #f3b7a9;
+  background: var(--risk-bg);
+  color: var(--risk);
+}
+
+.shell__reset--offline:hover {
+  background: #f8d9d2;
+}
+
 @media (max-width: 760px) {
   .shell__header {
     padding: var(--space-2) var(--space-4);

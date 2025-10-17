@@ -65,4 +65,27 @@ describe('relaisReducer', () => {
     expect(Date.parse(next.clock)).toBeGreaterThan(Date.parse(state.clock))
     expect(next.history).toHaveLength(state.history.length + 1)
   })
+
+  it('keeps the author and time when an incident is closed', () => {
+    const next = relaisReducer(state, {
+      type: 'incident/close',
+      incidentId: 'inc-1',
+      actorId: 'yanis',
+    })
+    const incident = next.incidents.find((item) => item.id === 'inc-1')
+
+    expect(incident?.closedBy).toBe('yanis')
+    expect(incident?.closedAt).toBe(next.clock)
+    expect(next.history.at(-1)).toMatchObject({ action: 'incident_closed', actorId: 'yanis' })
+  })
+
+  it('records the blocking flag change with old and new values', () => {
+    const next = relaisReducer(state, {
+      type: 'incident/set-blocking',
+      incidentId: 'inc-1',
+      blocking: false,
+      actorId: 'nora',
+    })
+    expect(next.history.at(-1)).toMatchObject({ before: 'Bloquant', after: 'Non bloquant' })
+  })
 })

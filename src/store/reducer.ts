@@ -1,4 +1,5 @@
-import type { HistoryEvent, Mission, RelaisState } from '../domain/types'
+import { blockingLabels } from '../domain/readiness'
+import type { HistoryEvent, Incident, Mission, RelaisState } from '../domain/types'
 import { addMinutes, formatDay, formatHour } from '../lib/time'
 
 export type RelaisAction =
@@ -14,6 +15,13 @@ export type RelaisAction =
   | { type: 'mission/accept'; missionId: string; actorId: string }
   | { type: 'mission/decline'; missionId: string; actorId: string }
   | { type: 'mission/complete'; missionId: string; actorId: string }
+  | {
+      type: 'incident/report'
+      incident: Pick<Incident, 'rotationId' | 'kind' | 'note' | 'blocking' | 'ownerId'>
+      actorId: string
+    }
+  | { type: 'incident/close'; incidentId: string; actorId: string }
+  | { type: 'incident/set-blocking'; incidentId: string; blocking: boolean; actorId: string }
   | { type: 'demo/reset'; state: RelaisState }
 
 type NewEvent = Omit<HistoryEvent, 'id' | 'at'>
@@ -45,6 +53,21 @@ function updateMission(state: RelaisState, missionId: string, patch: Partial<Mis
     ...state,
     missions: state.missions.map((mission) =>
       mission.id === missionId ? { ...mission, ...patch } : mission,
+    ),
+  }
+}
+
+function findIncident(state: RelaisState, incidentId: string) {
+  const incident = state.incidents.find((item) => item.id === incidentId)
+  if (!incident) throw new Error(`Unknown incident ${incidentId}`)
+  return incident
+}
+
+function updateIncident(state: RelaisState, incidentId: string, patch: Partial<Incident>) {
+  return {
+    ...state,
+    incidents: state.incidents.map((incident) =>
+      incident.id === incidentId ? { ...incident, ...patch } : incident,
     ),
   }
 }
@@ -109,6 +132,52 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
         action: 'mission_done',
         actorId: action.actorId,
         summary: `${mission.label} terminé par ${personName(state, action.actorId)}`,
+      })
+    }
+    case 'incident/report': {
+      const reportedAt = addMinutes(state.clock, 1)
+      const incident: Incident = {
+        ...action.incident,
+        id: `inc-${state.incidents.length + 1}`,
+        reportedBy: action.actorId,
+        reportedAt,
+        closedAt: null,
+        closedBy: null,
+      }
+      return record(
+        { ...state, incidents: [...state.incidents, incident] },
+        {
+          rotationId: incident.rotationId,
+          action: 'incident_reported',
+          actorId: action.actorId,
+          summary: `${blockingLabels[incident.kind]} signalé par ${personName(state, action.actorId)}`,
+          after: incident.blocking ? 'Bloquant' : 'Non bloquant',
+        },
+      )
+    }
+    case 'incident/close': {
+      const incident = findIncident(state, action.incidentId)
+      if (incident.closedAt) return state
+      const closedAt = addMinutes(state.clock, 1)
+      return record(updateIncident(state, incident.id, { closedAt, closedBy: action.actorId }), {
+        rotationId: incident.rotationId,
+        action: 'incident_closed',
+        actorId: action.actorId,
+        summary: `${blockingLabels[incident.kind]} clôturé par ${personName(state, action.actorId)}`,
+        before: 'Ouvert',
+        after: 'Clôturé',
+      })
+    }
+    case 'incident/set-blocking': {
+      const incident = findIncident(state, action.incidentId)
+      if (incident.blocking === action.blocking) return state
+      return record(updateIncident(state, incident.id, { blocking: action.blocking }), {
+        rotationId: incident.rotationId,
+        action: 'incident_updated',
+        actorId: action.actorId,
+        summary: `${blockingLabels[incident.kind]} requalifié par ${personName(state, action.actorId)}`,
+        before: incident.blocking ? 'Bloquant' : 'Non bloquant',
+        after: action.blocking ? 'Bloquant' : 'Non bloquant',
       })
     }
     case 'demo/reset':
