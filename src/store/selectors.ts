@@ -93,3 +93,27 @@ export function upcomingDepartures(state: RelaisState, person: Person, hours = 2
     .filter((view): view is DepartureView => view !== null)
     .sort((a, b) => Date.parse(a.booking.checkOut) - Date.parse(b.booking.checkOut))
 }
+
+export interface AssignedMission {
+  mission: Mission
+  property: Property
+  arrival: Booking
+}
+
+export function missionsAssignedTo(state: RelaisState, personId: string) {
+  return state.missions
+    .filter((mission) => mission.assigneeId === personId)
+    .map((mission): AssignedMission | null => {
+      const rotation = state.rotations.find((item) => item.id === mission.rotationId)
+      const property = state.properties.find((item) => item.id === rotation?.propertyId)
+      const arrival = state.bookings.find((booking) => booking.id === rotation?.arrivalId)
+      if (!property || !arrival || arrival.status !== 'confirmed') return null
+      return { mission, property, arrival }
+    })
+    .filter((item): item is AssignedMission => item !== null)
+    .sort(
+      (a, b) =>
+        Date.parse(a.mission.start ?? a.arrival.checkIn) -
+        Date.parse(b.mission.start ?? b.arrival.checkIn),
+    )
+}

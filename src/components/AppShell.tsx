@@ -4,7 +4,10 @@ import { roleLabels } from '../domain/labels'
 import { useRelais } from '../store/useRelais'
 import './AppShell.css'
 
-const links = [{ to: '/', label: 'Aujourd’hui', end: true }]
+const links = [
+  { to: '/', label: 'Aujourd’hui', end: true },
+  { to: '/interventions', label: 'Mes interventions', end: false },
+]
 
 export function AppShell() {
   const { state, currentPerson, setCurrentPersonId, resetDemo, offline, setOffline } = useRelais()
