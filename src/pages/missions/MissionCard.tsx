@@ -1,11 +1,14 @@
-import { Clock, MapPin } from 'lucide-react'
+import { Check, CheckCheck, Clock, MapPin, X } from 'lucide-react'
 import { missionStatusLabels } from '../../domain/labels'
 import { formatDay, formatHour } from '../../lib/time'
 import type { AssignedMission } from '../../store/selectors'
+import { useRelais } from '../../store/useRelais'
 
 export function MissionCard({ item }: { item: AssignedMission }) {
   const { mission, property, arrival } = item
+  const { dispatch, currentPerson } = useRelais()
   const timeZone = property.timeZone
+  const actorId = currentPerson.id
 
   return (
     <article className={`mission-card mission-card--${mission.status}`}>
@@ -35,6 +38,40 @@ export function MissionCard({ item }: { item: AssignedMission }) {
         Prochaine arrivée à {formatHour(arrival.checkIn, timeZone)}
       </p>
       {mission.instructions && <p className="mission-card__instructions">{mission.instructions}</p>}
+      {mission.status !== 'done' && (
+        <div className="mission-card__actions">
+          {mission.status === 'proposed' && (
+            <>
+              <button
+                type="button"
+                className="button button--primary"
+                onClick={() => dispatch({ type: 'mission/accept', missionId: mission.id, actorId })}
+              >
+                <Check size={18} aria-hidden="true" />
+                Accepter
+              </button>
+              <button
+                type="button"
+                className="button button--danger"
+                onClick={() =>
+                  dispatch({ type: 'mission/decline', missionId: mission.id, actorId })
+                }
+              >
+                <X size={18} aria-hidden="true" />
+                Refuser
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            className="button"
+            onClick={() => dispatch({ type: 'mission/complete', missionId: mission.id, actorId })}
+          >
+            <CheckCheck size={18} aria-hidden="true" />
+            Terminer
+          </button>
+        </div>
+      )}
     </article>
   )
 }
