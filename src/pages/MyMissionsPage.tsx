@@ -11,6 +11,7 @@ export function MyMissionsPage() {
   const today = dateInputValue(state.clock, 'Europe/Paris')
   const assigned = missionsAssignedTo(state, currentPerson.id)
   const open = assigned.filter(({ mission }) => mission.status !== 'done')
+  const [next, ...later] = open
   const doneToday = assigned.filter(
     ({ mission, property }) =>
       mission.status === 'done' &&
@@ -30,13 +31,24 @@ export function MyMissionsPage() {
           Les missions qui vous sont proposées apparaîtront ici.
         </EmptyState>
       ) : (
-        <ul className="missions__list">
-          {open.map((item) => (
-            <li key={item.mission.id}>
-              <MissionCard item={item} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <section aria-labelledby="next-title" className="missions__next">
+            <h2 id="next-title">Prochaine intervention</h2>
+            <MissionCard item={next} highlighted />
+          </section>
+          {later.length > 0 && (
+            <section aria-labelledby="later-title" className="missions__done">
+              <h2 id="later-title">Ensuite</h2>
+              <ul className="missions__list">
+                {later.map((item) => (
+                  <li key={item.mission.id}>
+                    <MissionCard item={item} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
       )}
 
       {doneToday.length > 0 && (

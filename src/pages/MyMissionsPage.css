@@ -81,3 +81,21 @@
   gap: var(--space-2);
   margin-top: var(--space-2);
 }
+
+.missions__next {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.missions__next h2 {
+  font-size: 0.95rem;
+  color: var(--brand);
+}
+
+.mission-card--next {
+  border: 2px solid var(--brand);
+}
+
+.mission-card--next h2 {
+  font-size: 1.3rem;
+}

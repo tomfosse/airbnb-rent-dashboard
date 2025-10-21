@@ -4,14 +4,21 @@ import { formatDay, formatHour } from '../../lib/time'
 import type { AssignedMission } from '../../store/selectors'
 import { useRelais } from '../../store/useRelais'
 
-export function MissionCard({ item }: { item: AssignedMission }) {
+interface MissionCardProps {
+  item: AssignedMission
+  highlighted?: boolean
+}
+
+export function MissionCard({ item, highlighted = false }: MissionCardProps) {
   const { mission, property, arrival } = item
   const { dispatch, currentPerson } = useRelais()
   const timeZone = property.timeZone
   const actorId = currentPerson.id
 
   return (
-    <article className={`mission-card mission-card--${mission.status}`}>
+    <article
+      className={`mission-card mission-card--${mission.status}${highlighted ? ' mission-card--next' : ''}`}
+    >
       <header className="mission-card__header">
         <h2>{mission.label}</h2>
         <span className={`step__status step__status--${mission.status}`}>
