@@ -69,14 +69,16 @@ export function MissionCard({ item, highlighted = false }: MissionCardProps) {
               </button>
             </>
           )}
-          <button
-            type="button"
-            className="button"
-            onClick={() => dispatch({ type: 'mission/complete', missionId: mission.id, actorId })}
-          >
-            <CheckCheck size={18} aria-hidden="true" />
-            Terminer
-          </button>
+          {mission.status === 'accepted' && (
+            <button
+              type="button"
+              className="button button--primary"
+              onClick={() => dispatch({ type: 'mission/complete', missionId: mission.id, actorId })}
+            >
+              <CheckCheck size={18} aria-hidden="true" />
+              Terminer
+            </button>
+          )}
         </div>
       )}
     </article>
