@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Modal } from '../../components/Modal'
-import { incidentKindLabels } from '../../domain/labels'
-import { simulateSave } from '../../store/api'
-import type { IncidentKind } from '../../domain/types'
-import { useRelais } from '../../store/useRelais'
+import { Modal } from './Modal'
+import { incidentKindLabels } from '../domain/labels'
+import { simulateSave } from '../store/api'
+import type { IncidentKind } from '../domain/types'
+import { useRelais } from '../store/useRelais'
 
 interface IncidentFormProps {
   rotationId: string

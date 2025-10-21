@@ -1,4 +1,6 @@
-import { Check, CheckCheck, Clock, MapPin, X } from 'lucide-react'
+import { Check, CheckCheck, Clock, MapPin, TriangleAlert, X } from 'lucide-react'
+import { useState } from 'react'
+import { IncidentForm } from '../../components/IncidentForm'
 import { missionStatusLabels } from '../../domain/labels'
 import { formatDay, formatHour } from '../../lib/time'
 import type { AssignedMission } from '../../store/selectors'
@@ -14,6 +16,7 @@ export function MissionCard({ item, highlighted = false }: MissionCardProps) {
   const { dispatch, currentPerson } = useRelais()
   const timeZone = property.timeZone
   const actorId = currentPerson.id
+  const [reporting, setReporting] = useState(false)
 
   return (
     <article
@@ -79,7 +82,24 @@ export function MissionCard({ item, highlighted = false }: MissionCardProps) {
               Terminer
             </button>
           )}
+          {mission.status === 'accepted' && (
+            <button
+              type="button"
+              className="button button--danger"
+              onClick={() => setReporting(true)}
+            >
+              <TriangleAlert size={18} aria-hidden="true" />
+              Signaler un incident
+            </button>
+          )}
         </div>
+      )}
+      {reporting && (
+        <IncidentForm
+          rotationId={mission.rotationId}
+          propertyName={property.name}
+          onClose={() => setReporting(false)}
+        />
       )}
     </article>
   )
