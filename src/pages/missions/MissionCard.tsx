@@ -1,0 +1,106 @@
+import { Check, CheckCheck, Clock, MapPin, TriangleAlert, X } from 'lucide-react'
+import { useState } from 'react'
+import { IncidentForm } from '../../components/IncidentForm'
+import { missionStatusLabels } from '../../domain/labels'
+import { formatDay, formatHour } from '../../lib/time'
+import type { AssignedMission } from '../../store/selectors'
+import { useRelais } from '../../store/useRelais'
+
+interface MissionCardProps {
+  item: AssignedMission
+  highlighted?: boolean
+}
+
+export function MissionCard({ item, highlighted = false }: MissionCardProps) {
+  const { mission, property, arrival } = item
+  const { dispatch, currentPerson } = useRelais()
+  const timeZone = property.timeZone
+  const actorId = currentPerson.id
+  const [reporting, setReporting] = useState(false)
+
+  return (
+    <article
+      className={`mission-card mission-card--${mission.status}${highlighted ? ' mission-card--next' : ''}`}
+    >
+      <header className="mission-card__header">
+        <h2>{mission.label}</h2>
+        <span className={`step__status step__status--${mission.status}`}>
+          {missionStatusLabels[mission.status]}
+        </span>
+      </header>
+      <p className="mission-card__line">
+        <Clock size={16} aria-hidden="true" />
+        <span className="tabular">
+          {mission.start && mission.end
+            ? `${formatDay(mission.start, timeZone)} · ${formatHour(mission.start, timeZone)} – ${formatHour(mission.end, timeZone)}`
+            : 'Créneau à confirmer'}
+        </span>
+      </p>
+      <p className="mission-card__line">
+        <MapPin size={16} aria-hidden="true" />
+        <span>
+          <strong>{property.name}</strong>
+          <br />
+          {property.address}
+        </span>
+      </p>
+      <p className="mission-card__arrival">
+        Prochaine arrivée à {formatHour(arrival.checkIn, timeZone)}
+      </p>
+      {mission.instructions && <p className="mission-card__instructions">{mission.instructions}</p>}
+      {mission.status !== 'done' && (
+        <div className="mission-card__actions">
+          {mission.status === 'proposed' && (
+            <>
+              <button
+                type="button"
+                className="button button--primary"
+                onClick={() => dispatch({ type: 'mission/accept', missionId: mission.id, actorId })}
+              >
+                <Check size={18} aria-hidden="true" />
+                Accepter
+              </button>
+              <button
+                type="button"
+                className="button button--danger"
+                onClick={() =>
+                  dispatch({ type: 'mission/decline', missionId: mission.id, actorId })
+                }
+              >
+                <X size={18} aria-hidden="true" />
+                Refuser
+              </button>
+            </>
+          )}
+          {mission.status === 'accepted' && (
+            <button
+              type="button"
+              className="button button--primary"
+              onClick={() => dispatch({ type: 'mission/complete', missionId: mission.id, actorId })}
+            >
+              <CheckCheck size={18} aria-hidden="true" />
+              Terminer
+            </button>
+          )}
+          {mission.status === 'accepted' && (
+            <button
+              type="button"
+              className="button button--danger"
+              onClick={() => setReporting(true)}
+            >
+              <TriangleAlert size={18} aria-hidden="true" />
+              Signaler un incident
+            </button>
+          )}
+        </div>
+      )}
+      {reporting && (
+        <IncidentForm
+          rotationId={mission.rotationId}
+          propertyName={property.name}
+          onClose={() => setReporting(false)}
+        />
+      )}
+    </article>
+  )
+}
