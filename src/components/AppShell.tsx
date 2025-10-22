@@ -1,16 +1,21 @@
 import { RotateCcw, Wifi, WifiOff } from 'lucide-react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { roleLabels } from '../domain/labels'
 import { useRelais } from '../store/useRelais'
 import './AppShell.css'
 
-const links = [
+const managerLinks = [
   { to: '/', label: 'Aujourd’hui', end: true },
   { to: '/interventions', label: 'Mes interventions', end: false },
 ]
 
+const providerLinks = [{ to: '/interventions', label: 'Mes interventions', end: false }]
+
 export function AppShell() {
   const { state, currentPerson, setCurrentPersonId, resetDemo, offline, setOffline } = useRelais()
+  const location = useLocation()
+  const isProvider = currentPerson.role === 'cleaner'
+  const links = isProvider ? providerLinks : managerLinks
 
   function handleReset() {
     if (window.confirm('Réinitialiser la démo ? Toutes les modifications seront perdues.')) {
@@ -21,7 +26,7 @@ export function AppShell() {
   return (
     <div className="shell">
       <header className="shell__header">
-        <Link className="shell__brand" to="/">
+        <Link className="shell__brand" to={links[0].to}>
           <img src="/relais.svg" alt="" width={28} height={28} />
           Relais
         </Link>
@@ -72,7 +77,11 @@ export function AppShell() {
         </div>
       </header>
       <main className="shell__main">
-        <Outlet />
+        {isProvider && location.pathname !== '/interventions' ? (
+          <Navigate to="/interventions" replace />
+        ) : (
+          <Outlet />
+        )}
       </main>
     </div>
   )
