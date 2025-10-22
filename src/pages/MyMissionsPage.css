@@ -99,3 +99,20 @@
 .mission-card--next h2 {
   font-size: 1.3rem;
 }
+
+@media (max-width: 640px) {
+  .mission-card__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mission-card__actions .button {
+    min-height: 48px;
+    font-size: 1rem;
+  }
+
+  .mission-card__actions .button:only-child,
+  .mission-card__actions .button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
