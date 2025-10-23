@@ -79,3 +79,52 @@
 .margin-card--unknown strong {
   color: var(--organize);
 }
+
+.simulation__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.simulation__table th,
+.simulation__table td {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.simulation__table thead th {
+  border-top: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.simulation__late th,
+.simulation__late td {
+  color: var(--risk);
+  font-weight: 600;
+}
+
+.simulation__note {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .simulation__table thead {
+    display: none;
+  }
+
+  .simulation__table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .simulation__table th,
+  .simulation__table td {
+    padding: 2px 0;
+    border: 0;
+  }
+}

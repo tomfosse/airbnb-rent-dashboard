@@ -8,6 +8,7 @@ import { simulateArrival } from '../domain/simulation'
 import { addMinutes, dateInputValue, formatHour, timeInputValue, toZonedIso } from '../lib/time'
 import { buildRotationView } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
+import { SimulatedSteps } from './simulation/SimulatedSteps'
 import './EarlyArrivalPage.css'
 
 function marginTone(margin: PreparationMargin) {
@@ -83,6 +84,8 @@ export function EarlyArrivalPage() {
           <small>Préparation à terminer avant {formatHour(simulation.deadline, timeZone)}</small>
         </div>
       </div>
+
+      <SimulatedSteps simulation={simulation} people={state.people} timeZone={timeZone} />
     </article>
   )
 }
