@@ -1,0 +1,88 @@
+import { ArrowLeft, SearchX } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { EmptyState } from '../components/EmptyState'
+import { marginLabel } from '../components/marginLabel'
+import type { PreparationMargin } from '../domain/schedule'
+import { simulateArrival } from '../domain/simulation'
+import { addMinutes, dateInputValue, formatHour, timeInputValue, toZonedIso } from '../lib/time'
+import { buildRotationView } from '../store/selectors'
+import { useRelais } from '../store/useRelais'
+import './EarlyArrivalPage.css'
+
+function marginTone(margin: PreparationMargin) {
+  if (margin.kind === 'unknown') return 'unknown'
+  if (margin.kind === 'known' && margin.minutes < 0) return 'over'
+  return 'ok'
+}
+
+export function EarlyArrivalPage() {
+  const { rotationId } = useParams()
+  const { state } = useRelais()
+  const rotation = state.rotations.find((item) => item.id === rotationId)
+  const view = rotation && buildRotationView(state, rotation)
+  const [requestedTime, setRequestedTime] = useState(() =>
+    view ? timeInputValue(addMinutes(view.arrival.checkIn, -30), view.property.timeZone) : '',
+  )
+
+  if (!view) {
+    return (
+      <EmptyState
+        icon={<SearchX size={22} />}
+        title="Rotation introuvable"
+        action={<Link to="/">Revenir à Aujourd’hui</Link>}
+      />
+    )
+  }
+
+  const { property, arrival, missions } = view
+  const timeZone = property.timeZone
+  const proposedCheckIn = requestedTime
+    ? toZonedIso(dateInputValue(arrival.checkIn, timeZone), requestedTime, timeZone)
+    : arrival.checkIn
+  const simulation = simulateArrival(arrival.checkIn, proposedCheckIn, missions)
+
+  return (
+    <article className="simulation">
+      <Link to={`/rotations/${view.rotation.id}`} className="rotation__back">
+        <ArrowLeft size={16} aria-hidden="true" />
+        {property.name}
+      </Link>
+
+      <header>
+        <h1>Simuler une arrivée anticipée</h1>
+        <p className="simulation__intro">
+          Vérifiez la marge de préparation avant de répondre au voyageur. Rien n’est modifié tant
+          que vous n’appliquez pas le nouvel horaire.
+        </p>
+      </header>
+
+      <div className="simulation__inputs">
+        <div className="simulation__current">
+          <span>Arrivée enregistrée</span>
+          <strong className="tabular">{formatHour(arrival.checkIn, timeZone)}</strong>
+        </div>
+        <label className="field">
+          Heure demandée par le voyageur
+          <input
+            type="time"
+            value={requestedTime}
+            onChange={(event) => setRequestedTime(event.target.value)}
+          />
+        </label>
+      </div>
+
+      <div className="simulation__compare">
+        <div className={`margin-card margin-card--${marginTone(simulation.before)}`}>
+          <span>Aujourd’hui, arrivée à {formatHour(arrival.checkIn, timeZone)}</span>
+          <strong>{marginLabel(simulation.before)}</strong>
+        </div>
+        <div className={`margin-card margin-card--${marginTone(simulation.after)}`}>
+          <span>Si l’arrivée passe à {formatHour(proposedCheckIn, timeZone)}</span>
+          <strong>{marginLabel(simulation.after)}</strong>
+          <small>Préparation à terminer avant {formatHour(simulation.deadline, timeZone)}</small>
+        </div>
+      </div>
+    </article>
+  )
+}

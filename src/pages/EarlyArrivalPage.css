@@ -1,0 +1,81 @@
+.simulation {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 820px;
+}
+
+.simulation__intro {
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+}
+
+.simulation__inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+  align-items: end;
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.simulation__current {
+  display: grid;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.simulation__current strong {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.simulation__inputs .field input {
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+}
+
+.simulation__compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+}
+
+.margin-card {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.margin-card span,
+.margin-card small {
+  color: var(--ink-soft);
+}
+
+.margin-card strong {
+  font-size: 1.3rem;
+}
+
+.margin-card--ok strong {
+  color: var(--ready);
+}
+
+.margin-card--over {
+  border-color: #efb7ad;
+  background: var(--risk-bg);
+}
+
+.margin-card--over strong {
+  color: var(--risk);
+}
+
+.margin-card--unknown strong {
+  color: var(--organize);
+}
