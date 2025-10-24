@@ -19,7 +19,7 @@ export function simulateArrival(
 ): ArrivalSimulation {
   const before = preparationMargin(currentCheckIn, missions)
   const after = preparationMargin(proposedCheckIn, missions)
-  const deadline = proposedCheckIn
+  const deadline = preparationDeadline(proposedCheckIn)
   const lateSteps =
     after.kind === 'known'
       ? after.steps.filter((step) => Date.parse(step.end) > Date.parse(deadline))
@@ -29,7 +29,7 @@ export function simulateArrival(
   return {
     currentCheckIn,
     proposedCheckIn,
-    deadline: preparationDeadline(proposedCheckIn),
+    deadline,
     before,
     after,
     lateSteps,
