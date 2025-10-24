@@ -1,4 +1,5 @@
 import { blockingLabels } from '../domain/readiness'
+import { preparationDeadline } from '../domain/schedule'
 import type { HistoryEvent, Incident, Mission, RelaisState } from '../domain/types'
 import { addMinutes, formatDay, formatHour } from '../lib/time'
 
@@ -22,6 +23,7 @@ export type RelaisAction =
     }
   | { type: 'incident/close'; incidentId: string; actorId: string }
   | { type: 'incident/set-blocking'; incidentId: string; blocking: boolean; actorId: string }
+  | { type: 'booking/change-arrival'; bookingId: string; checkIn: string; actorId: string }
   | { type: 'demo/reset'; state: RelaisState }
 
 type NewEvent = Omit<HistoryEvent, 'id' | 'at'>
@@ -178,6 +180,33 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
         summary: `${blockingLabels[incident.kind]} requalifié par ${personName(state, action.actorId)}`,
         before: incident.blocking ? 'Bloquant' : 'Non bloquant',
         after: action.blocking ? 'Bloquant' : 'Non bloquant',
+      })
+    }
+    case 'booking/change-arrival': {
+      const booking = state.bookings.find((item) => item.id === action.bookingId)
+      const rotation = state.rotations.find((item) => item.arrivalId === action.bookingId)
+      if (!booking || booking.checkIn === action.checkIn) return state
+
+      const timeZone = rotation ? timeZoneOf(state, rotation.id) : 'Europe/Paris'
+      const previousDeadline = preparationDeadline(booking.checkIn)
+      const next: RelaisState = {
+        ...state,
+        bookings: state.bookings.map((item) =>
+          item.id === booking.id ? { ...item, checkIn: action.checkIn } : item,
+        ),
+        missions: state.missions.map((mission) =>
+          mission.rotationId === rotation?.id && mission.due === previousDeadline
+            ? { ...mission, due: null }
+            : mission,
+        ),
+      }
+      return record(next, {
+        rotationId: rotation?.id ?? null,
+        action: 'arrival_changed',
+        actorId: action.actorId,
+        summary: `Heure d’arrivée modifiée par ${personName(state, action.actorId)}`,
+        before: formatHour(booking.checkIn, timeZone),
+        after: formatHour(action.checkIn, timeZone),
       })
     }
     case 'demo/reset':

@@ -1,6 +1,6 @@
 import { ArrowLeft, SearchX } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { marginLabel } from '../components/marginLabel'
 import type { PreparationMargin } from '../domain/schedule'
@@ -19,7 +19,8 @@ function marginTone(margin: PreparationMargin) {
 
 export function EarlyArrivalPage() {
   const { rotationId } = useParams()
-  const { state } = useRelais()
+  const { state, dispatch, currentPerson } = useRelais()
+  const navigate = useNavigate()
   const rotation = state.rotations.find((item) => item.id === rotationId)
   const view = rotation && buildRotationView(state, rotation)
   const [requestedTime, setRequestedTime] = useState(() =>
@@ -42,6 +43,17 @@ export function EarlyArrivalPage() {
     ? toZonedIso(dateInputValue(arrival.checkIn, timeZone), requestedTime, timeZone)
     : arrival.checkIn
   const simulation = simulateArrival(arrival.checkIn, proposedCheckIn, missions)
+  const unchanged = proposedCheckIn === arrival.checkIn
+
+  function applyProposedTime() {
+    dispatch({
+      type: 'booking/change-arrival',
+      bookingId: arrival.id,
+      checkIn: proposedCheckIn,
+      actorId: currentPerson.id,
+    })
+    navigate(`/rotations/${rotationId}`)
+  }
 
   return (
     <article className="simulation">
@@ -86,6 +98,21 @@ export function EarlyArrivalPage() {
       </div>
 
       <SimulatedSteps simulation={simulation} people={state.people} timeZone={timeZone} />
+
+      <footer className="simulation__apply">
+        <p>
+          L’arrivée enregistrée reste à <strong>{formatHour(arrival.checkIn, timeZone)}</strong>{' '}
+          tant que vous n’appliquez pas le nouvel horaire.
+        </p>
+        <button
+          type="button"
+          className="button button--primary"
+          disabled={unchanged}
+          onClick={applyProposedTime}
+        >
+          Appliquer {formatHour(proposedCheckIn, timeZone)} à la réservation
+        </button>
+      </footer>
     </article>
   )
 }

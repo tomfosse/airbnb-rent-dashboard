@@ -88,4 +88,22 @@ describe('relaisReducer', () => {
     })
     expect(next.history.at(-1)).toMatchObject({ before: 'Bloquant', after: 'Non bloquant' })
   })
+
+  it('changes the arrival time without touching mission slots', () => {
+    const next = relaisReducer(state, {
+      type: 'booking/change-arrival',
+      bookingId: 'RL-4837',
+      checkIn: '2025-10-17T14:30:00+02:00',
+      actorId: 'nora',
+    })
+    const booking = next.bookings.find((item) => item.id === 'RL-4837')
+    const loftMissions = (current: RelaisState) =>
+      current.missions.filter((mission) => mission.rotationId === 'rot-loft-1017')
+
+    expect(booking?.checkIn).toBe('2025-10-17T14:30:00+02:00')
+    expect(loftMissions(next).map((mission) => mission.end)).toEqual(
+      loftMissions(state).map((mission) => mission.end),
+    )
+    expect(next.history.at(-1)).toMatchObject({ before: '15 h 00', after: '14 h 30' })
+  })
 })
