@@ -56,6 +56,11 @@ export function RotationPage() {
         </div>
         <div className="rotation__header-actions">
           <StatusBadge status={readiness.status} />
+          {canManage && (
+            <Link className="button" to={`/rotations/${view.rotation.id}/simulation`}>
+              Simuler une arrivée anticipée
+            </Link>
+          )}
           <button type="button" className="button" onClick={() => setReporting(true)}>
             Signaler un incident
           </button>

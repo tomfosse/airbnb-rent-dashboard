@@ -103,6 +103,8 @@
 
 .button {
   display: inline-flex;
+  text-decoration: none;
+  color: inherit;
   align-items: center;
   justify-content: center;
   gap: 6px;
