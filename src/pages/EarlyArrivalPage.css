@@ -139,3 +139,12 @@
   border-radius: var(--radius);
   background: var(--surface-sunken);
 }
+
+.simulation__change {
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+}
+
+.simulation__change del {
+  color: var(--ink-faint);
+}

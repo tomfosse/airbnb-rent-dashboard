@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { marginLabel } from '../components/marginLabel'
+import { Modal } from '../components/Modal'
 import type { PreparationMargin } from '../domain/schedule'
 import { simulateArrival } from '../domain/simulation'
 import { addMinutes, dateInputValue, formatHour, timeInputValue, toZonedIso } from '../lib/time'
@@ -23,6 +24,7 @@ export function EarlyArrivalPage() {
   const navigate = useNavigate()
   const rotation = state.rotations.find((item) => item.id === rotationId)
   const view = rotation && buildRotationView(state, rotation)
+  const [confirming, setConfirming] = useState(false)
   const [requestedTime, setRequestedTime] = useState(() =>
     view ? timeInputValue(addMinutes(view.arrival.checkIn, -30), view.property.timeZone) : '',
   )
@@ -108,11 +110,40 @@ export function EarlyArrivalPage() {
           type="button"
           className="button button--primary"
           disabled={unchanged}
-          onClick={applyProposedTime}
+          onClick={() => setConfirming(true)}
         >
           Appliquer {formatHour(proposedCheckIn, timeZone)} à la réservation
         </button>
       </footer>
+
+      {confirming && (
+        <Modal
+          title="Modifier l’heure d’arrivée ?"
+          description={`${property.name} · réservation ${arrival.id}`}
+          onClose={() => setConfirming(false)}
+        >
+          <div className="form">
+            <p className="simulation__change tabular">
+              <del>{formatHour(arrival.checkIn, timeZone)}</del> →{' '}
+              <strong>{formatHour(proposedCheckIn, timeZone)}</strong>
+            </p>
+            {marginTone(simulation.after) !== 'ok' && (
+              <p className="field__error">
+                {marginLabel(simulation.after)} : l’arrivée passera à risque. Les créneaux des
+                missions ne sont pas déplacés.
+              </p>
+            )}
+            <div className="form__actions">
+              <button type="button" className="button" onClick={() => setConfirming(false)}>
+                Garder {formatHour(arrival.checkIn, timeZone)}
+              </button>
+              <button type="button" className="button button--primary" onClick={applyProposedTime}>
+                Confirmer {formatHour(proposedCheckIn, timeZone)}
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </article>
   )
 }
