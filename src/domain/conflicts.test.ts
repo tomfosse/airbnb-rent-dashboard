@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { findConflicts, slotsOverlap } from './conflicts'
+import { createDemoState } from '../data/demo'
+import { findConflicts, findProviderOverlaps, slotsOverlap } from './conflicts'
 import type { Mission } from './types'
 
 const at = (time: string) => `2025-10-19T${time}:00+02:00`
@@ -54,5 +55,18 @@ describe('findConflicts', () => {
     expect(
       findConflicts([loftCleaning], { ...candidate, missionId: 'loft-cleaning' }),
     ).toHaveLength(0)
+  })
+})
+
+describe('findProviderOverlaps', () => {
+  it('finds lucie booked at the studio and cours julien on october 20', () => {
+    const overlaps = findProviderOverlaps(createDemoState().missions)
+
+    expect(overlaps).toHaveLength(1)
+    expect(overlaps[0]).toMatchObject({
+      assigneeId: 'lucie',
+      first: { id: 'm-studio-1020-cleaning' },
+      second: { id: 'm-julien-1020-cleaning' },
+    })
   })
 })

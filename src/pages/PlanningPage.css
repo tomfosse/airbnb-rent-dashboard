@@ -133,3 +133,30 @@
 .planning__swatch--proposed {
   background: var(--organize);
 }
+
+.planning__mission--conflict {
+  outline: 2px solid var(--risk);
+  outline-offset: 1px;
+}
+
+.planning__conflicts {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid #efb7ad;
+  border-radius: var(--radius);
+  background: var(--risk-bg);
+}
+
+.planning__conflicts h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--risk);
+}
+
+.planning__conflicts ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-5);
+}

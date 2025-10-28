@@ -1,5 +1,6 @@
-import { Timer } from 'lucide-react'
+import { Timer, TriangleAlert } from 'lucide-react'
 import { DEMO_DAY } from '../data/demo'
+import { findProviderOverlaps } from '../domain/conflicts'
 import { missionStatusLabels } from '../domain/labels'
 import type { Booking } from '../domain/types'
 import { addMinutes, formatDay, formatDuration, formatHour, minutesBetween } from '../lib/time'
@@ -35,6 +36,12 @@ export function PlanningPage() {
   const percentOf = (iso: string) => (minutesBetween(weekStart, iso) / weekMinutes) * 100
   const nameOf = (personId: string | null) =>
     state.people.find((person) => person.id === personId)?.name ?? 'Sans responsable'
+  const overlaps = findProviderOverlaps(state.missions)
+  const conflictingIds = new Set(overlaps.flatMap(({ first, second }) => [first.id, second.id]))
+  const propertyOf = (rotationId: string) => {
+    const rotation = state.rotations.find((item) => item.id === rotationId)
+    return state.properties.find((property) => property.id === rotation?.propertyId)
+  }
 
   return (
     <section className="planning">
@@ -95,7 +102,7 @@ export function PlanningPage() {
                 {missions.map((mission) => (
                   <span
                     key={mission.id}
-                    className={`planning__mission planning__mission--${mission.status}`}
+                    className={`planning__mission planning__mission--${mission.status}${conflictingIds.has(mission.id) ? ' planning__mission--conflict' : ''}`}
                     style={{
                       left: `${percentOf(mission.start!)}%`,
                       width: `${percentOf(mission.end!) - percentOf(mission.start!)}%`,
@@ -123,6 +130,30 @@ export function PlanningPage() {
           )
         })}
       </div>
+
+      {overlaps.length > 0 && (
+        <section className="planning__conflicts" aria-labelledby="conflicts-title">
+          <h2 id="conflicts-title">
+            <TriangleAlert size={18} aria-hidden="true" />
+            Créneaux qui se chevauchent
+          </h2>
+          <ul>
+            {overlaps.map(({ assigneeId, first, second }) => {
+              const firstProperty = propertyOf(first.rotationId)
+              const secondProperty = propertyOf(second.rotationId)
+              const timeZone = firstProperty?.timeZone ?? 'Europe/Paris'
+              return (
+                <li key={`${first.id}-${second.id}`}>
+                  <strong>{nameOf(assigneeId)}</strong> · {formatDay(first.start!, timeZone)} ·{' '}
+                  {firstProperty?.name} {formatHour(first.start!, timeZone)} –{' '}
+                  {formatHour(first.end!, timeZone)} et {secondProperty?.name}{' '}
+                  {formatHour(second.start!, timeZone)} – {formatHour(second.end!, timeZone)}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
 
       <ul className="planning__legend">
         <li>
