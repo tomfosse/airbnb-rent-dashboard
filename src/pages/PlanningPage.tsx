@@ -1,15 +1,29 @@
-import { addMinutes, formatDay } from '../lib/time'
+import { Timer } from 'lucide-react'
+import { DEMO_DAY } from '../data/demo'
+import { missionStatusLabels } from '../domain/labels'
+import type { Booking } from '../domain/types'
+import { addMinutes, formatDay, formatDuration, formatHour, minutesBetween } from '../lib/time'
 import { canManageProperty } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
-import { DEMO_DAY } from '../data/demo'
 import './PlanningPage.css'
 
 const DAY_MINUTES = 24 * 60
 const DAYS = 7
+const SHORT_TURNOVER_MINUTES = 5 * 60
+
+function shortTurnovers(stays: Booking[]) {
+  const ordered = [...stays].sort((a, b) => Date.parse(a.checkIn) - Date.parse(b.checkIn))
+  return ordered.slice(1).flatMap((next, index) => {
+    const previous = ordered[index]
+    const gap = minutesBetween(previous.checkOut, next.checkIn)
+    return gap >= 0 && gap <= SHORT_TURNOVER_MINUTES ? [{ previous, next, gap }] : []
+  })
+}
 
 export function PlanningPage() {
   const { state, currentPerson } = useRelais()
   const weekStart = `${DEMO_DAY}T00:00:00+02:00`
+  const weekMinutes = DAYS * DAY_MINUTES
   const days = Array.from({ length: DAYS }, (_, index) =>
     addMinutes(weekStart, index * DAY_MINUTES),
   )
@@ -18,6 +32,9 @@ export function PlanningPage() {
   )
   const dayIndex = (iso: string) =>
     Math.floor((Date.parse(iso) - Date.parse(weekStart)) / (DAY_MINUTES * 60_000))
+  const percentOf = (iso: string) => (minutesBetween(weekStart, iso) / weekMinutes) * 100
+  const nameOf = (personId: string | null) =>
+    state.people.find((person) => person.id === personId)?.name ?? 'Sans responsable'
 
   return (
     <section className="planning">
@@ -25,7 +42,11 @@ export function PlanningPage() {
         <h1>Planning des sept prochains jours</h1>
       </header>
 
-      <div className="planning__grid" role="table" aria-label="Séjours par logement">
+      <div
+        className="planning__grid"
+        role="table"
+        aria-label="Séjours et interventions par logement"
+      >
         <div className="planning__row planning__row--head" role="row">
           <span className="planning__property" role="columnheader">
             Logement
@@ -38,9 +59,17 @@ export function PlanningPage() {
         </div>
 
         {properties.map((property) => {
+          const timeZone = property.timeZone
           const stays = state.bookings.filter(
             (booking) => booking.propertyId === property.id && booking.status === 'confirmed',
           )
+          const rotationIds = state.rotations
+            .filter((rotation) => rotation.propertyId === property.id)
+            .map((rotation) => rotation.id)
+          const missions = state.missions.filter(
+            (mission) => rotationIds.includes(mission.rotationId) && mission.start && mission.end,
+          )
+
           return (
             <div key={property.id} className="planning__row" role="row">
               <span className="planning__property" role="rowheader">
@@ -63,11 +92,52 @@ export function PlanningPage() {
                     </span>
                   )
                 })}
+                {missions.map((mission) => (
+                  <span
+                    key={mission.id}
+                    className={`planning__mission planning__mission--${mission.status}`}
+                    style={{
+                      left: `${percentOf(mission.start!)}%`,
+                      width: `${percentOf(mission.end!) - percentOf(mission.start!)}%`,
+                    }}
+                    title={`${mission.label} · ${nameOf(mission.assigneeId)} · ${formatHour(mission.start!, timeZone)} – ${formatHour(mission.end!, timeZone)} · ${missionStatusLabels[mission.status]}`}
+                  >
+                    <span className="visually-hidden">
+                      {mission.label}, {nameOf(mission.assigneeId)},{' '}
+                      {formatDay(mission.start!, timeZone)} {formatHour(mission.start!, timeZone)}
+                    </span>
+                  </span>
+                ))}
+                {shortTurnovers(stays).map(({ previous, gap }) => (
+                  <span
+                    key={previous.id}
+                    className="planning__turnover"
+                    style={{ left: `${percentOf(previous.checkOut)}%` }}
+                  >
+                    <Timer size={12} aria-hidden="true" />
+                    Rotation courte · {formatDuration(gap)}
+                  </span>
+                ))}
               </div>
             </div>
           )
         })}
       </div>
+
+      <ul className="planning__legend">
+        <li>
+          <span className="planning__swatch planning__swatch--stay" aria-hidden="true" />
+          Séjour
+        </li>
+        <li>
+          <span className="planning__swatch planning__swatch--accepted" aria-hidden="true" />
+          Intervention confirmée
+        </li>
+        <li>
+          <span className="planning__swatch planning__swatch--proposed" aria-hidden="true" />
+          En attente de confirmation
+        </li>
+      </ul>
     </section>
   )
 }

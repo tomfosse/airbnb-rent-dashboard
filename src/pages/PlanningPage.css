@@ -60,3 +60,76 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+.planning__track {
+  min-height: 92px;
+}
+
+.planning__mission {
+  position: absolute;
+  top: 44px;
+  height: 14px;
+  min-width: 5px;
+  border-radius: 3px;
+  background: var(--planned);
+}
+
+.planning__mission--done {
+  background: var(--ready);
+}
+
+.planning__mission--proposed {
+  background: var(--organize);
+}
+
+.planning__turnover {
+  position: absolute;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--organize-bg);
+  color: var(--organize);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.planning__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.planning__legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.planning__swatch {
+  display: inline-block;
+  width: 18px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.planning__swatch--stay {
+  background: var(--brand-soft);
+  border: 1px solid #b9d6ca;
+}
+
+.planning__swatch--accepted {
+  background: var(--planned);
+}
+
+.planning__swatch--proposed {
+  background: var(--organize);
+}
