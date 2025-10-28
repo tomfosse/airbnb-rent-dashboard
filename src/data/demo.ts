@@ -12,8 +12,10 @@ import type {
 
 export const DEMO_DAY = '2025-10-17'
 
+const WINTER_TIME_FROM = 26
+
 const oct = (day: number, time: string) =>
-  `2025-10-${String(day).padStart(2, '0')}T${time}:00+02:00`
+  `2025-10-${String(day).padStart(2, '0')}T${time}:00${day >= WINTER_TIME_FROM ? '+01:00' : '+02:00'}`
 
 const standardSteps: StepTemplate[] = [
   { kind: 'cleaning', label: 'Ménage', required: true, durationMinutes: 90 },
