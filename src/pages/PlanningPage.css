@@ -160,3 +160,33 @@
   margin: 0;
   padding-left: var(--space-5);
 }
+
+@media (max-width: 900px) {
+  .planning__grid {
+    overflow-x: auto;
+  }
+
+  .planning__row,
+  .planning__row--head {
+    min-width: 860px;
+  }
+
+  .planning__row {
+    grid-template-columns: 140px 1fr;
+  }
+
+  .planning__row--head {
+    grid-template-columns: 140px repeat(7, 1fr);
+  }
+
+  .planning__property {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+
+  .planning__row--head .planning__property {
+    background: var(--surface-sunken);
+  }
+}
