@@ -74,7 +74,12 @@ export function PlanningPage() {
             .filter((rotation) => rotation.propertyId === property.id)
             .map((rotation) => rotation.id)
           const missions = state.missions.filter(
-            (mission) => rotationIds.includes(mission.rotationId) && mission.start && mission.end,
+            (mission) =>
+              rotationIds.includes(mission.rotationId) &&
+              mission.start &&
+              mission.end &&
+              percentOf(mission.end) > 0 &&
+              percentOf(mission.start) < 100,
           )
 
           return (
