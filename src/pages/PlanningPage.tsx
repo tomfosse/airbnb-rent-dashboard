@@ -12,6 +12,8 @@ const DAY_MINUTES = 24 * 60
 const DAYS = 7
 const SHORT_TURNOVER_MINUTES = 5 * 60
 
+const clampPercent = (value: number) => Math.min(Math.max(value, 0), 100)
+
 function shortTurnovers(stays: Booking[]) {
   const ordered = [...stays].sort((a, b) => Date.parse(a.checkIn) - Date.parse(b.checkIn))
   return ordered.slice(1).flatMap((next, index) => {
@@ -31,8 +33,6 @@ export function PlanningPage() {
   const properties = state.properties.filter((property) =>
     canManageProperty(currentPerson, property.id),
   )
-  const dayIndex = (iso: string) =>
-    Math.floor((Date.parse(iso) - Date.parse(weekStart)) / (DAY_MINUTES * 60_000))
   const percentOf = (iso: string) => (minutesBetween(weekStart, iso) / weekMinutes) * 100
   const nameOf = (personId: string | null) =>
     state.people.find((person) => person.id === personId)?.name ?? 'Sans responsable'
@@ -83,22 +83,22 @@ export function PlanningPage() {
                 {property.name}
               </span>
               <div className="planning__track" role="cell">
-                {stays.map((stay) => {
-                  const start = dayIndex(stay.checkIn)
-                  const nights = dayIndex(stay.checkOut) - start
-                  return (
-                    <span
-                      key={stay.id}
-                      className="planning__stay"
-                      style={{
-                        left: `${(start / DAYS) * 100}%`,
-                        width: `${(nights / DAYS) * 100}%`,
-                      }}
-                    >
-                      {stay.id}
-                    </span>
-                  )
-                })}
+                {stays
+                  .filter((stay) => percentOf(stay.checkOut) > 0 && percentOf(stay.checkIn) < 100)
+                  .map((stay) => {
+                    const left = clampPercent(percentOf(stay.checkIn))
+                    const right = clampPercent(percentOf(stay.checkOut))
+                    return (
+                      <span
+                        key={stay.id}
+                        className="planning__stay"
+                        style={{ left: `${left}%`, width: `${right - left}%` }}
+                        title={`${stay.id} · ${formatDay(stay.checkIn, timeZone)} ${formatHour(stay.checkIn, timeZone)} → ${formatDay(stay.checkOut, timeZone)} ${formatHour(stay.checkOut, timeZone)}`}
+                      >
+                        {stay.id} · {stay.guests} voy.
+                      </span>
+                    )
+                  })}
                 {missions.map((mission) => (
                   <span
                     key={mission.id}
