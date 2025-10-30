@@ -11,14 +11,8 @@ import './HandoffPage.css'
 
 const HANDOFF_WINDOW_HOURS = 72
 
-interface DraftNote {
-  text: string
-  authorId: string
-}
-
 export function HandoffPage() {
-  const { state, currentPerson } = useRelais()
-  const [notes, setNotes] = useState<DraftNote[]>([])
+  const { state, dispatch, currentPerson } = useRelais()
   const [draft, setDraft] = useState('')
   const watched = upcomingArrivals(state, currentPerson, HANDOFF_WINDOW_HOURS)
     .filter(
@@ -37,7 +31,7 @@ export function HandoffPage() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!draft.trim()) return
-    setNotes([...notes, { text: draft.trim(), authorId: currentPerson.id }])
+    dispatch({ type: 'handoff/add-note', text: draft.trim(), actorId: currentPerson.id })
     setDraft('')
   }
 
@@ -104,12 +98,15 @@ export function HandoffPage() {
           <NotebookPen size={18} aria-hidden="true" />
           Notes de passation
         </h2>
-        {notes.length > 0 && (
+        {state.handoffNotes.length > 0 && (
           <ul className="handoff__list handoff__notes">
-            {notes.map((note, index) => (
-              <li key={index}>
+            {[...state.handoffNotes].reverse().map((note) => (
+              <li key={note.id}>
                 <p>{note.text}</p>
-                <span className="handoff__cause">{nameOf(note.authorId)}</span>
+                <span className="handoff__cause">
+                  {nameOf(note.authorId)} · {formatDay(note.at, 'Europe/Paris')} à{' '}
+                  {formatHour(note.at, 'Europe/Paris')}
+                </span>
               </li>
             ))}
           </ul>

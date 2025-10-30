@@ -86,6 +86,7 @@ export type HistoryAction =
   | 'incident_closed'
   | 'arrival_changed'
   | 'booking_cancelled'
+  | 'handoff_note'
 
 export interface HistoryEvent {
   id: string
@@ -98,6 +99,13 @@ export interface HistoryEvent {
   after?: string
 }
 
+export interface HandoffNote {
+  id: string
+  authorId: string
+  at: string
+  text: string
+}
+
 export interface RelaisState {
   clock: string
   people: Person[]
@@ -107,4 +115,5 @@ export interface RelaisState {
   missions: Mission[]
   incidents: Incident[]
   history: HistoryEvent[]
+  handoffNotes: HandoffNote[]
 }
