@@ -55,3 +55,11 @@
 .handoff__empty {
   color: var(--ink-soft);
 }
+
+.handoff__form {
+  margin-top: var(--space-4);
+}
+
+.handoff__notes p {
+  flex-basis: 100%;
+}

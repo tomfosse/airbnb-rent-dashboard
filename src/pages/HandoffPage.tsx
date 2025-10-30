@@ -1,4 +1,6 @@
-import { ShieldAlert, TriangleAlert } from 'lucide-react'
+import { NotebookPen, ShieldAlert, TriangleAlert } from 'lucide-react'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { StatusBadge } from '../components/StatusBadge'
 import { incidentKindLabels } from '../domain/labels'
@@ -9,8 +11,15 @@ import './HandoffPage.css'
 
 const HANDOFF_WINDOW_HOURS = 72
 
+interface DraftNote {
+  text: string
+  authorId: string
+}
+
 export function HandoffPage() {
   const { state, currentPerson } = useRelais()
+  const [notes, setNotes] = useState<DraftNote[]>([])
+  const [draft, setDraft] = useState('')
   const watched = upcomingArrivals(state, currentPerson, HANDOFF_WINDOW_HOURS)
     .filter(
       (view) => view.readiness.status === 'at_risk' || view.readiness.status === 'to_organize',
@@ -24,6 +33,13 @@ export function HandoffPage() {
   )
   const nameOf = (personId: string) =>
     state.people.find((person) => person.id === personId)?.name ?? 'Personne inconnue'
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!draft.trim()) return
+    setNotes([...notes, { text: draft.trim(), authorId: currentPerson.id }])
+    setDraft('')
+  }
 
   return (
     <section className="handoff">
@@ -81,6 +97,38 @@ export function HandoffPage() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="rotation__panel" aria-labelledby="notes-title">
+        <h2 id="notes-title">
+          <NotebookPen size={18} aria-hidden="true" />
+          Notes de passation
+        </h2>
+        {notes.length > 0 && (
+          <ul className="handoff__list handoff__notes">
+            {notes.map((note, index) => (
+              <li key={index}>
+                <p>{note.text}</p>
+                <span className="handoff__cause">{nameOf(note.authorId)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form className="form handoff__form" onSubmit={handleSubmit}>
+          <label className="field">
+            Ajouter une note
+            <textarea
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="Ce que la personne qui reprend doit savoir, ce qui a été promis au voyageur…"
+            />
+          </label>
+          <div className="form__actions">
+            <button type="submit" className="button button--primary" disabled={!draft.trim()}>
+              Ajouter la note
+            </button>
+          </div>
+        </form>
       </section>
     </section>
   )
