@@ -1,4 +1,4 @@
-import { Gavel, NotebookPen, ShieldAlert, TriangleAlert } from 'lucide-react'
+import { ClipboardCopy, Gavel, NotebookPen, ShieldAlert, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -25,6 +25,7 @@ const decisionActions: HistoryAction[] = [
 export function HandoffPage() {
   const { state, dispatch, currentPerson } = useRelais()
   const [draft, setDraft] = useState('')
+  const [copyStatus, setCopyStatus] = useState('')
   const watched = upcomingArrivals(state, currentPerson, HANDOFF_WINDOW_HOURS)
     .filter(
       (view) => view.readiness.status === 'at_risk' || view.readiness.status === 'to_organize',
@@ -52,6 +53,34 @@ export function HandoffPage() {
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
     .slice(0, RECENT_DECISIONS)
 
+  function summaryText() {
+    const lines = ['Passation Relais', '', 'Arrivées à surveiller']
+    for (const view of watched) {
+      const { timeZone } = view.property
+      lines.push(
+        `- ${formatDay(view.arrival.checkIn, timeZone)} ${formatHour(view.arrival.checkIn, timeZone)} · ${view.property.name} : ${view.readiness.causes.map((cause) => cause.label).join(', ')}`,
+      )
+    }
+    lines.push('', 'Incidents ouverts')
+    for (const { incident, view } of openIncidents) {
+      lines.push(`- ${view.property.name} : ${incidentKindLabels[incident.kind]}, ${incident.note}`)
+    }
+    lines.push('', 'Notes')
+    for (const note of state.handoffNotes) {
+      lines.push(`- ${nameOf(note.authorId)} : ${note.text}`)
+    }
+    return lines.join('\n')
+  }
+
+  async function copySummary() {
+    try {
+      await navigator.clipboard.writeText(summaryText())
+      setCopyStatus('Récapitulatif copié dans le presse-papiers.')
+    } catch {
+      setCopyStatus('Copie impossible depuis ce navigateur.')
+    }
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!draft.trim()) return
@@ -61,10 +90,19 @@ export function HandoffPage() {
 
   return (
     <section className="handoff">
-      <header>
-        <h1>Passation</h1>
-        <p className="handoff__intro">
-          Ce qu’il faut savoir pour reprendre la main sur les trois prochains jours.
+      <header className="handoff__header">
+        <div>
+          <h1>Passation</h1>
+          <p className="handoff__intro">
+            Ce qu’il faut savoir pour reprendre la main sur les trois prochains jours.
+          </p>
+        </div>
+        <button type="button" className="button" onClick={copySummary}>
+          <ClipboardCopy size={16} aria-hidden="true" />
+          Copier le récapitulatif
+        </button>
+        <p className="handoff__copy-status" role="status">
+          {copyStatus}
         </p>
       </header>
 
