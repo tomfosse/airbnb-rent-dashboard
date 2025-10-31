@@ -1,15 +1,26 @@
-import { NotebookPen, ShieldAlert, TriangleAlert } from 'lucide-react'
+import { Gavel, NotebookPen, ShieldAlert, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { StatusBadge } from '../components/StatusBadge'
 import { incidentKindLabels } from '../domain/labels'
+import type { HistoryAction } from '../domain/types'
 import { formatDay, formatHour } from '../lib/time'
-import { compareArrivals, upcomingArrivals } from '../store/selectors'
+import { canManageProperty, compareArrivals, upcomingArrivals } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
 import './HandoffPage.css'
 
 const HANDOFF_WINDOW_HOURS = 72
+const RECENT_DECISIONS = 8
+
+const decisionActions: HistoryAction[] = [
+  'mission_assigned',
+  'mission_declined',
+  'arrival_changed',
+  'incident_updated',
+  'incident_closed',
+  'booking_cancelled',
+]
 
 export function HandoffPage() {
   const { state, dispatch, currentPerson } = useRelais()
@@ -27,6 +38,19 @@ export function HandoffPage() {
   )
   const nameOf = (personId: string) =>
     state.people.find((person) => person.id === personId)?.name ?? 'Personne inconnue'
+
+  const propertyOfRotation = (rotationId: string | null) => {
+    const rotation = state.rotations.find((item) => item.id === rotationId)
+    return state.properties.find((property) => property.id === rotation?.propertyId)
+  }
+  const decisions = state.history
+    .filter((event) => decisionActions.includes(event.action))
+    .filter((event) => {
+      const property = propertyOfRotation(event.rotationId)
+      return property && canManageProperty(currentPerson, property.id)
+    })
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+    .slice(0, RECENT_DECISIONS)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -87,6 +111,33 @@ export function HandoffPage() {
                 <span className="handoff__cause">
                   {incident.note} · suivi par {nameOf(incident.ownerId)}
                 </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="rotation__panel" aria-labelledby="decisions-title">
+        <h2 id="decisions-title">
+          <Gavel size={18} aria-hidden="true" />
+          Décisions récentes
+        </h2>
+        {decisions.length === 0 ? (
+          <p className="handoff__empty">Aucune décision enregistrée.</p>
+        ) : (
+          <ul className="handoff__list">
+            {decisions.map((event) => (
+              <li key={event.id}>
+                <span className="tabular handoff__when">
+                  {formatDay(event.at, 'Europe/Paris')} · {formatHour(event.at, 'Europe/Paris')}
+                </span>
+                <strong>{propertyOfRotation(event.rotationId)?.name}</strong>
+                <span>{event.summary}</span>
+                {(event.before || event.after) && (
+                  <span className="handoff__cause">
+                    {[event.before, event.after].filter(Boolean).join(' → ')}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
