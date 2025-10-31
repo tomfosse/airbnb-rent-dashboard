@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { EarlyArrivalPage } from './pages/EarlyArrivalPage'
+import { HandoffPage } from './pages/HandoffPage'
 import { MyMissionsPage } from './pages/MyMissionsPage'
 import { PlanningPage } from './pages/PlanningPage'
 import { RotationPage } from './pages/RotationPage'
@@ -16,6 +17,7 @@ function App() {
           <Route path="rotations/:rotationId/simulation" element={<EarlyArrivalPage />} />
           <Route path="interventions" element={<MyMissionsPage />} />
           <Route path="planning" element={<PlanningPage />} />
+          <Route path="passation" element={<HandoffPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

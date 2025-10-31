@@ -680,6 +680,14 @@ const seed: RelaisState = {
   missions,
   incidents,
   history,
+  handoffNotes: [
+    {
+      id: 'note-1',
+      authorId: 'nora',
+      at: oct(16, '21:10'),
+      text: 'Le voyageur du Loft Prado a demandé s’il pouvait arriver plus tôt, réponse promise avant midi.',
+    },
+  ],
 }
 
 export function createDemoState(): RelaisState {

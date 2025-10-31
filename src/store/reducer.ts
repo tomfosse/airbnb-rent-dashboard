@@ -24,6 +24,7 @@ export type RelaisAction =
   | { type: 'incident/close'; incidentId: string; actorId: string }
   | { type: 'incident/set-blocking'; incidentId: string; blocking: boolean; actorId: string }
   | { type: 'booking/change-arrival'; bookingId: string; checkIn: string; actorId: string }
+  | { type: 'handoff/add-note'; text: string; actorId: string }
   | { type: 'demo/reset'; state: RelaisState }
 
 type NewEvent = Omit<HistoryEvent, 'id' | 'at'>
@@ -208,6 +209,24 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
         before: formatHour(booking.checkIn, timeZone),
         after: formatHour(action.checkIn, timeZone),
       })
+    }
+    case 'handoff/add-note': {
+      const at = addMinutes(state.clock, 1)
+      const note = {
+        id: `note-${state.handoffNotes.length + 1}`,
+        authorId: action.actorId,
+        at,
+        text: action.text,
+      }
+      return record(
+        { ...state, handoffNotes: [...state.handoffNotes, note] },
+        {
+          rotationId: null,
+          action: 'handoff_note',
+          actorId: action.actorId,
+          summary: `Note de passation ajoutée par ${personName(state, action.actorId)}`,
+        },
+      )
     }
     case 'demo/reset':
       return action.state
