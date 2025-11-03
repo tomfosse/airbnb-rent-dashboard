@@ -9,6 +9,7 @@ import type {
   Rotation,
   StepTemplate,
 } from '../domain/types'
+import { addMinutes } from '../lib/time'
 
 export const DEMO_DAY = '2025-10-17'
 
@@ -22,6 +23,9 @@ const standardSteps: StepTemplate[] = [
   { kind: 'inspection', label: 'Contrôle du logement', required: true, durationMinutes: 15 },
   { kind: 'access', label: 'Accès voyageur vérifié', required: true, durationMinutes: 10 },
 ]
+
+const sep = (day: number, time: string) =>
+  `2025-09-${String(day).padStart(2, '0')}T${time}:00+02:00`
 
 const people: Person[] = [
   {
@@ -671,12 +675,66 @@ const history: HistoryEvent[] = [
   },
 ]
 
+const pastBookings: Booking[] = [
+  ['RL-4688', 'studio-panier', 'Camille Roche', 2, sep(29, '16:00'), oct(3, '11:00')],
+  ['RL-4702', 'studio-panier', 'Lena Vogel', 1, oct(3, '16:00'), oct(7, '10:00')],
+  ['RL-4731', 'studio-panier', 'Adam Khelifi', 2, oct(7, '15:00'), oct(10, '11:00')],
+  ['RL-4769', 'studio-panier', 'Sarah Cohen', 2, oct(10, '16:00'), oct(13, '11:00')],
+  ['RL-4715', 'loft-prado', 'Olivier Fabre', 2, oct(4, '15:00'), oct(8, '10:00')],
+  ['RL-4748', 'loft-prado', 'Emma Garcia', 3, oct(8, '15:00'), oct(14, '10:00')],
+  ['RL-4720', 'cours-julien', 'Youssef Amrani', 4, oct(5, '17:00'), oct(11, '10:00')],
+  ['RL-4778', 'cours-julien', 'Chloé Martin', 2, oct(11, '18:00'), oct(15, '10:00')],
+  ['RL-4736', 'vallon-auffes', 'Famille Petit', 5, oct(6, '16:00'), oct(12, '10:00')],
+].map(([id, propertyId, guestName, guests, checkIn, checkOut]) => ({
+  id: id as string,
+  propertyId: propertyId as string,
+  guestName: guestName as string,
+  guests: guests as number,
+  checkIn: checkIn as string,
+  checkOut: checkOut as string,
+  status: 'confirmed' as const,
+}))
+
+const allBookings = [...pastBookings, ...bookings]
+
+function pastRotation(
+  propertyId: string,
+  arrivalId: string,
+  departureId: string | undefined,
+  delayMinutes: number,
+  cause: string | null,
+): Rotation {
+  const arrival = allBookings.find((booking) => booking.id === arrivalId)
+  if (!arrival) throw new Error(`Missing demo booking ${arrivalId}`)
+  return {
+    id: `rot-${arrivalId.toLowerCase()}`,
+    propertyId,
+    arrivalId,
+    departureId,
+    outcome: { readyAt: addMinutes(arrival.checkIn, delayMinutes - 30), delayMinutes, cause },
+  }
+}
+
+const pastRotations: Rotation[] = [
+  pastRotation('studio-panier', 'RL-4702', 'RL-4688', 0, null),
+  pastRotation('studio-panier', 'RL-4731', 'RL-4702', 20, 'Serrure difficile à fermer'),
+  pastRotation('studio-panier', 'RL-4769', 'RL-4731', 35, 'Serrure bloquée'),
+  pastRotation('studio-panier', 'RL-4812', 'RL-4769', 0, null),
+  pastRotation('loft-prado', 'RL-4715', undefined, 0, null),
+  pastRotation('loft-prado', 'RL-4748', 'RL-4715', 15, 'Ménage terminé en retard'),
+  pastRotation('loft-prado', 'RL-4795', 'RL-4748', 0, null),
+  pastRotation('cours-julien', 'RL-4720', undefined, 40, 'Linge non livré'),
+  pastRotation('cours-julien', 'RL-4778', 'RL-4720', 0, null),
+  pastRotation('vallon-auffes', 'RL-4736', undefined, 25, 'Ménage terminé en retard'),
+  pastRotation('vallon-auffes', 'RL-4806', 'RL-4736', 10, 'Linge non livré'),
+]
+
 const seed: RelaisState = {
   clock: oct(17, '09:40'),
   people,
   properties,
-  bookings,
-  rotations,
+  bookings: allBookings,
+  rotations: [...pastRotations, ...rotations],
   missions,
   incidents,
   history,
