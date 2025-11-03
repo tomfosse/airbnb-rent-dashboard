@@ -5,6 +5,7 @@ import type { Booking, Property, Rotation, RotationOutcome } from '../domain/typ
 import { formatDay, formatDuration, formatHour } from '../lib/time'
 import { canManageProperty } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
+import { DelayCauses } from './history/DelayCauses'
 import './HistoryPage.css'
 
 interface PastRotation {
@@ -57,36 +58,39 @@ export function HistoryPage() {
           Les rotations terminées apparaîtront ici avec leurs éventuels retards.
         </EmptyState>
       ) : (
-        <table className="history__table">
-          <thead>
-            <tr>
-              <th scope="col">Arrivée</th>
-              <th scope="col">Logement</th>
-              <th scope="col">Prêt à</th>
-              <th scope="col">Retard</th>
-              <th scope="col">Cause</th>
-            </tr>
-          </thead>
-          <tbody>
-            {pastRotations.map(({ rotation, outcome, property, arrival }) => (
-              <tr
-                key={rotation.id}
-                className={outcome.delayMinutes > 0 ? 'history__late' : undefined}
-              >
-                <td className="tabular">
-                  {formatDay(arrival.checkIn, property.timeZone)} ·{' '}
-                  {formatHour(arrival.checkIn, property.timeZone)}
-                </td>
-                <th scope="row">{property.name}</th>
-                <td className="tabular">{formatHour(outcome.readyAt, property.timeZone)}</td>
-                <td>
-                  {outcome.delayMinutes > 0 ? formatDuration(outcome.delayMinutes) : 'À l’heure'}
-                </td>
-                <td>{outcome.cause ?? '—'}</td>
+        <>
+          <DelayCauses outcomes={pastRotations.map((item) => item.outcome)} />
+          <table className="history__table">
+            <thead>
+              <tr>
+                <th scope="col">Arrivée</th>
+                <th scope="col">Logement</th>
+                <th scope="col">Prêt à</th>
+                <th scope="col">Retard</th>
+                <th scope="col">Cause</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {pastRotations.map(({ rotation, outcome, property, arrival }) => (
+                <tr
+                  key={rotation.id}
+                  className={outcome.delayMinutes > 0 ? 'history__late' : undefined}
+                >
+                  <td className="tabular">
+                    {formatDay(arrival.checkIn, property.timeZone)} ·{' '}
+                    {formatHour(arrival.checkIn, property.timeZone)}
+                  </td>
+                  <th scope="row">{property.name}</th>
+                  <td className="tabular">{formatHour(outcome.readyAt, property.timeZone)}</td>
+                  <td>
+                    {outcome.delayMinutes > 0 ? formatDuration(outcome.delayMinutes) : 'À l’heure'}
+                  </td>
+                  <td>{outcome.cause ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
     </section>
   )
