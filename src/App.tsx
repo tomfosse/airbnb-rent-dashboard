@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { EarlyArrivalPage } from './pages/EarlyArrivalPage'
 import { HandoffPage } from './pages/HandoffPage'
+import { HistoryPage } from './pages/HistoryPage'
 import { MyMissionsPage } from './pages/MyMissionsPage'
 import { PlanningPage } from './pages/PlanningPage'
 import { RotationPage } from './pages/RotationPage'
@@ -18,6 +19,7 @@ function App() {
           <Route path="interventions" element={<MyMissionsPage />} />
           <Route path="planning" element={<PlanningPage />} />
           <Route path="passation" element={<HandoffPage />} />
+          <Route path="historique" element={<HistoryPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

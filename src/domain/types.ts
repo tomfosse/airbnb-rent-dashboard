@@ -37,11 +37,18 @@ export interface Booking {
   status: BookingStatus
 }
 
+export interface RotationOutcome {
+  readyAt: string
+  delayMinutes: number
+  cause: string | null
+}
+
 export interface Rotation {
   id: string
   propertyId: string
   arrivalId: string
   departureId?: string
+  outcome?: RotationOutcome
 }
 
 export type MissionStatus = 'to_assign' | 'proposed' | 'accepted' | 'done'
