@@ -31,7 +31,7 @@ export function HistoryPage() {
     })
     .filter((item): item is PastRotation => item !== null)
     .filter((item) => propertyId === 'all' || item.property.id === propertyId)
-    .sort((a, b) => Date.parse(a.arrival.checkIn) - Date.parse(b.arrival.checkIn))
+    .sort((a, b) => Date.parse(b.arrival.checkIn) - Date.parse(a.arrival.checkIn))
 
   return (
     <section className="history">
