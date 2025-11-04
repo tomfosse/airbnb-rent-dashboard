@@ -10,6 +10,7 @@ import { formatDay, formatHour } from '../lib/time'
 import { buildRotationView, canManageProperty } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
 import { AssignDialog } from './rotation/AssignDialog'
+import { CancelBookingDialog } from './rotation/CancelBookingDialog'
 import { CausesPanel } from './rotation/CausesPanel'
 import { HistoryLog } from './rotation/HistoryLog'
 import { IncidentList } from './rotation/IncidentList'
@@ -22,6 +23,7 @@ export function RotationPage() {
   const { state, currentPerson } = useRelais()
   const [assigning, setAssigning] = useState<Mission | null>(null)
   const [reporting, setReporting] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
   const rotation = state.rotations.find((item) => item.id === rotationId)
   const view = rotation && buildRotationView(state, rotation)
 
@@ -39,7 +41,8 @@ export function RotationPage() {
 
   const { property, arrival, departure, readiness } = view
   const timeZone = property.timeZone
-  const canManage = canManageProperty(currentPerson, property.id)
+  const cancelled = arrival.status === 'cancelled'
+  const canManage = canManageProperty(currentPerson, property.id) && !cancelled
   const when = (iso: string) => `${formatDay(iso, timeZone)} · ${formatHour(iso, timeZone)}`
 
   return (
@@ -61,11 +64,28 @@ export function RotationPage() {
               Simuler une arrivée anticipée
             </Link>
           )}
-          <button type="button" className="button" onClick={() => setReporting(true)}>
-            Signaler un incident
-          </button>
+          {!cancelled && (
+            <button type="button" className="button" onClick={() => setReporting(true)}>
+              Signaler un incident
+            </button>
+          )}
+          {canManage && (
+            <button
+              type="button"
+              className="button button--danger"
+              onClick={() => setCancelling(true)}
+            >
+              Annuler la réservation
+            </button>
+          )}
         </div>
       </header>
+
+      {cancelled && (
+        <p className="rotation__cancelled" role="status">
+          Réservation annulée : cette rotation ne fait plus partie des arrivées actives.
+        </p>
+      )}
 
       <dl className="rotation__facts">
         <div>
@@ -118,6 +138,7 @@ export function RotationPage() {
         </aside>
       </div>
 
+      {cancelling && <CancelBookingDialog view={view} onClose={() => setCancelling(false)} />}
       {reporting && (
         <IncidentForm
           rotationId={view.rotation.id}
