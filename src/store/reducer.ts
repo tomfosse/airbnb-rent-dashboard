@@ -24,6 +24,8 @@ export type RelaisAction =
   | { type: 'incident/close'; incidentId: string; actorId: string }
   | { type: 'incident/set-blocking'; incidentId: string; blocking: boolean; actorId: string }
   | { type: 'booking/change-arrival'; bookingId: string; checkIn: string; actorId: string }
+  | { type: 'booking/cancel'; bookingId: string; actorId: string }
+  | { type: 'mission/release'; missionId: string; actorId: string }
   | { type: 'handoff/add-note'; text: string; actorId: string }
   | { type: 'demo/reset'; state: RelaisState }
 
@@ -208,6 +210,47 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
         summary: `Heure d’arrivée modifiée par ${personName(state, action.actorId)}`,
         before: formatHour(booking.checkIn, timeZone),
         after: formatHour(action.checkIn, timeZone),
+      })
+    }
+    case 'booking/cancel': {
+      const booking = state.bookings.find((item) => item.id === action.bookingId)
+      if (!booking || booking.status === 'cancelled') return state
+      const rotation = state.rotations.find((item) => item.arrivalId === booking.id)
+      const next: RelaisState = {
+        ...state,
+        bookings: state.bookings.map((item) =>
+          item.id === booking.id ? { ...item, status: 'cancelled' } : item,
+        ),
+        missions: state.missions.map((mission) =>
+          mission.rotationId === rotation?.id && mission.status !== 'done' && mission.assigneeId
+            ? { ...mission, needsReview: true }
+            : mission,
+        ),
+      }
+      return record(next, {
+        rotationId: rotation?.id ?? null,
+        action: 'booking_cancelled',
+        actorId: action.actorId,
+        summary: `Réservation ${booking.id} annulée par ${personName(state, action.actorId)}`,
+        before: 'Confirmée',
+        after: 'Annulée',
+      })
+    }
+    case 'mission/release': {
+      const mission = findMission(state, action.missionId)
+      const next = updateMission(state, mission.id, {
+        assigneeId: null,
+        start: null,
+        end: null,
+        status: 'to_assign',
+        needsReview: true,
+      })
+      return record(next, {
+        rotationId: mission.rotationId,
+        action: 'mission_released',
+        actorId: action.actorId,
+        summary: `${mission.label} libéré par ${personName(state, action.actorId)}`,
+        before: slotLabel(state, mission),
       })
     }
     case 'handoff/add-note': {

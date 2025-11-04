@@ -106,4 +106,18 @@ describe('relaisReducer', () => {
     )
     expect(next.history.at(-1)).toMatchObject({ before: '15 h 00', after: '14 h 30' })
   })
+
+  it('flags the open missions of a cancelled booking for review', () => {
+    const next = relaisReducer(state, {
+      type: 'booking/cancel',
+      bookingId: 'RL-4858',
+      actorId: 'nora',
+    })
+    const flagged = next.missions
+      .filter((mission) => mission.needsReview)
+      .map((mission) => mission.id)
+
+    expect(next.bookings.find((booking) => booking.id === 'RL-4858')?.status).toBe('cancelled')
+    expect(flagged).toEqual(['m-studio-1020-cleaning', 'm-studio-1020-inspection'])
+  })
 })
