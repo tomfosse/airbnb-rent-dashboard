@@ -8,11 +8,12 @@ interface CancelBookingDialogProps {
 }
 
 export function CancelBookingDialog({ view, onClose }: CancelBookingDialogProps) {
-  const { dispatch, currentPerson } = useRelais()
+  const { dispatch, currentPerson, notify } = useRelais()
   const engaged = view.missions.filter((mission) => mission.status !== 'done' && mission.assigneeId)
 
   function confirmCancellation() {
     dispatch({ type: 'booking/cancel', bookingId: view.arrival.id, actorId: currentPerson.id })
+    notify(`Réservation ${view.arrival.id} annulée.`)
     onClose()
   }
 

@@ -20,7 +20,7 @@ function marginTone(margin: PreparationMargin) {
 
 export function EarlyArrivalPage() {
   const { rotationId } = useParams()
-  const { state, dispatch, currentPerson } = useRelais()
+  const { state, dispatch, currentPerson, notify } = useRelais()
   const navigate = useNavigate()
   const rotation = state.rotations.find((item) => item.id === rotationId)
   const view = rotation && buildRotationView(state, rotation)
@@ -54,6 +54,7 @@ export function EarlyArrivalPage() {
       checkIn: proposedCheckIn,
       actorId: currentPerson.id,
     })
+    notify(`Arrivée déplacée à ${formatHour(proposedCheckIn, timeZone)}.`)
     navigate(`/rotations/${rotationId}`)
   }
 

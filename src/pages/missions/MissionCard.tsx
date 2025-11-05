@@ -13,10 +13,18 @@ interface MissionCardProps {
 
 export function MissionCard({ item, highlighted = false }: MissionCardProps) {
   const { mission, property, arrival } = item
-  const { dispatch, currentPerson } = useRelais()
+  const { dispatch, currentPerson, notify } = useRelais()
   const timeZone = property.timeZone
   const actorId = currentPerson.id
   const [reporting, setReporting] = useState(false)
+
+  function answer(
+    type: 'mission/accept' | 'mission/decline' | 'mission/complete',
+    message: string,
+  ) {
+    dispatch({ type, missionId: mission.id, actorId })
+    notify(message)
+  }
 
   return (
     <article
@@ -55,7 +63,9 @@ export function MissionCard({ item, highlighted = false }: MissionCardProps) {
               <button
                 type="button"
                 className="button button--primary"
-                onClick={() => dispatch({ type: 'mission/accept', missionId: mission.id, actorId })}
+                onClick={() =>
+                  answer('mission/accept', `${mission.label} accepté, l’hôte est prévenu.`)
+                }
               >
                 <Check size={18} aria-hidden="true" />
                 Accepter
@@ -64,7 +74,7 @@ export function MissionCard({ item, highlighted = false }: MissionCardProps) {
                 type="button"
                 className="button button--danger"
                 onClick={() =>
-                  dispatch({ type: 'mission/decline', missionId: mission.id, actorId })
+                  answer('mission/decline', `${mission.label} refusé, la mission revient à l’hôte.`)
                 }
               >
                 <X size={18} aria-hidden="true" />
@@ -76,7 +86,9 @@ export function MissionCard({ item, highlighted = false }: MissionCardProps) {
             <button
               type="button"
               className="button button--primary"
-              onClick={() => dispatch({ type: 'mission/complete', missionId: mission.id, actorId })}
+              onClick={() =>
+                answer('mission/complete', `${mission.label} terminé à ${property.name}.`)
+              }
             >
               <CheckCheck size={18} aria-hidden="true" />
               Terminer

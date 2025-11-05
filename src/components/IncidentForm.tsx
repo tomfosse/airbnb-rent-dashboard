@@ -15,7 +15,7 @@ interface IncidentFormProps {
 const kinds = Object.keys(incidentKindLabels) as IncidentKind[]
 
 export function IncidentForm({ rotationId, propertyName, onClose }: IncidentFormProps) {
-  const { state, dispatch, currentPerson, offline } = useRelais()
+  const { state, dispatch, currentPerson, offline, notify } = useRelais()
   const canFlagBlocking = currentPerson.role !== 'cleaner'
   const managers = state.people.filter((person) => person.role !== 'cleaner')
 
@@ -47,6 +47,11 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
         incident: { rotationId, kind, note: note.trim(), blocking, ownerId },
         actorId: currentPerson.id,
       })
+      notify(
+        blocking
+          ? 'Incident enregistré : l’arrivée est désormais à risque.'
+          : 'Incident enregistré.',
+      )
       onClose()
     } catch {
       setSaving(false)

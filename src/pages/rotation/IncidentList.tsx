@@ -12,7 +12,7 @@ interface IncidentListProps {
 }
 
 export function IncidentList({ incidents, people, timeZone, canManage }: IncidentListProps) {
-  const { dispatch, currentPerson } = useRelais()
+  const { dispatch, currentPerson, notify } = useRelais()
   const sorted = [...incidents].sort(
     (a, b) => Number(Boolean(a.closedAt)) - Number(Boolean(b.closedAt)),
   )
@@ -76,13 +76,14 @@ export function IncidentList({ incidents, people, timeZone, canManage }: Inciden
                 <button
                   type="button"
                   className="button"
-                  onClick={() =>
+                  onClick={() => {
                     dispatch({
                       type: 'incident/close',
                       incidentId: incident.id,
                       actorId: currentPerson.id,
                     })
-                  }
+                    notify('Incident clôturé, le statut de l’arrivée a été recalculé.')
+                  }}
                 >
                   Clôturer l’incident
                 </button>
