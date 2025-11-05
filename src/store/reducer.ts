@@ -243,7 +243,7 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
         start: null,
         end: null,
         status: 'to_assign',
-        needsReview: true,
+        needsReview: false,
       })
       return record(next, {
         rotationId: mission.rotationId,
