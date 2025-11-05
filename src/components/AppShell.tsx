@@ -2,6 +2,7 @@ import { RotateCcw, Wifi, WifiOff } from 'lucide-react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { roleLabels } from '../domain/labels'
 import { useRelais } from '../store/useRelais'
+import { Toast } from './Toast'
 import './AppShell.css'
 
 const managerLinks = [
@@ -86,6 +87,7 @@ export function AppShell() {
           <Outlet />
         )}
       </main>
+      <Toast />
     </div>
   )
 }
