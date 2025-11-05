@@ -5,12 +5,14 @@ import { formatDay } from '../lib/time'
 import {
   canManageProperty,
   compareArrivals,
+  missionsToReview,
   upcomingArrivals,
   upcomingDepartures,
 } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
 import { ArrivalCard } from './today/ArrivalCard'
 import { DepartureList } from './today/DepartureList'
+import { ReviewList } from './today/ReviewList'
 import { TodayFilters } from './today/TodayFilters'
 import type { ArrivalFilters } from './today/TodayFilters'
 import './TodayPage.css'
@@ -26,6 +28,7 @@ export function TodayPage() {
   )
   const arrivals = upcomingArrivals(state, currentPerson).sort(compareArrivals)
   const departures = upcomingDepartures(state, currentPerson)
+  const toReview = missionsToReview(state, currentPerson)
   const atRiskCount = arrivals.filter((view) => view.readiness.status === 'at_risk').length
 
   const visibleArrivals = arrivals.filter(
@@ -46,6 +49,7 @@ export function TodayPage() {
         </div>
         <TodayFilters properties={properties} filters={filters} onChange={setFilters} />
       </header>
+      <ReviewList items={toReview} people={state.people} />
       <div className="today__layout">
         <section aria-labelledby="arrivals-title">
           <h2 id="arrivals-title" className="today__section-title">

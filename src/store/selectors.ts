@@ -117,3 +117,14 @@ export function missionsAssignedTo(state: RelaisState, personId: string) {
         Date.parse(b.mission.start ?? b.arrival.checkIn),
     )
 }
+
+export function missionsToReview(state: RelaisState, person: Person) {
+  return state.missions
+    .filter((mission) => mission.needsReview)
+    .map((mission) => {
+      const rotation = state.rotations.find((item) => item.id === mission.rotationId)
+      const property = state.properties.find((item) => item.id === rotation?.propertyId)
+      return property && canManageProperty(person, property.id) ? { mission, property } : null
+    })
+    .filter((item): item is { mission: Mission; property: Property } => item !== null)
+}

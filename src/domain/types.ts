@@ -66,6 +66,7 @@ export interface Mission {
   due: string | null
   status: MissionStatus
   instructions: string
+  needsReview?: boolean
 }
 
 export type IncidentKind = 'access' | 'damage' | 'water' | 'supplies' | 'other'
@@ -88,6 +89,7 @@ export type HistoryAction =
   | 'mission_accepted'
   | 'mission_declined'
   | 'mission_done'
+  | 'mission_released'
   | 'incident_reported'
   | 'incident_updated'
   | 'incident_closed'

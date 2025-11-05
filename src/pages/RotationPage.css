@@ -450,3 +450,11 @@
   justify-content: space-between;
   gap: var(--space-3);
 }
+
+.rotation__cancelled {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  border: 1px dashed var(--line-strong);
+  font-weight: 600;
+}
