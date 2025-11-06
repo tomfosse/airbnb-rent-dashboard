@@ -10,18 +10,21 @@ export function Toast() {
 
   useEffect(() => {
     if (!toast) return
-    window.setTimeout(dismissToast, VISIBLE_MS)
+    const timer = window.setTimeout(dismissToast, VISIBLE_MS)
+    return () => window.clearTimeout(timer)
   }, [toast, dismissToast])
 
-  if (!toast) return null
-
   return (
-    <div className="toast" role="alert">
-      <CircleCheck size={18} aria-hidden="true" />
-      <span>{toast.text}</span>
-      <button type="button" onClick={dismissToast} aria-label="Fermer le message">
-        <X size={16} aria-hidden="true" />
-      </button>
+    <div className="toast-region" role="status" aria-live="polite">
+      {toast && (
+        <div className="toast" key={toast.id}>
+          <CircleCheck size={18} aria-hidden="true" />
+          <span>{toast.text}</span>
+          <button type="button" onClick={dismissToast} aria-label="Fermer le message">
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   )
 }
