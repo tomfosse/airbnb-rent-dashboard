@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createDemoState } from '../data/demo'
 import { RelaisContext } from './context'
+import type { ToastMessage } from './context'
 import { relaisReducer } from './reducer'
 import { loadDemoState, saveDemoState } from './storage'
 
@@ -10,6 +11,7 @@ const PERSON_KEY = 'relais:person'
 export function RelaisProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(relaisReducer, undefined, loadDemoState)
   const [offline, setOffline] = useState(false)
+  const [toast, setToast] = useState<ToastMessage | null>(null)
   const [currentPersonId, setCurrentPersonId] = useState(
     () => window.localStorage.getItem(PERSON_KEY) ?? 'nora',
   )
@@ -25,9 +27,16 @@ export function RelaisProvider({ children }: { children: ReactNode }) {
   const currentPerson =
     state.people.find((person) => person.id === currentPersonId) ?? state.people[0]
 
+  const notify = useCallback((text: string) => {
+    setToast({ id: Date.now(), text })
+  }, [])
+
+  const dismissToast = useCallback(() => setToast(null), [])
+
   const resetDemo = useCallback(() => {
     dispatch({ type: 'demo/reset', state: createDemoState() })
-  }, [])
+    notify('La démo a été réinitialisée.')
+  }, [notify])
 
   const value = useMemo(
     () => ({
@@ -38,8 +47,11 @@ export function RelaisProvider({ children }: { children: ReactNode }) {
       resetDemo,
       offline,
       setOffline,
+      toast,
+      notify,
+      dismissToast,
     }),
-    [state, currentPerson, resetDemo, offline],
+    [state, currentPerson, resetDemo, offline, toast, notify, dismissToast],
   )
 
   return <RelaisContext.Provider value={value}>{children}</RelaisContext.Provider>

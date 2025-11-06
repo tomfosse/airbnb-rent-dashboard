@@ -23,7 +23,7 @@ function suggestedStart(mission: Mission, view: RotationView, now: string) {
 }
 
 export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
-  const { state, dispatch, currentPerson } = useRelais()
+  const { state, dispatch, currentPerson, notify } = useRelais()
   const timeZone = view.property.timeZone
   const template = view.property.steps.find((step) => step.kind === mission.kind)
   const start = suggestedStart(mission, view, state.clock)
@@ -76,6 +76,11 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
       due: toZonedIso(day, dueTime, timeZone),
       actorId: currentPerson.id,
     })
+    notify(
+      assigneeId === currentPerson.id
+        ? `${mission.label} planifié de ${startTime} à ${endTime}.`
+        : `${mission.label} proposé à ${assigneeName}, en attente de sa confirmation.`,
+    )
     onClose()
   }
 

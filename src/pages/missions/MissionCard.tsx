@@ -1,8 +1,10 @@
 import { Check, CheckCheck, Clock, MapPin, TriangleAlert, X } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { IncidentForm } from '../../components/IncidentForm'
 import { missionStatusLabels } from '../../domain/labels'
 import { formatDay, formatHour } from '../../lib/time'
+import { canManageProperty } from '../../store/selectors'
 import type { AssignedMission } from '../../store/selectors'
 import { useRelais } from '../../store/useRelais'
 
@@ -13,10 +15,18 @@ interface MissionCardProps {
 
 export function MissionCard({ item, highlighted = false }: MissionCardProps) {
   const { mission, property, arrival } = item
-  const { dispatch, currentPerson } = useRelais()
+  const { dispatch, currentPerson, notify } = useRelais()
   const timeZone = property.timeZone
   const actorId = currentPerson.id
   const [reporting, setReporting] = useState(false)
+
+  function answer(
+    type: 'mission/accept' | 'mission/decline' | 'mission/complete',
+    message: string,
+  ) {
+    dispatch({ type, missionId: mission.id, actorId })
+    notify(message)
+  }
 
   return (
     <article
@@ -44,6 +54,11 @@ export function MissionCard({ item, highlighted = false }: MissionCardProps) {
           {property.address}
         </span>
       </p>
+      {currentPerson.role !== 'cleaner' && canManageProperty(currentPerson, property.id) && (
+        <Link className="mission-card__sheet" to={`/rotations/${mission.rotationId}`}>
+          Ouvrir la fiche de rotation
+        </Link>
+      )}
       <p className="mission-card__arrival">
         Prochaine arrivée à {formatHour(arrival.checkIn, timeZone)}
       </p>
@@ -55,7 +70,9 @@ export function MissionCard({ item, highlighted = false }: MissionCardProps) {
               <button
                 type="button"
                 className="button button--primary"
-                onClick={() => dispatch({ type: 'mission/accept', missionId: mission.id, actorId })}
+                onClick={() =>
+                  answer('mission/accept', `${mission.label} accepté, l’hôte est prévenu.`)
+                }
               >
                 <Check size={18} aria-hidden="true" />
                 Accepter
@@ -64,7 +81,7 @@ export function MissionCard({ item, highlighted = false }: MissionCardProps) {
                 type="button"
                 className="button button--danger"
                 onClick={() =>
-                  dispatch({ type: 'mission/decline', missionId: mission.id, actorId })
+                  answer('mission/decline', `${mission.label} refusé, la mission revient à l’hôte.`)
                 }
               >
                 <X size={18} aria-hidden="true" />
@@ -76,7 +93,9 @@ export function MissionCard({ item, highlighted = false }: MissionCardProps) {
             <button
               type="button"
               className="button button--primary"
-              onClick={() => dispatch({ type: 'mission/complete', missionId: mission.id, actorId })}
+              onClick={() =>
+                answer('mission/complete', `${mission.label} terminé à ${property.name}.`)
+              }
             >
               <CheckCheck size={18} aria-hidden="true" />
               Terminer

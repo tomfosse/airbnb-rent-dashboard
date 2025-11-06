@@ -18,6 +18,7 @@ const actionLabels: Record<CauseCode, string> = {
 export function ArrivalCard({ view }: { view: RotationView }) {
   const { rotation, property, arrival, readiness } = view
   const headline = readiness.causes[0]
+  const otherCauses = readiness.causes.length - 1
   const timeZone = property.timeZone
 
   return (
@@ -34,7 +35,8 @@ export function ArrivalCard({ view }: { view: RotationView }) {
         {headline && <p className="arrival-card__cause">{headline.label}</p>}
         <p className="arrival-card__meta">
           {arrival.guests} voyageurs · {marginLabel(readiness.margin)}
-          {readiness.causes.length > 1 && ` · ${readiness.causes.length - 1} autre(s) point(s)`}
+          {otherCauses > 0 &&
+            ` · ${otherCauses === 1 ? 'un autre point à traiter' : `${otherCauses} autres points à traiter`}`}
         </p>
       </div>
       <Link className="arrival-card__action" to={`/rotations/${rotation.id}`}>

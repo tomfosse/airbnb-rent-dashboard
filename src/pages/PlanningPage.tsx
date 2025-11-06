@@ -1,4 +1,4 @@
-import { Timer, TriangleAlert } from 'lucide-react'
+import { CircleDashed, Timer, TriangleAlert } from 'lucide-react'
 import { DEMO_DAY } from '../data/demo'
 import { findProviderOverlaps } from '../domain/conflicts'
 import { missionStatusLabels } from '../domain/labels'
@@ -73,6 +73,19 @@ export function PlanningPage() {
           const rotationIds = state.rotations
             .filter((rotation) => rotation.propertyId === property.id)
             .map((rotation) => rotation.id)
+          const incompleteArrivals = state.rotations
+            .filter((rotation) => rotation.propertyId === property.id && !rotation.outcome)
+            .filter((rotation) =>
+              state.missions.some(
+                (mission) =>
+                  mission.rotationId === rotation.id &&
+                  mission.required &&
+                  mission.status !== 'done' &&
+                  (!mission.start || !mission.assigneeId),
+              ),
+            )
+            .map((rotation) => state.bookings.find((booking) => booking.id === rotation.arrivalId))
+            .filter((booking): booking is Booking => booking?.status === 'confirmed')
           const missions = state.missions.filter(
             (mission) =>
               rotationIds.includes(mission.rotationId) &&
@@ -86,6 +99,12 @@ export function PlanningPage() {
             <div key={property.id} className="planning__row" role="row">
               <span className="planning__property" role="rowheader">
                 {property.name}
+                {incompleteArrivals.map((booking) => (
+                  <span key={booking.id} className="planning__incomplete">
+                    <CircleDashed size={12} aria-hidden="true" />
+                    Planning incomplet · {formatDay(booking.checkIn, timeZone)}
+                  </span>
+                ))}
               </span>
               <div className="planning__track" role="cell">
                 {stays
