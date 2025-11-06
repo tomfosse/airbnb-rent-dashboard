@@ -116,3 +116,9 @@
     grid-column: 1 / -1;
   }
 }
+
+.mission-card__sheet {
+  justify-self: start;
+  font-size: 0.9rem;
+  font-weight: 600;
+}

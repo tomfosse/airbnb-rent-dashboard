@@ -1,8 +1,10 @@
 import { Check, CheckCheck, Clock, MapPin, TriangleAlert, X } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { IncidentForm } from '../../components/IncidentForm'
 import { missionStatusLabels } from '../../domain/labels'
 import { formatDay, formatHour } from '../../lib/time'
+import { canManageProperty } from '../../store/selectors'
 import type { AssignedMission } from '../../store/selectors'
 import { useRelais } from '../../store/useRelais'
 
@@ -52,6 +54,11 @@ export function MissionCard({ item, highlighted = false }: MissionCardProps) {
           {property.address}
         </span>
       </p>
+      {currentPerson.role !== 'cleaner' && canManageProperty(currentPerson, property.id) && (
+        <Link className="mission-card__sheet" to={`/rotations/${mission.rotationId}`}>
+          Ouvrir la fiche de rotation
+        </Link>
+      )}
       <p className="mission-card__arrival">
         Prochaine arrivée à {formatHour(arrival.checkIn, timeZone)}
       </p>
