@@ -39,7 +39,7 @@ export function PlanningPage() {
   const overlaps = findProviderOverlaps(state.missions)
   const conflictingIds = new Set(overlaps.flatMap(({ first, second }) => [first.id, second.id]))
   const propertyOf = (rotationId: string) => {
-    const rotation = state.rotations.find((item) => item.id === rotationId)
+    const rotation = state.rotations.find((turnover) => turnover.id === rotationId)
     return state.properties.find((property) => property.id === rotation?.propertyId)
   }
 

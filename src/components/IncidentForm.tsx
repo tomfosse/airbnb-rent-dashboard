@@ -70,9 +70,9 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
             value={kind}
             onChange={(event) => handleKindChange(event.target.value as IncidentKind)}
           >
-            {kinds.map((item) => (
-              <option key={item} value={item}>
-                {incidentKindLabels[item]}
+            {kinds.map((kindOption) => (
+              <option key={kindOption} value={kindOption}>
+                {incidentKindLabels[kindOption]}
               </option>
             ))}
           </select>

@@ -14,7 +14,7 @@ function play(state: RelaisState, actions: RelaisAction[]) {
 }
 
 function studio(state: RelaisState) {
-  const rotation = state.rotations.find((item) => item.id === 'rot-studio-1017')!
+  const rotation = state.rotations.find((turnover) => turnover.id === 'rot-studio-1017')!
   return buildRotationView(state, rotation)!
 }
 

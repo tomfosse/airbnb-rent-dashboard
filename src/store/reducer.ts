@@ -36,8 +36,8 @@ function personName(state: RelaisState, personId: string) {
 }
 
 function timeZoneOf(state: RelaisState, rotationId: string) {
-  const rotation = state.rotations.find((item) => item.id === rotationId)
-  const property = state.properties.find((item) => item.id === rotation?.propertyId)
+  const rotation = state.rotations.find((turnover) => turnover.id === rotationId)
+  const property = state.properties.find((place) => place.id === rotation?.propertyId)
   return property?.timeZone ?? 'Europe/Paris'
 }
 
@@ -48,7 +48,7 @@ function slotLabel(state: RelaisState, mission: Mission) {
 }
 
 function findMission(state: RelaisState, missionId: string) {
-  const mission = state.missions.find((item) => item.id === missionId)
+  const mission = state.missions.find((task) => task.id === missionId)
   if (!mission) throw new Error(`Unknown mission ${missionId}`)
   return mission
 }
@@ -63,7 +63,7 @@ function updateMission(state: RelaisState, missionId: string, patch: Partial<Mis
 }
 
 function findIncident(state: RelaisState, incidentId: string) {
-  const incident = state.incidents.find((item) => item.id === incidentId)
+  const incident = state.incidents.find((report) => report.id === incidentId)
   if (!incident) throw new Error(`Unknown incident ${incidentId}`)
   return incident
 }
@@ -186,16 +186,16 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
       })
     }
     case 'booking/change-arrival': {
-      const booking = state.bookings.find((item) => item.id === action.bookingId)
-      const rotation = state.rotations.find((item) => item.arrivalId === action.bookingId)
+      const booking = state.bookings.find((stay) => stay.id === action.bookingId)
+      const rotation = state.rotations.find((turnover) => turnover.arrivalId === action.bookingId)
       if (!booking || booking.checkIn === action.checkIn) return state
 
       const timeZone = rotation ? timeZoneOf(state, rotation.id) : 'Europe/Paris'
       const previousDeadline = preparationDeadline(booking.checkIn)
       const next: RelaisState = {
         ...state,
-        bookings: state.bookings.map((item) =>
-          item.id === booking.id ? { ...item, checkIn: action.checkIn } : item,
+        bookings: state.bookings.map((stay) =>
+          stay.id === booking.id ? { ...stay, checkIn: action.checkIn } : stay,
         ),
         missions: state.missions.map((mission) =>
           mission.rotationId === rotation?.id && mission.due === previousDeadline
@@ -213,13 +213,13 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
       })
     }
     case 'booking/cancel': {
-      const booking = state.bookings.find((item) => item.id === action.bookingId)
+      const booking = state.bookings.find((stay) => stay.id === action.bookingId)
       if (!booking || booking.status === 'cancelled') return state
-      const rotation = state.rotations.find((item) => item.arrivalId === booking.id)
+      const rotation = state.rotations.find((turnover) => turnover.arrivalId === booking.id)
       const next: RelaisState = {
         ...state,
-        bookings: state.bookings.map((item) =>
-          item.id === booking.id ? { ...item, status: 'cancelled' } : item,
+        bookings: state.bookings.map((stay) =>
+          stay.id === booking.id ? { ...stay, status: 'cancelled' } : stay,
         ),
         missions: state.missions.map((mission) =>
           mission.rotationId === rotation?.id && mission.status !== 'done' && mission.assigneeId

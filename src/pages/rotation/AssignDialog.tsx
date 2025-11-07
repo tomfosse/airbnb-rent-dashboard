@@ -18,7 +18,9 @@ interface AssignDialogProps {
 
 function suggestedStart(mission: Mission, view: RotationView, now: string) {
   if (mission.start) return mission.start
-  const previous = view.missions.filter((item) => item.order < mission.order && item.end).at(-1)
+  const previous = view.missions
+    .filter((earlier) => earlier.order < mission.order && earlier.end)
+    .at(-1)
   return previous?.end ?? view.departure?.checkOut ?? now
 }
 
@@ -52,7 +54,7 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
   const assigneeName = state.people.find((person) => person.id === assigneeId)?.name
 
   function propertyNameOf(rotationId: string) {
-    const rotation = state.rotations.find((item) => item.id === rotationId)
+    const rotation = state.rotations.find((turnover) => turnover.id === rotationId)
     return state.properties.find((property) => property.id === rotation?.propertyId)?.name
   }
 

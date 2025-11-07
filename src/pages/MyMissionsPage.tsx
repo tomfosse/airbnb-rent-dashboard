@@ -34,15 +34,15 @@ export function MyMissionsPage() {
         <>
           <section aria-labelledby="next-title" className="missions__next">
             <h2 id="next-title">Prochaine intervention</h2>
-            <MissionCard item={next} highlighted />
+            <MissionCard assignment={next} highlighted />
           </section>
           {later.length > 0 && (
             <section aria-labelledby="later-title" className="missions__done">
               <h2 id="later-title">Ensuite</h2>
               <ul className="missions__list">
-                {later.map((item) => (
-                  <li key={item.mission.id}>
-                    <MissionCard item={item} />
+                {later.map((assignment) => (
+                  <li key={assignment.mission.id}>
+                    <MissionCard assignment={assignment} />
                   </li>
                 ))}
               </ul>
@@ -55,9 +55,9 @@ export function MyMissionsPage() {
         <section aria-labelledby="done-title" className="missions__done">
           <h2 id="done-title">Terminées aujourd’hui</h2>
           <ul className="missions__list">
-            {doneToday.map((item) => (
-              <li key={item.mission.id}>
-                <MissionCard item={item} />
+            {doneToday.map((assignment) => (
+              <li key={assignment.mission.id}>
+                <MissionCard assignment={assignment} />
               </li>
             ))}
           </ul>

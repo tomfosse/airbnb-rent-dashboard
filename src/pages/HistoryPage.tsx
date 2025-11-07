@@ -24,13 +24,13 @@ export function HistoryPage() {
 
   const pastRotations = state.rotations
     .map((rotation): PastRotation | null => {
-      const property = properties.find((item) => item.id === rotation.propertyId)
+      const property = properties.find((place) => place.id === rotation.propertyId)
       const arrival = state.bookings.find((booking) => booking.id === rotation.arrivalId)
       if (!rotation.outcome || !property || !arrival) return null
       return { rotation, outcome: rotation.outcome, property, arrival }
     })
-    .filter((item): item is PastRotation => item !== null)
-    .filter((item) => propertyId === 'all' || item.property.id === propertyId)
+    .filter((past): past is PastRotation => past !== null)
+    .filter((past) => propertyId === 'all' || past.property.id === propertyId)
     .sort((a, b) => Date.parse(b.arrival.checkIn) - Date.parse(a.arrival.checkIn))
 
   return (
@@ -59,7 +59,7 @@ export function HistoryPage() {
         </EmptyState>
       ) : (
         <>
-          <DelayCauses outcomes={pastRotations.map((item) => item.outcome)} />
+          <DelayCauses outcomes={pastRotations.map((past) => past.outcome)} />
           <table className="history__table">
             <thead>
               <tr>

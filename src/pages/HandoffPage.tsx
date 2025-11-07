@@ -41,7 +41,7 @@ export function HandoffPage() {
     state.people.find((person) => person.id === personId)?.name ?? 'Personne inconnue'
 
   const propertyOfRotation = (rotationId: string | null) => {
-    const rotation = state.rotations.find((item) => item.id === rotationId)
+    const rotation = state.rotations.find((turnover) => turnover.id === rotationId)
     return state.properties.find((property) => property.id === rotation?.propertyId)
   }
   const decisions = state.history

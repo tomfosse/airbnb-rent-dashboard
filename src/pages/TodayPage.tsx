@@ -49,7 +49,7 @@ export function TodayPage() {
         </div>
         <TodayFilters properties={properties} filters={filters} onChange={setFilters} />
       </header>
-      <ReviewList items={toReview} people={state.people} />
+      <ReviewList reviews={toReview} people={state.people} />
       <div className="today__layout">
         <section aria-labelledby="arrivals-title">
           <h2 id="arrivals-title" className="today__section-title">

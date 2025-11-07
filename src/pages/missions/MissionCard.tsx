@@ -9,12 +9,12 @@ import type { AssignedMission } from '../../store/selectors'
 import { useRelais } from '../../store/useRelais'
 
 interface MissionCardProps {
-  item: AssignedMission
+  assignment: AssignedMission
   highlighted?: boolean
 }
 
-export function MissionCard({ item, highlighted = false }: MissionCardProps) {
-  const { mission, property, arrival } = item
+export function MissionCard({ assignment, highlighted = false }: MissionCardProps) {
+  const { mission, property, arrival } = assignment
   const { dispatch, currentPerson, notify } = useRelais()
   const timeZone = property.timeZone
   const actorId = currentPerson.id

@@ -22,7 +22,7 @@ export interface RotationView {
 }
 
 export function buildRotationView(state: RelaisState, rotation: Rotation): RotationView | null {
-  const property = state.properties.find((item) => item.id === rotation.propertyId)
+  const property = state.properties.find((place) => place.id === rotation.propertyId)
   const arrival = state.bookings.find((booking) => booking.id === rotation.arrivalId)
   if (!property || !arrival) return null
 
@@ -85,7 +85,7 @@ export function upcomingDepartures(state: RelaisState, person: Person, hours = 2
         isBefore(booking.checkOut, until),
     )
     .map((booking): DepartureView | null => {
-      const property = state.properties.find((item) => item.id === booking.propertyId)
+      const property = state.properties.find((place) => place.id === booking.propertyId)
       if (!property) return null
       const nextRotation = state.rotations.find((rotation) => rotation.departureId === booking.id)
       return { booking, property, nextRotationId: nextRotation?.id }
@@ -104,13 +104,13 @@ export function missionsAssignedTo(state: RelaisState, personId: string) {
   return state.missions
     .filter((mission) => mission.assigneeId === personId)
     .map((mission): AssignedMission | null => {
-      const rotation = state.rotations.find((item) => item.id === mission.rotationId)
-      const property = state.properties.find((item) => item.id === rotation?.propertyId)
+      const rotation = state.rotations.find((turnover) => turnover.id === mission.rotationId)
+      const property = state.properties.find((place) => place.id === rotation?.propertyId)
       const arrival = state.bookings.find((booking) => booking.id === rotation?.arrivalId)
       if (!property || !arrival || arrival.status !== 'confirmed') return null
       return { mission, property, arrival }
     })
-    .filter((item): item is AssignedMission => item !== null)
+    .filter((assigned): assigned is AssignedMission => assigned !== null)
     .sort(
       (a, b) =>
         Date.parse(a.mission.start ?? a.arrival.checkIn) -
@@ -122,9 +122,9 @@ export function missionsToReview(state: RelaisState, person: Person) {
   return state.missions
     .filter((mission) => mission.needsReview)
     .map((mission) => {
-      const rotation = state.rotations.find((item) => item.id === mission.rotationId)
-      const property = state.properties.find((item) => item.id === rotation?.propertyId)
+      const rotation = state.rotations.find((turnover) => turnover.id === mission.rotationId)
+      const property = state.properties.find((place) => place.id === rotation?.propertyId)
       return property && canManageProperty(person, property.id) ? { mission, property } : null
     })
-    .filter((item): item is { mission: Mission; property: Property } => item !== null)
+    .filter((review): review is { mission: Mission; property: Property } => review !== null)
 }

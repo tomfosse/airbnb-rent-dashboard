@@ -24,7 +24,7 @@ export function RotationPage() {
   const [assigning, setAssigning] = useState<Mission | null>(null)
   const [reporting, setReporting] = useState(false)
   const [cancelling, setCancelling] = useState(false)
-  const rotation = state.rotations.find((item) => item.id === rotationId)
+  const rotation = state.rotations.find((turnover) => turnover.id === rotationId)
   const view = rotation && buildRotationView(state, rotation)
 
   if (!view) {

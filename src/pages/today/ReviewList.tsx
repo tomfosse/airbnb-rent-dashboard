@@ -4,13 +4,13 @@ import { formatDay, formatHour } from '../../lib/time'
 import { useRelais } from '../../store/useRelais'
 
 interface ReviewListProps {
-  items: { mission: Mission; property: Property }[]
+  reviews: { mission: Mission; property: Property }[]
   people: Person[]
 }
 
-export function ReviewList({ items, people }: ReviewListProps) {
+export function ReviewList({ reviews, people }: ReviewListProps) {
   const { dispatch, currentPerson } = useRelais()
-  if (items.length === 0) return null
+  if (reviews.length === 0) return null
 
   const nameOf = (personId: string | null) =>
     people.find((person) => person.id === personId)?.name ?? 'Sans responsable'
@@ -22,7 +22,7 @@ export function ReviewList({ items, people }: ReviewListProps) {
         Missions à revoir après annulation
       </h2>
       <ul>
-        {items.map(({ mission, property }) => (
+        {reviews.map(({ mission, property }) => (
           <li key={mission.id}>
             <span>
               <strong>{property.name}</strong> · {mission.label} · {nameOf(mission.assigneeId)}

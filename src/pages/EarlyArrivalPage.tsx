@@ -22,7 +22,7 @@ export function EarlyArrivalPage() {
   const { rotationId } = useParams()
   const { state, dispatch, currentPerson, notify } = useRelais()
   const navigate = useNavigate()
-  const rotation = state.rotations.find((item) => item.id === rotationId)
+  const rotation = state.rotations.find((turnover) => turnover.id === rotationId)
   const view = rotation && buildRotationView(state, rotation)
   const [confirming, setConfirming] = useState(false)
   const [requestedTime, setRequestedTime] = useState(() =>

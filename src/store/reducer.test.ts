@@ -72,7 +72,7 @@ describe('relaisReducer', () => {
       incidentId: 'inc-1',
       actorId: 'yanis',
     })
-    const incident = next.incidents.find((item) => item.id === 'inc-1')
+    const incident = next.incidents.find((report) => report.id === 'inc-1')
 
     expect(incident?.closedBy).toBe('yanis')
     expect(incident?.closedAt).toBe(next.clock)
@@ -96,7 +96,7 @@ describe('relaisReducer', () => {
       checkIn: '2025-10-17T14:30:00+02:00',
       actorId: 'nora',
     })
-    const booking = next.bookings.find((item) => item.id === 'RL-4837')
+    const booking = next.bookings.find((stay) => stay.id === 'RL-4837')
     const loftMissions = (current: RelaisState) =>
       current.missions.filter((mission) => mission.rotationId === 'rot-loft-1017')
 
