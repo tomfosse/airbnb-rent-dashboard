@@ -43,7 +43,7 @@ export function AppShell() {
         </nav>
         <div className="shell__tools">
           <label className="shell__person">
-            <span>Vue de</span>
+            <span className="shell__person-label">Vue de</span>
             <select
               value={currentPerson.id}
               onChange={(event) => setCurrentPersonId(event.target.value)}
