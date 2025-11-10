@@ -1,0 +1,10 @@
+name: relais
+
+services:
+  web:
+    build:
+      context: .
+    image: relais:latest
+    ports:
+      - '${RELAIS_PORT:-8080}:80'
+    restart: unless-stopped
