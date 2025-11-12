@@ -60,6 +60,33 @@ npm run dev
 | `npm run lint`   | ESLint                                                    |
 | `npm run format` | Prettier                                                  |
 
+## Déploiement avec Docker
+
+L’image est construite en deux étapes : Node compile l’application, puis seul le dossier `dist` est servi par nginx (image `nginx-unprivileged`, utilisateur non root, port 8080).
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+L’application est alors disponible sur `http://localhost:8080`. Le port exposé se change avec `RELAIS_PORT` dans `.env`.
+
+| Élément                        | Détail                                                                                                |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `Dockerfile`                   | Build Vite puis image nginx sans privilèges                                                           |
+| `docker/nginx.conf`            | Retour vers `index.html` pour les routes de l’application, gzip, cache long sur `/assets`, `/healthz` |
+| `docker/security-headers.conf` | En-têtes de sécurité, dont la Content-Security-Policy                                                 |
+| `compose.yaml`                 | Système de fichiers en lecture seule, capacités retirées, healthcheck et redémarrage automatique      |
+
+Pour suivre l’état du conteneur :
+
+```bash
+docker compose ps
+docker compose logs -f web
+```
+
+Les données de la démo restent dans le navigateur de chaque visiteur : le conteneur ne stocke rien et peut être recréé à tout moment.
+
 ## Organisation du code
 
 ```
