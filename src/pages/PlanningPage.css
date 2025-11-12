@@ -53,7 +53,7 @@
   overflow: hidden;
   border-radius: 4px;
   background: var(--brand-soft);
-  border: 1px solid #b9d6ca;
+  border: 1px solid var(--planned-line);
   color: var(--brand);
   font-size: 0.75rem;
   font-weight: 600;
@@ -123,7 +123,7 @@
 
 .planning__swatch--stay {
   background: var(--brand-soft);
-  border: 1px solid #b9d6ca;
+  border: 1px solid var(--planned-line);
 }
 
 .planning__swatch--accepted {
@@ -141,7 +141,7 @@
 
 .planning__conflicts {
   padding: var(--space-4) var(--space-5);
-  border: 1px solid #efb7ad;
+  border: 1px solid var(--risk-line);
   border-radius: var(--radius);
   background: var(--risk-bg);
 }

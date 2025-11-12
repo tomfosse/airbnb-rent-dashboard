@@ -56,7 +56,6 @@
 }
 
 .arrival-card__hour {
-  font-family: var(--font-mono);
   font-size: 1.25rem;
   white-space: nowrap;
   font-weight: 500;
@@ -105,7 +104,7 @@
 }
 
 .arrival-card__action:hover {
-  background: #0f3832;
+  background: var(--brand-hover);
 }
 
 @media (max-width: 640px) {
@@ -166,7 +165,6 @@
 
 .departures__hour {
   flex-shrink: 0;
-  font-family: var(--font-mono);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -228,7 +226,7 @@
 .review {
   margin-bottom: var(--space-5);
   padding: var(--space-4) var(--space-5);
-  border: 1px solid #e8c48a;
+  border: 1px solid var(--organize-line);
   border-radius: var(--radius);
   background: var(--organize-bg);
 }

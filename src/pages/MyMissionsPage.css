@@ -70,7 +70,7 @@
 
 .mission-card__instructions {
   padding: var(--space-2) var(--space-3);
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--brand);
   background: #fbf3ec;
   font-size: 0.92rem;
 }

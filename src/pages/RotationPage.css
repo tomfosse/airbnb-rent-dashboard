@@ -402,7 +402,7 @@
 }
 
 .incident--blocking {
-  border-color: #efb7ad;
+  border-color: var(--risk-line);
   background: var(--risk-bg);
 }
 

@@ -78,7 +78,6 @@
 
 .history__stats dd {
   margin: 0;
-  font-family: var(--font-mono);
   font-size: 1.4rem;
 }
 

@@ -128,7 +128,7 @@
 }
 
 .button--primary:hover {
-  background: #0f3832;
+  background: var(--brand-hover);
 }
 
 .button--danger {
@@ -145,7 +145,7 @@
   display: flex;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid #e8c48a;
+  border: 1px solid var(--organize-line);
   border-radius: var(--radius-sm);
   background: var(--organize-bg);
   color: var(--organize);
