@@ -1,6 +1,7 @@
 import { RotateCcw, Wifi, WifiOff } from 'lucide-react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { roleLabels } from '../domain/labels'
+import { formatDay, formatHour } from '../lib/time'
 import { useRelais } from '../store/useRelais'
 import { Toast } from './Toast'
 import './AppShell.css'
@@ -29,35 +30,28 @@ export function AppShell() {
 
   return (
     <div className="shell">
-      <header className="shell__header">
-        <Link className="shell__brand" to={links[0].to}>
-          <img src="/relais.svg" alt="" width={28} height={28} />
-          Relais
-        </Link>
-        <nav className="shell__nav" aria-label="Navigation principale">
-          {links.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.end} className="shell__link">
-              {link.label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="shell__tools">
-          <label className="shell__person">
-            <span className="shell__person-label">Vue de</span>
+      <div className="demo-bar" role="region" aria-label="Commandes de la démo">
+        <div className="demo-bar__inner">
+          <p className="demo-bar__clock">
+            Démo arrêtée au {formatDay(state.clock, 'Europe/Paris')},{' '}
+            {formatHour(state.clock, 'Europe/Paris')}
+          </p>
+          <label className="demo-bar__person">
+            <span>Vue de</span>
             <select
               value={currentPerson.id}
               onChange={(event) => setCurrentPersonId(event.target.value)}
             >
               {state.people.map((person) => (
                 <option key={person.id} value={person.id}>
-                  {person.name} · {roleLabels[person.role]}
+                  {person.name} ({roleLabels[person.role].toLowerCase()})
                 </option>
               ))}
             </select>
           </label>
           <button
             type="button"
-            className={offline ? 'shell__reset shell__reset--offline' : 'shell__reset'}
+            className={offline ? 'demo-bar__button demo-bar__button--offline' : 'demo-bar__button'}
             aria-pressed={offline}
             onClick={() => setOffline(!offline)}
             title="Simule une coupure réseau pour tester les erreurs d’enregistrement"
@@ -69,15 +63,25 @@ export function AppShell() {
             )}
             <span>{offline ? 'Hors ligne' : 'En ligne'}</span>
           </button>
-          <button
-            type="button"
-            className="shell__reset"
-            onClick={handleReset}
-            aria-label="Réinitialiser la démo"
-          >
+          <button type="button" className="demo-bar__button" onClick={handleReset}>
             <RotateCcw size={16} aria-hidden="true" />
-            <span>Réinitialiser la démo</span>
+            <span>Réinitialiser</span>
           </button>
+        </div>
+      </div>
+      <header className="topbar">
+        <div className="topbar__inner">
+          <Link className="topbar__brand" to={links[0].to}>
+            <img src="/relais.svg" alt="" width={24} height={24} />
+            Relais
+          </Link>
+          <nav className="topbar__nav" aria-label="Navigation principale">
+            {links.map((link) => (
+              <NavLink key={link.to} to={link.to} end={link.end} className="topbar__link">
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
         </div>
       </header>
       <main className="shell__main">
