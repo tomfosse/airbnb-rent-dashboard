@@ -54,7 +54,7 @@ export function HandoffPage() {
     .slice(0, RECENT_DECISIONS)
 
   function summaryText() {
-    const lines = ['Passation Relais', '', 'Arrivées à surveiller']
+    const lines = ['Passation Rent manager', '', 'Arrivées à surveiller']
     for (const view of watched) {
       const { timeZone } = view.property
       lines.push(

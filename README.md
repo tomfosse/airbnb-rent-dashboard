@@ -1,8 +1,8 @@
-# Relais
+# Rent manager
 
 Dashboard de gestion des arrivées et des rotations pour les hôtes Airbnb.
 
-Relais répond à une seule question chaque matin : **quels logements seront prêts à temps, et sur lesquels faut-il agir maintenant ?** Chaque arrivée est reliée à ses étapes de préparation (ménage, contrôle, accès voyageur), à leurs responsables et aux incidents ouverts. Quand quelque chose bloque, l’interface montre la cause et la prochaine action.
+Rent manager répond à une seule question chaque matin : **quels logements seront prêts à temps, et sur lesquels faut-il agir maintenant ?** Chaque arrivée est reliée à ses étapes de préparation (ménage, contrôle, accès voyageur), à leurs responsables et aux incidents ouverts. Quand quelque chose bloque, l’interface montre la cause et la prochaine action.
 
 > Projet de portfolio UX/UI. Les logements, réservations et personnes sont fictifs, et aucune donnée n’est envoyée à Airbnb.
 
