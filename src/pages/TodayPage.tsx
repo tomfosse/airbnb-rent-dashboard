@@ -74,7 +74,7 @@ export function TodayPage() {
             <ul className="today__list">
               {visibleArrivals.map((view) => (
                 <li key={view.rotation.id}>
-                  <ArrivalCard view={view} />
+                  <ArrivalCard view={view} now={state.clock} />
                 </li>
               ))}
             </ul>
