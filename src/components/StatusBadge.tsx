@@ -15,7 +15,7 @@ export function StatusBadge({ status }: { status: Readiness }) {
 
   return (
     <span className={`status-badge status-badge--${status}`}>
-      <Icon size={15} strokeWidth={2.25} aria-hidden="true" />
+      <Icon size={14} aria-hidden="true" />
       {readinessLabels[status]}
     </span>
   )
