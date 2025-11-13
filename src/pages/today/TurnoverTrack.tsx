@@ -1,6 +1,11 @@
 import { missionStatusLabels } from '../../domain/labels'
-import { formatHour } from '../../lib/time'
+import { formatHour, isBefore } from '../../lib/time'
 import type { RotationView } from '../../store/selectors'
+
+const clampPercent = (value: number) => Math.min(Math.max(value, 0), 100)
+
+const earliest = (dates: string[]) =>
+  dates.reduce((first, date) => (Date.parse(date) < Date.parse(first) ? date : first))
 
 interface TurnoverTrackProps {
   view: RotationView
@@ -10,10 +15,15 @@ interface TurnoverTrackProps {
 export function TurnoverTrack({ view, now }: TurnoverTrackProps) {
   const { property, arrival, departure, missions, readiness } = view
   const timeZone = property.timeZone
-  const trackStart = departure?.checkOut ?? now
+  const trackStart = earliest([
+    departure?.checkOut ?? now,
+    ...missions.flatMap((mission) => (mission.start ? [mission.start] : [])),
+  ])
   const trackEnd = arrival.checkIn
   const span = Math.max(Date.parse(trackEnd) - Date.parse(trackStart), 1)
-  const offset = (iso: string) => ((Date.parse(iso) - Date.parse(trackStart)) / span) * 100
+  const offset = (iso: string) =>
+    clampPercent(((Date.parse(iso) - Date.parse(trackStart)) / span) * 100)
+  const nowIsOnTrack = !isBefore(now, trackStart) && isBefore(now, trackEnd)
   const deadlineOffset = offset(readiness.deadline)
   const scheduled = missions.filter((mission) => mission.start && mission.end)
 
@@ -40,11 +50,14 @@ export function TurnoverTrack({ view, now }: TurnoverTrackProps) {
             </span>
           </span>
         ))}
-        <span className="track__now" style={{ left: `${offset(now)}%` }} aria-hidden="true" />
+        {nowIsOnTrack && (
+          <span className="track__now" style={{ left: `${offset(now)}%` }} aria-hidden="true" />
+        )}
       </div>
       <div className="track__scale">
         <span>
-          {departure ? 'Départ' : 'Maintenant'} {formatHour(trackStart, timeZone)}
+          {departure && trackStart === departure.checkOut ? 'Départ' : 'Début'}{' '}
+          {formatHour(trackStart, timeZone)}
         </span>
         <span>Prêt avant {formatHour(readiness.deadline, timeZone)}</span>
         <span>Arrivée {formatHour(trackEnd, timeZone)}</span>
