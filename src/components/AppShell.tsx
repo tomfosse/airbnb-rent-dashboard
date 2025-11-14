@@ -72,7 +72,6 @@ export function AppShell() {
       <header className="topbar">
         <div className="topbar__inner">
           <Link className="topbar__brand" to={links[0].to}>
-            <img src="/relais.svg" alt="" width={24} height={24} />
             Rent manager
           </Link>
           <nav className="topbar__nav" aria-label="Navigation principale">
