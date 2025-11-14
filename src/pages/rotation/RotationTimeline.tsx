@@ -49,8 +49,8 @@ export function RotationTimeline({ view, now }: RotationTimelineProps) {
                 </span>
               )}
               <span
-                className="timeline__deadline"
-                style={{ left: `${position(readiness.deadline)}%` }}
+                className="timeline__buffer"
+                style={{ left: `${position(readiness.deadline)}%`, right: 0 }}
                 aria-hidden="true"
               />
             </span>
@@ -58,8 +58,8 @@ export function RotationTimeline({ view, now }: RotationTimelineProps) {
         ))}
       </ol>
       <p className="timeline__legend">
-        <span className="timeline__legend-deadline" aria-hidden="true" />
-        Heure limite de préparation : {formatHour(readiness.deadline, timeZone)}
+        <span className="timeline__legend-buffer" aria-hidden="true" />
+        Marge de sécurité, tout doit être prêt avant {formatHour(readiness.deadline, timeZone)}
       </p>
     </section>
   )

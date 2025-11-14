@@ -100,9 +100,10 @@
   position: absolute;
   top: 4px;
   bottom: 4px;
+  z-index: 1;
   min-width: 6px;
   border-radius: 4px;
-  background: var(--planned);
+  background: var(--brand);
 }
 
 .timeline__bar--done {
@@ -110,21 +111,21 @@
 }
 
 .timeline__bar--proposed {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--organize),
-    var(--organize) 5px,
-    #b77a1d 5px,
-    #b77a1d 10px
-  );
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--brand);
 }
 
-.timeline__deadline {
+.timeline__bar--to_assign {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--organize);
+}
+
+.timeline__buffer {
   position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  background: var(--risk);
+  top: 0;
+  bottom: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: repeating-linear-gradient(135deg, var(--line-strong) 0 2px, transparent 2px 6px);
 }
 
 .timeline__legend {
@@ -136,11 +137,12 @@
   color: var(--ink-soft);
 }
 
-.timeline__legend-deadline {
+.timeline__legend-buffer {
   display: inline-block;
-  width: 2px;
-  height: 14px;
-  background: var(--risk);
+  width: 20px;
+  height: 12px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(135deg, var(--line-strong) 0 2px, transparent 2px 6px);
 }
 
 .steps {
@@ -172,7 +174,7 @@
 
 .step__optional {
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--surface-sunken);
   font-size: 0.75rem;
   font-weight: 500;
@@ -208,7 +210,7 @@
 .step__status {
   min-width: 96px;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 0.8rem;
   font-weight: 600;
   text-align: center;
@@ -265,32 +267,25 @@
 }
 
 .history-log ol {
-  display: grid;
-  gap: var(--space-3);
-  padding: 0 0 0 var(--space-4);
+  padding: 0;
   margin: 0;
   list-style: none;
-  border-left: 2px solid var(--line);
 }
 
 .history-log li {
-  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
 }
 
-.history-log li::before {
-  content: '';
-  position: absolute;
-  top: 7px;
-  left: calc(-1 * var(--space-4) - 6px);
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 2px solid var(--brand);
+.history-log li:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
 .history-log time {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--ink-faint);
 }
 
@@ -419,9 +414,9 @@
 
 .incident__flag {
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--risk);
-  color: #fff;
+  color: var(--surface);
   font-size: 0.75rem;
   font-weight: 600;
 }
