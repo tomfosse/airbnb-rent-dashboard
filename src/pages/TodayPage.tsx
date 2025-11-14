@@ -41,10 +41,16 @@ export function TodayPage() {
     <section>
       <header className="today__header">
         <div>
-          <p className="today__date">{formatDay(state.clock, 'Europe/Paris')}</p>
           <h1>Aujourd’hui</h1>
           <p className="today__summary">
-            {arrivals.length} arrivée(s) · <strong>{atRiskCount} à risque</strong>
+            {formatDay(state.clock, 'Europe/Paris')},{' '}
+            {arrivals.length === 1 ? 'une arrivée' : `${arrivals.length} arrivées`}
+            {atRiskCount > 0 && (
+              <>
+                {' '}
+                dont <strong>{atRiskCount} à risque</strong>
+              </>
+            )}
           </p>
         </div>
         <TodayFilters properties={properties} filters={filters} onChange={setFilters} />
