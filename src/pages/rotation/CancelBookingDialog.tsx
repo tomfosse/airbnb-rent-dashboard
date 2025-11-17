@@ -20,7 +20,7 @@ export function CancelBookingDialog({ view, onClose }: CancelBookingDialogProps)
   return (
     <Modal
       title="Annuler cette réservation ?"
-      description={`${view.property.name} · réservation ${view.arrival.id}`}
+      description={`${view.property.name}, réservation ${view.arrival.id}`}
       onClose={onClose}
     >
       <div className="form">

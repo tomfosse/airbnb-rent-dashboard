@@ -49,7 +49,7 @@ export function IncidentList({ incidents, people, timeZone, canManage }: Inciden
             <p className="incident__meta">
               Signalé par {nameOf(incident.reportedBy)} à{' '}
               {formatHour(incident.reportedAt, timeZone)}
-              {' · '}suivi par {nameOf(incident.ownerId)}
+              {', '}suivi par {nameOf(incident.ownerId)}
             </p>
             {incident.closedAt && incident.closedBy && (
               <p className="incident__meta">

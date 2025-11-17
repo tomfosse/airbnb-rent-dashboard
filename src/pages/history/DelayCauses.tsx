@@ -33,7 +33,7 @@ export function DelayCauses({ outcomes }: { outcomes: RotationOutcome[] }) {
               <li key={cause}>
                 <span>{cause}</span>
                 <span className="history__cause-count">
-                  {count} fois · {formatDuration(totalDelay)} cumulées
+                  {count} fois, {formatDuration(totalDelay)} cumulées
                 </span>
               </li>
             ))}

@@ -120,7 +120,7 @@ export function EarlyArrivalPage() {
       {confirming && (
         <Modal
           title="Modifier l’heure d’arrivée ?"
-          description={`${property.name} · réservation ${arrival.id}`}
+          description={`${property.name}, réservation ${arrival.id}`}
           onClose={() => setConfirming(false)}
         >
           <div className="form">

@@ -52,7 +52,7 @@ describe('relaisReducer', () => {
     expect(next.history.at(-1)).toMatchObject({
       action: 'mission_declined',
       actorId: 'lucie',
-      before: 'ven. 17 oct. · 14 h 30 – 16 h 30',
+      before: 'ven. 17 oct., 14 h 30 – 16 h 30',
     })
   })
 

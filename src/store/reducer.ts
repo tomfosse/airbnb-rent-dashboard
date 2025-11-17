@@ -44,7 +44,7 @@ function timeZoneOf(state: RelaisState, rotationId: string) {
 function slotLabel(state: RelaisState, mission: Mission) {
   if (!mission.start || !mission.end) return 'Sans créneau'
   const timeZone = timeZoneOf(state, mission.rotationId)
-  return `${formatDay(mission.start, timeZone)} · ${formatHour(mission.start, timeZone)} – ${formatHour(mission.end, timeZone)}`
+  return `${formatDay(mission.start, timeZone)}, ${formatHour(mission.start, timeZone)} – ${formatHour(mission.end, timeZone)}`
 }
 
 function findMission(state: RelaisState, missionId: string) {
