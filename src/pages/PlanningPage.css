@@ -25,24 +25,24 @@
 
 .planning__property {
   padding: var(--space-3) var(--space-4);
-  font-weight: 600;
-  border-right: 1px solid var(--line);
+  font-weight: 500;
 }
 
 .planning__day {
   padding: var(--space-3) var(--space-2);
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 0.8125rem;
   color: var(--ink-soft);
-  text-transform: capitalize;
-  border-left: 1px solid var(--line);
+}
+
+.planning__day:nth-child(odd) {
+  background: var(--line);
 }
 
 .planning__track {
   position: relative;
   min-height: 72px;
-  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
-  background-size: calc(100% / 7) 100%;
+  background-image: linear-gradient(to right, transparent 50%, var(--paper) 50%);
+  background-size: calc(200% / 7) 100%;
 }
 
 .planning__stay {
@@ -56,7 +56,7 @@
   border: 1px solid var(--planned-line);
   color: var(--brand);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -71,7 +71,7 @@
   height: 14px;
   min-width: 5px;
   border-radius: 3px;
-  background: var(--planned);
+  background: var(--brand);
 }
 
 .planning__mission--done {
@@ -79,7 +79,8 @@
 }
 
 .planning__mission--proposed {
-  background: var(--organize);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--brand);
 }
 
 .planning__turnover {
@@ -89,7 +90,7 @@
   align-items: center;
   gap: 3px;
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--organize-bg);
   color: var(--organize);
   font-size: 0.7rem;
@@ -127,11 +128,12 @@
 }
 
 .planning__swatch--accepted {
-  background: var(--planned);
+  background: var(--brand);
 }
 
 .planning__swatch--proposed {
-  background: var(--organize);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--brand);
 }
 
 .planning__mission--conflict {
@@ -197,7 +199,6 @@
   gap: 4px;
   margin-top: var(--space-1);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--organize);
-  text-transform: capitalize;
 }
