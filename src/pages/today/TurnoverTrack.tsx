@@ -56,11 +56,16 @@ export function TurnoverTrack({ view, now }: TurnoverTrackProps) {
       </div>
       <div className="track__scale">
         <span>
-          {departure && trackStart === departure.checkOut ? 'Départ' : 'Début'}{' '}
+          <span className="track__word">
+            {departure && trackStart === departure.checkOut ? 'Départ' : 'Début'}{' '}
+          </span>
           {formatHour(trackStart, timeZone)}
         </span>
         <span>Prêt avant {formatHour(readiness.deadline, timeZone)}</span>
-        <span>Arrivée {formatHour(trackEnd, timeZone)}</span>
+        <span>
+          <span className="track__word">Arrivée </span>
+          {formatHour(trackEnd, timeZone)}
+        </span>
       </div>
     </div>
   )
