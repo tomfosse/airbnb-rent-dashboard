@@ -27,21 +27,16 @@
 .rotation__facts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
+  gap: var(--space-4) var(--space-5);
   margin: 0;
-  overflow: hidden;
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--line);
-}
-
-.rotation__facts div {
-  padding: var(--space-3) var(--space-4);
   background: var(--surface);
 }
 
 .rotation__facts dt {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--ink-soft);
 }
 
