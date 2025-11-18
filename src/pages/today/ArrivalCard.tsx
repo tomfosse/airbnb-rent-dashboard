@@ -1,10 +1,10 @@
-import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { marginLabel } from '../../components/marginLabel'
 import { StatusBadge } from '../../components/StatusBadge'
 import type { CauseCode } from '../../domain/readiness'
 import { formatDay, formatHour } from '../../lib/time'
 import type { RotationView } from '../../store/selectors'
+import { TurnoverTrack } from './TurnoverTrack'
 
 const actionLabels: Record<CauseCode, string> = {
   blocking_incident: 'Traiter l’incident',
@@ -15,7 +15,12 @@ const actionLabels: Record<CauseCode, string> = {
   awaiting_confirmation: 'Voir la mission',
 }
 
-export function ArrivalCard({ view }: { view: RotationView }) {
+interface ArrivalCardProps {
+  view: RotationView
+  now: string
+}
+
+export function ArrivalCard({ view, now }: ArrivalCardProps) {
   const { rotation, property, arrival, readiness } = view
   const headline = readiness.causes[0]
   const otherCauses = readiness.causes.length - 1
@@ -23,7 +28,7 @@ export function ArrivalCard({ view }: { view: RotationView }) {
 
   return (
     <article className={`arrival-card arrival-card--${readiness.status}`}>
-      <div className="arrival-card__time tabular">
+      <div className="arrival-card__time">
         <span className="arrival-card__hour">{formatHour(arrival.checkIn, timeZone)}</span>
         <span className="arrival-card__day">{formatDay(arrival.checkIn, timeZone)}</span>
       </div>
@@ -33,16 +38,22 @@ export function ArrivalCard({ view }: { view: RotationView }) {
           <StatusBadge status={readiness.status} />
         </div>
         {headline && <p className="arrival-card__cause">{headline.label}</p>}
-        <p className="arrival-card__meta">
-          {arrival.guests} voyageurs · {marginLabel(readiness.margin)}
-          {otherCauses > 0 &&
-            ` · ${otherCauses === 1 ? 'un autre point à traiter' : `${otherCauses} autres points à traiter`}`}
-        </p>
+        <ul className="arrival-card__meta">
+          <li>{arrival.guests} voyageurs</li>
+          <li>{marginLabel(readiness.margin)}</li>
+          {otherCauses > 0 && (
+            <li>
+              {otherCauses === 1
+                ? 'Un autre point à traiter'
+                : `${otherCauses} autres points à traiter`}
+            </li>
+          )}
+        </ul>
       </div>
       <Link className="arrival-card__action" to={`/rotations/${rotation.id}`}>
         {headline ? actionLabels[headline.code] : 'Voir la rotation'}
-        <ArrowRight size={16} aria-hidden="true" />
       </Link>
+      <TurnoverTrack view={view} now={now} />
     </article>
   )
 }

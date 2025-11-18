@@ -621,7 +621,7 @@ const history: HistoryEvent[] = [
     actorId: 'nora',
     at: oct(15, '18:20'),
     summary: 'Ménage proposé à Lucie Marchetti',
-    after: 'ven. 17 oct. · 11 h 15 – 12 h 45',
+    after: 'ven. 17 oct., 11 h 15 – 12 h 45',
   },
   {
     id: 'evt-2',
@@ -654,7 +654,7 @@ const history: HistoryEvent[] = [
     actorId: 'nora',
     at: oct(17, '08:50'),
     summary: 'Ménage proposé à Lucie Marchetti',
-    after: 'ven. 17 oct. · 14 h 30 – 16 h 30',
+    after: 'ven. 17 oct., 14 h 30 – 16 h 30',
   },
   {
     id: 'evt-6',

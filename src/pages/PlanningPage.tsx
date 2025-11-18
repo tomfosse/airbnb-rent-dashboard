@@ -102,7 +102,7 @@ export function PlanningPage() {
                 {incompleteArrivals.map((booking) => (
                   <span key={booking.id} className="planning__incomplete">
                     <CircleDashed size={12} aria-hidden="true" />
-                    Planning incomplet · {formatDay(booking.checkIn, timeZone)}
+                    Planning incomplet le {formatDay(booking.checkIn, timeZone)}
                   </span>
                 ))}
               </span>
@@ -117,9 +117,9 @@ export function PlanningPage() {
                         key={stay.id}
                         className="planning__stay"
                         style={{ left: `${left}%`, width: `${right - left}%` }}
-                        title={`${stay.id} · ${formatDay(stay.checkIn, timeZone)} ${formatHour(stay.checkIn, timeZone)} → ${formatDay(stay.checkOut, timeZone)} ${formatHour(stay.checkOut, timeZone)}`}
+                        title={`${stay.id}, du ${formatDay(stay.checkIn, timeZone)} ${formatHour(stay.checkIn, timeZone)} au ${formatDay(stay.checkOut, timeZone)} ${formatHour(stay.checkOut, timeZone)}`}
                       >
-                        {stay.id} · {stay.guests} voy.
+                        {stay.id}, {stay.guests} voy.
                       </span>
                     )
                   })}
@@ -131,7 +131,7 @@ export function PlanningPage() {
                       left: `${percentOf(mission.start!)}%`,
                       width: `${percentOf(mission.end!) - percentOf(mission.start!)}%`,
                     }}
-                    title={`${mission.label} · ${nameOf(mission.assigneeId)} · ${formatHour(mission.start!, timeZone)} – ${formatHour(mission.end!, timeZone)} · ${missionStatusLabels[mission.status]}`}
+                    title={`${mission.label}, ${nameOf(mission.assigneeId)}, ${formatHour(mission.start!, timeZone)} – ${formatHour(mission.end!, timeZone)}, ${missionStatusLabels[mission.status]}`}
                   >
                     <span className="visually-hidden">
                       {mission.label}, {nameOf(mission.assigneeId)},{' '}
@@ -146,7 +146,7 @@ export function PlanningPage() {
                     style={{ left: `${percentOf(previous.checkOut)}%` }}
                   >
                     <Timer size={12} aria-hidden="true" />
-                    Rotation courte · {formatDuration(gap)}
+                    Rotation courte de {formatDuration(gap)}
                   </span>
                 ))}
               </div>
@@ -168,7 +168,7 @@ export function PlanningPage() {
               const timeZone = firstProperty?.timeZone ?? 'Europe/Paris'
               return (
                 <li key={`${first.id}-${second.id}`}>
-                  <strong>{nameOf(assigneeId)}</strong> · {formatDay(first.start!, timeZone)} ·{' '}
+                  <strong>{nameOf(assigneeId)}</strong>, {formatDay(first.start!, timeZone)} :{' '}
                   {firstProperty?.name} {formatHour(first.start!, timeZone)} –{' '}
                   {formatHour(first.end!, timeZone)} et {secondProperty?.name}{' '}
                   {formatHour(second.start!, timeZone)} – {formatHour(second.end!, timeZone)}

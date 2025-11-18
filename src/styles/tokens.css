@@ -1,29 +1,33 @@
 :root {
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  --ink: #17211f;
-  --ink-soft: #4a5753;
-  --ink-faint: #7b8783;
-  --paper: #f6f3ec;
+  --ink: #1d1f22;
+  --ink-soft: #565b62;
+  --ink-faint: #858a91;
+  --paper: #f3f3f1;
   --surface: #ffffff;
-  --surface-sunken: #efebe2;
-  --line: #e2ddd1;
-  --line-strong: #cbc4b4;
+  --surface-sunken: #ebebe8;
+  --line: #e1e1dd;
+  --line-strong: #c9c9c4;
 
-  --brand: #14463f;
-  --brand-ink: #f4efe4;
-  --brand-soft: #e1eee8;
-  --accent: #c9662c;
+  --brand: #1f4a7a;
+  --brand-hover: #173a61;
+  --brand-ink: #ffffff;
+  --brand-soft: #e8eef5;
 
-  --ready: #1d6b3a;
-  --ready-bg: #e3f2e7;
-  --risk: #a8261b;
-  --risk-bg: #fbe7e3;
-  --organize: #8a5300;
-  --organize-bg: #fbefd9;
-  --planned: #22508f;
-  --planned-bg: #e4ecf8;
+  --ready: #2b6a3d;
+  --ready-bg: #e8f2ea;
+  --ready-line: #bfdcc7;
+  --risk: #b0281f;
+  --risk-bg: #fbebe9;
+  --risk-line: #efbdb6;
+  --organize: #85570a;
+  --organize-bg: #f7efdf;
+  --organize-line: #e5cc99;
+  --planned: #4a5a72;
+  --planned-bg: #edf0f4;
+  --planned-line: #cdd5e0;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -34,9 +38,9 @@
   --space-7: 48px;
 
   --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
+  --radius: 8px;
+  --radius-lg: 12px;
 
-  --shadow-card: 0 1px 2px rgb(23 33 31 / 6%), 0 2px 8px rgb(23 33 31 / 4%);
-  --shadow-pop: 0 12px 40px rgb(23 33 31 / 18%);
+  --shadow-card: 0 1px 2px rgb(29 31 34 / 6%);
+  --shadow-pop: 0 12px 32px rgb(29 31 34 / 16%);
 }

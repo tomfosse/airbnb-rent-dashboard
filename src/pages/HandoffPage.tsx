@@ -54,11 +54,11 @@ export function HandoffPage() {
     .slice(0, RECENT_DECISIONS)
 
   function summaryText() {
-    const lines = ['Passation Relais', '', 'Arrivées à surveiller']
+    const lines = ['Passation Rent manager', '', 'Arrivées à surveiller']
     for (const view of watched) {
       const { timeZone } = view.property
       lines.push(
-        `- ${formatDay(view.arrival.checkIn, timeZone)} ${formatHour(view.arrival.checkIn, timeZone)} · ${view.property.name} : ${view.readiness.causes.map((cause) => cause.label).join(', ')}`,
+        `- ${formatDay(view.arrival.checkIn, timeZone)} ${formatHour(view.arrival.checkIn, timeZone)}, ${view.property.name} : ${view.readiness.causes.map((cause) => cause.label).join(', ')}`,
       )
     }
     lines.push('', 'Incidents ouverts')
@@ -124,7 +124,7 @@ export function HandoffPage() {
                 <Link to={`/rotations/${view.rotation.id}`}>{view.property.name}</Link>
                 <StatusBadge status={view.readiness.status} />
                 <span className="handoff__cause">
-                  {view.readiness.causes.map((cause) => cause.label).join(' · ')}
+                  {view.readiness.causes.map((cause) => cause.label).join(', ')}
                 </span>
               </li>
             ))}
@@ -147,7 +147,7 @@ export function HandoffPage() {
                 <strong>{incidentKindLabels[incident.kind]}</strong>
                 {incident.blocking && <span className="incident__flag">Bloque l’arrivée</span>}
                 <span className="handoff__cause">
-                  {incident.note} · suivi par {nameOf(incident.ownerId)}
+                  {incident.note} Suivi par {nameOf(incident.ownerId)}.
                 </span>
               </li>
             ))}
@@ -167,7 +167,7 @@ export function HandoffPage() {
             {decisions.map((event) => (
               <li key={event.id}>
                 <span className="tabular handoff__when">
-                  {formatDay(event.at, 'Europe/Paris')} · {formatHour(event.at, 'Europe/Paris')}
+                  {formatDay(event.at, 'Europe/Paris')} à {formatHour(event.at, 'Europe/Paris')}
                 </span>
                 <strong>{propertyOfRotation(event.rotationId)?.name}</strong>
                 <span>{event.summary}</span>
@@ -193,7 +193,7 @@ export function HandoffPage() {
               <li key={note.id}>
                 <p>{note.text}</p>
                 <span className="handoff__cause">
-                  {nameOf(note.authorId)} · {formatDay(note.at, 'Europe/Paris')} à{' '}
+                  {nameOf(note.authorId)}, {formatDay(note.at, 'Europe/Paris')} à{' '}
                   {formatHour(note.at, 'Europe/Paris')}
                 </span>
               </li>

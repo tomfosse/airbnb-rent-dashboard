@@ -24,15 +24,15 @@ export function ReviewList({ reviews, people }: ReviewListProps) {
       <ul>
         {reviews.map(({ mission, property }) => (
           <li key={mission.id}>
-            <span>
-              <strong>{property.name}</strong> · {mission.label} · {nameOf(mission.assigneeId)}
-              {mission.start && (
-                <>
-                  {' · '}
-                  {formatDay(mission.start, property.timeZone)}{' '}
-                  {formatHour(mission.start, property.timeZone)}
-                </>
-              )}
+            <span className="review__mission">
+              <strong>
+                {property.name}, {mission.label.toLowerCase()}
+              </strong>
+              <span>
+                {nameOf(mission.assigneeId)}
+                {mission.start &&
+                  `, ${formatDay(mission.start, property.timeZone)} à ${formatHour(mission.start, property.timeZone)}`}
+              </span>
             </span>
             <button
               type="button"

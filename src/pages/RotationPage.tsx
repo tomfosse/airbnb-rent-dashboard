@@ -43,7 +43,7 @@ export function RotationPage() {
   const timeZone = property.timeZone
   const cancelled = arrival.status === 'cancelled'
   const canManage = canManageProperty(currentPerson, property.id) && !cancelled
-  const when = (iso: string) => `${formatDay(iso, timeZone)} · ${formatHour(iso, timeZone)}`
+  const when = (iso: string) => `${formatDay(iso, timeZone)} à ${formatHour(iso, timeZone)}`
 
   return (
     <article className="rotation">
@@ -93,7 +93,7 @@ export function RotationPage() {
           <dd>{departure ? when(departure.checkOut) : 'Logement libre'}</dd>
         </div>
         <div>
-          <dt>Arrivée · {arrival.id}</dt>
+          <dt>Arrivée {arrival.id}</dt>
           <dd>{when(arrival.checkIn)}</dd>
         </div>
         <div>

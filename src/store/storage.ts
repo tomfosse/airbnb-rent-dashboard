@@ -25,6 +25,6 @@ export function saveDemoState(state: RelaisState) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
   } catch (error) {
-    console.warn('Relais: impossible d’enregistrer la démo', error)
+    console.warn('Rent manager : impossible d’enregistrer la démo', error)
   }
 }

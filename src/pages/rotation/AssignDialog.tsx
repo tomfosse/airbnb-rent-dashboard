@@ -89,7 +89,7 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
   return (
     <Modal
       title={`Attribuer : ${mission.label}`}
-      description={`${view.property.name} · arrivée ${timeInputValue(view.arrival.checkIn, timeZone)}`}
+      description={`${view.property.name}, arrivée à ${timeInputValue(view.arrival.checkIn, timeZone)}`}
       onClose={onClose}
     >
       <form className="form" onSubmit={handleSubmit} noValidate>
@@ -99,7 +99,7 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
             <option value="">Choisir une personne</option>
             {state.people.map((person) => (
               <option key={person.id} value={person.id}>
-                {person.name} · {roleLabels[person.role]}
+                {person.name} ({roleLabels[person.role].toLowerCase()})
               </option>
             ))}
           </select>
@@ -147,7 +147,7 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
               <ul>
                 {conflicts.map((conflict) => (
                   <li key={conflict.id}>
-                    {conflict.label} · {propertyNameOf(conflict.rotationId)} ·{' '}
+                    {conflict.label} à {propertyNameOf(conflict.rotationId)},{' '}
                     {formatHour(conflict.start!, timeZone)} – {formatHour(conflict.end!, timeZone)}
                   </li>
                 ))}

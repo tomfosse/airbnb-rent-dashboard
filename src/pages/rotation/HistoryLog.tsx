@@ -22,7 +22,7 @@ export function HistoryLog({ events, people, timeZone }: HistoryLogProps) {
           {newestFirst.map((event) => (
             <li key={event.id}>
               <time dateTime={event.at} className="tabular">
-                {formatDay(event.at, timeZone)} · {formatHour(event.at, timeZone)}
+                {formatDay(event.at, timeZone)} à {formatHour(event.at, timeZone)}
               </time>
               <p>{event.summary}</p>
               {(event.before || event.after) && (

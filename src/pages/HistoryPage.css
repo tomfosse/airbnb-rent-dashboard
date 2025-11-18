@@ -46,7 +46,7 @@
 
 .history__late td:nth-child(4) {
   color: var(--risk);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .history__summary {
@@ -58,28 +58,22 @@
 .history__stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
+  gap: var(--space-4);
   margin: 0;
-  overflow: hidden;
+  padding: var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--line);
-}
-
-.history__stats div {
-  padding: var(--space-3) var(--space-4);
   background: var(--surface);
 }
 
 .history__stats dt {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--ink-soft);
 }
 
 .history__stats dd {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 1.4rem;
+  font-size: 1.5rem;
 }
 
 .history__causes {

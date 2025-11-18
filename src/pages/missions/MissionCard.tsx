@@ -42,7 +42,7 @@ export function MissionCard({ assignment, highlighted = false }: MissionCardProp
         <Clock size={16} aria-hidden="true" />
         <span className="tabular">
           {mission.start && mission.end
-            ? `${formatDay(mission.start, timeZone)} · ${formatHour(mission.start, timeZone)} – ${formatHour(mission.end, timeZone)}`
+            ? `${formatDay(mission.start, timeZone)}, ${formatHour(mission.start, timeZone)} – ${formatHour(mission.end, timeZone)}`
             : 'Créneau à confirmer'}
         </span>
       </p>
