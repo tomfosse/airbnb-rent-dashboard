@@ -160,6 +160,14 @@
   .demo-bar__person select {
     width: 100%;
     min-width: 0;
+    height: 40px;
+  }
+
+  .demo-bar__button {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
   }
 
   .demo-bar__button span {
