@@ -30,6 +30,9 @@ export function AppShell() {
 
   return (
     <div className="shell">
+      <a className="skip-link" href="#contenu">
+        Aller au contenu
+      </a>
       <div className="demo-bar" role="region" aria-label="Commandes de la démo">
         <div className="demo-bar__inner">
           <p className="demo-bar__clock">
@@ -71,7 +74,7 @@ export function AppShell() {
       </div>
       <header className="topbar">
         <div className="topbar__inner">
-          <Link className="topbar__brand" to={links[0].to}>
+          <Link className="topbar__brand" to={links[0].to} translate="no">
             Rent manager
           </Link>
           <nav className="topbar__nav" aria-label="Navigation principale">
@@ -83,7 +86,7 @@ export function AppShell() {
           </nav>
         </div>
       </header>
-      <main className="shell__main">
+      <main id="contenu" className="shell__main" tabIndex={-1}>
         {isProvider && location.pathname !== '/interventions' ? (
           <Navigate to="/interventions" replace />
         ) : (
