@@ -12,6 +12,7 @@
   width: min(520px, 100%);
   max-height: calc(100vh - 2 * var(--space-4));
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-5);
   background: var(--surface);
   border-radius: var(--radius-lg);
@@ -61,8 +62,8 @@
 .field {
   display: grid;
   gap: 4px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--ink-soft);
 }
 
@@ -113,8 +114,11 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
 .button:hover {
