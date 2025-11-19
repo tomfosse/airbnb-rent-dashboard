@@ -37,7 +37,8 @@ export function TodayPage() {
     propertyId: searchParams.get('logement') ?? 'all',
     status: isReadiness(statusParam) ? statusParam : 'all',
   }
-  const setFilters = (next: ArrivalFilters) => setSearchParams(filtersToParams(next))
+  const setFilters = (next: ArrivalFilters) =>
+    setSearchParams(filtersToParams(next), { replace: true })
 
   const properties = state.properties.filter((property) =>
     canManageProperty(currentPerson, property.id),
