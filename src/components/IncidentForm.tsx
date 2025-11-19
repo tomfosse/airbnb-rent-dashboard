@@ -67,6 +67,8 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
         <label className="field">
           Type d’incident
           <select
+            name="kind"
+            autoComplete="off"
             value={kind}
             onChange={(event) => handleKindChange(event.target.value as IncidentKind)}
           >
@@ -81,6 +83,8 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
         <label className="field">
           Description
           <textarea
+            name="note"
+            autoComplete="off"
             value={note}
             onChange={(event) => setNote(event.target.value)}
             placeholder="Ce que vous avez constaté, ce qui a déjà été tenté…"
@@ -89,7 +93,12 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
 
         <label className="field">
           Responsable du suivi
-          <select value={ownerId} onChange={(event) => setOwnerId(event.target.value)}>
+          <select
+            name="owner"
+            autoComplete="off"
+            value={ownerId}
+            onChange={(event) => setOwnerId(event.target.value)}
+          >
             {managers.map((person) => (
               <option key={person.id} value={person.id}>
                 {person.name}
@@ -102,6 +111,7 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
           <label className="checkbox">
             <input
               type="checkbox"
+              name="blocking"
               checked={blocking}
               onChange={(event) => setBlocking(event.target.checked)}
             />

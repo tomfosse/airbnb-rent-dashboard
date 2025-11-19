@@ -42,7 +42,12 @@ export function HistoryPage() {
         </div>
         <label className="field">
           Logement
-          <select value={propertyId} onChange={(event) => setPropertyId(event.target.value)}>
+          <select
+            name="property"
+            autoComplete="off"
+            value={propertyId}
+            onChange={(event) => setPropertyId(event.target.value)}
+          >
             <option value="all">Tous les logements</option>
             {properties.map((property) => (
               <option key={property.id} value={property.id}>

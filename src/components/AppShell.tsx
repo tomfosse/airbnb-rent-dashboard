@@ -42,6 +42,8 @@ export function AppShell() {
           <label className="demo-bar__person">
             <span>Vue de</span>
             <select
+              name="person"
+              autoComplete="off"
               value={currentPerson.id}
               onChange={(event) => setCurrentPersonId(event.target.value)}
             >

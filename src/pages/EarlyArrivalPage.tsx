@@ -82,6 +82,8 @@ export function EarlyArrivalPage() {
           Heure demandée par le voyageur
           <input
             type="time"
+            name="requested-arrival"
+            autoComplete="off"
             value={requestedTime}
             onChange={(event) => setRequestedTime(event.target.value)}
           />

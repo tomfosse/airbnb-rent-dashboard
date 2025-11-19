@@ -204,6 +204,8 @@ export function HandoffPage() {
           <label className="field">
             Ajouter une note
             <textarea
+              name="handoff-note"
+              autoComplete="off"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder="Ce que la personne qui reprend doit savoir, ce qui a été promis au voyageur…"

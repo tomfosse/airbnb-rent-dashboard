@@ -21,6 +21,8 @@ export function TodayFilters({ properties, filters, onChange }: TodayFiltersProp
       <label>
         Logement
         <select
+          name="property"
+          autoComplete="off"
           value={filters.propertyId}
           onChange={(event) => onChange({ ...filters, propertyId: event.target.value })}
         >
@@ -35,6 +37,8 @@ export function TodayFilters({ properties, filters, onChange }: TodayFiltersProp
       <label>
         Statut
         <select
+          name="status"
+          autoComplete="off"
           value={filters.status}
           onChange={(event) =>
             onChange({ ...filters, status: event.target.value as ArrivalFilters['status'] })
