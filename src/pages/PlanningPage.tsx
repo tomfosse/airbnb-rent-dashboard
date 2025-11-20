@@ -34,6 +34,8 @@ export function PlanningPage() {
     canManageProperty(currentPerson, property.id),
   )
   const percentOf = (iso: string) => (minutesBetween(weekStart, iso) / weekMinutes) * 100
+  const gapLabelPosition = (from: string, to: string) =>
+    Math.min(Math.max((percentOf(from) + percentOf(to)) / 2, 8), 92)
   const nameOf = (personId: string | null) =>
     state.people.find((person) => person.id === personId)?.name ?? 'Sans responsable'
   const overlaps = findProviderOverlaps(state.missions)
@@ -139,16 +141,23 @@ export function PlanningPage() {
                     </span>
                   </span>
                 ))}
-                {shortTurnovers(stays).map(({ previous, gap }) => (
-                  <span
-                    key={previous.id}
-                    className="planning__turnover"
-                    style={{ left: `${percentOf(previous.checkOut)}%` }}
-                  >
-                    <Timer size={12} aria-hidden="true" />
-                    Rotation courte de {formatDuration(gap)}
-                  </span>
-                ))}
+                {shortTurnovers(stays)
+                  .filter(
+                    ({ previous, next }) =>
+                      percentOf(next.checkIn) > 0 && percentOf(previous.checkOut) < 100,
+                  )
+                  .map(({ previous, next, gap }) => (
+                    <span
+                      key={previous.id}
+                      className="planning__turnover"
+                      style={{
+                        left: `${gapLabelPosition(previous.checkOut, next.checkIn)}%`,
+                      }}
+                    >
+                      <Timer size={12} aria-hidden="true" />
+                      Rotation courte de {formatDuration(gap)}
+                    </span>
+                  ))}
               </div>
             </div>
           )
