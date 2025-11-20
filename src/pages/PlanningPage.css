@@ -68,8 +68,8 @@
 .planning__mission {
   position: absolute;
   top: 44px;
-  height: 14px;
-  min-width: 5px;
+  height: 12px;
+  min-width: 8px;
   border-radius: 3px;
   background: var(--brand);
 }
@@ -79,8 +79,7 @@
 }
 
 .planning__mission--proposed {
-  background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--brand);
+  background: var(--brand-muted);
 }
 
 .planning__turnover {
@@ -133,13 +132,12 @@
 }
 
 .planning__swatch--proposed {
-  background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--brand);
+  background: var(--brand-muted);
 }
 
-.planning__mission--conflict {
-  outline: 2px solid var(--risk);
-  outline-offset: 1px;
+.planning__mission--conflict,
+.planning__swatch--conflict {
+  background: var(--risk);
 }
 
 .planning__conflicts {
