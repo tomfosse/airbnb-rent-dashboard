@@ -11,6 +11,7 @@ import './PlanningPage.css'
 const DAY_MINUTES = 24 * 60
 const DAYS = 7
 const SHORT_TURNOVER_MINUTES = 5 * 60
+const MIN_LABEL_PERCENT = 9
 
 const clampPercent = (value: number) => Math.min(Math.max(value, 0), 100)
 
@@ -121,7 +122,11 @@ export function PlanningPage() {
                         style={{ left: `${left}%`, width: `${right - left}%` }}
                         title={`${stay.id}, du ${formatDay(stay.checkIn, timeZone)} ${formatHour(stay.checkIn, timeZone)} au ${formatDay(stay.checkOut, timeZone)} ${formatHour(stay.checkOut, timeZone)}`}
                       >
-                        {stay.id}, {stay.guests} voy.
+                        {right - left >= MIN_LABEL_PERCENT ? (
+                          `${stay.id}, ${stay.guests} voy.`
+                        ) : (
+                          <span className="visually-hidden">{stay.id}</span>
+                        )}
                       </span>
                     )
                   })}
@@ -138,6 +143,7 @@ export function PlanningPage() {
                     <span className="visually-hidden">
                       {mission.label}, {nameOf(mission.assigneeId)},{' '}
                       {formatDay(mission.start!, timeZone)} {formatHour(mission.start!, timeZone)}
+                      {conflictingIds.has(mission.id) && ', chevauche un autre créneau'}
                     </span>
                   </span>
                 ))}
@@ -200,6 +206,10 @@ export function PlanningPage() {
         <li>
           <span className="planning__swatch planning__swatch--proposed" aria-hidden="true" />
           En attente de confirmation
+        </li>
+        <li>
+          <span className="planning__swatch planning__swatch--conflict" aria-hidden="true" />
+          Créneau en conflit
         </li>
       </ul>
     </section>
