@@ -152,6 +152,10 @@
   padding: var(--space-6) var(--space-5) var(--space-7);
 }
 
+.shell__loading {
+  color: var(--ink-soft);
+}
+
 .shell__main:focus:not(:focus-visible) {
   outline: none;
 }

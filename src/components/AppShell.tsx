@@ -1,4 +1,5 @@
 import { RotateCcw, Wifi, WifiOff } from 'lucide-react'
+import { Suspense } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { roleLabels } from '../domain/labels'
 import { formatDay, formatHour } from '../lib/time'
@@ -92,7 +93,9 @@ export function AppShell() {
         {isProvider && location.pathname !== '/interventions' ? (
           <Navigate to="/interventions" replace />
         ) : (
-          <Outlet />
+          <Suspense fallback={<p className="shell__loading">Chargement de la page…</p>}>
+            <Outlet />
+          </Suspense>
         )}
       </main>
       <Toast />
