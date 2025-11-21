@@ -11,11 +11,12 @@ import './PlanningPage.css'
 const DAY_MINUTES = 24 * 60
 const DAYS = 7
 const SHORT_TURNOVER_MINUTES = 5 * 60
+const MIN_LABEL_PERCENT = 9
 
 const clampPercent = (value: number) => Math.min(Math.max(value, 0), 100)
 
 function shortTurnovers(stays: Booking[]) {
-  const ordered = [...stays].sort((a, b) => Date.parse(a.checkIn) - Date.parse(b.checkIn))
+  const ordered = stays.toSorted((a, b) => Date.parse(a.checkIn) - Date.parse(b.checkIn))
   return ordered.slice(1).flatMap((next, index) => {
     const previous = ordered[index]
     const gap = minutesBetween(previous.checkOut, next.checkIn)
@@ -34,6 +35,8 @@ export function PlanningPage() {
     canManageProperty(currentPerson, property.id),
   )
   const percentOf = (iso: string) => (minutesBetween(weekStart, iso) / weekMinutes) * 100
+  const gapLabelPosition = (from: string, to: string) =>
+    Math.min(Math.max((percentOf(from) + percentOf(to)) / 2, 8), 92)
   const nameOf = (personId: string | null) =>
     state.people.find((person) => person.id === personId)?.name ?? 'Sans responsable'
   const overlaps = findProviderOverlaps(state.missions)
@@ -119,7 +122,11 @@ export function PlanningPage() {
                         style={{ left: `${left}%`, width: `${right - left}%` }}
                         title={`${stay.id}, du ${formatDay(stay.checkIn, timeZone)} ${formatHour(stay.checkIn, timeZone)} au ${formatDay(stay.checkOut, timeZone)} ${formatHour(stay.checkOut, timeZone)}`}
                       >
-                        {stay.id}, {stay.guests} voy.
+                        {right - left >= MIN_LABEL_PERCENT ? (
+                          `${stay.id}, ${stay.guests} voy.`
+                        ) : (
+                          <span className="visually-hidden">{stay.id}</span>
+                        )}
                       </span>
                     )
                   })}
@@ -136,19 +143,27 @@ export function PlanningPage() {
                     <span className="visually-hidden">
                       {mission.label}, {nameOf(mission.assigneeId)},{' '}
                       {formatDay(mission.start!, timeZone)} {formatHour(mission.start!, timeZone)}
+                      {conflictingIds.has(mission.id) && ', chevauche un autre créneau'}
                     </span>
                   </span>
                 ))}
-                {shortTurnovers(stays).map(({ previous, gap }) => (
-                  <span
-                    key={previous.id}
-                    className="planning__turnover"
-                    style={{ left: `${percentOf(previous.checkOut)}%` }}
-                  >
-                    <Timer size={12} aria-hidden="true" />
-                    Rotation courte de {formatDuration(gap)}
-                  </span>
-                ))}
+                {shortTurnovers(stays)
+                  .filter(
+                    ({ previous, next }) =>
+                      percentOf(next.checkIn) > 0 && percentOf(previous.checkOut) < 100,
+                  )
+                  .map(({ previous, next, gap }) => (
+                    <span
+                      key={previous.id}
+                      className="planning__turnover"
+                      style={{
+                        left: `${gapLabelPosition(previous.checkOut, next.checkIn)}%`,
+                      }}
+                    >
+                      <Timer size={12} aria-hidden="true" />
+                      Rotation courte de {formatDuration(gap)}
+                    </span>
+                  ))}
               </div>
             </div>
           )
@@ -191,6 +206,10 @@ export function PlanningPage() {
         <li>
           <span className="planning__swatch planning__swatch--proposed" aria-hidden="true" />
           En attente de confirmation
+        </li>
+        <li>
+          <span className="planning__swatch planning__swatch--conflict" aria-hidden="true" />
+          Créneau en conflit
         </li>
       </ul>
     </section>

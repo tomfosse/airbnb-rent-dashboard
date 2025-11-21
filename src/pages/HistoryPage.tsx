@@ -1,5 +1,5 @@
 import { History } from 'lucide-react'
-import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import type { Booking, Property, Rotation, RotationOutcome } from '../domain/types'
 import { formatDay, formatDuration, formatHour } from '../lib/time'
@@ -17,7 +17,10 @@ interface PastRotation {
 
 export function HistoryPage() {
   const { state, currentPerson } = useRelais()
-  const [propertyId, setPropertyId] = useState('all')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const propertyId = searchParams.get('logement') ?? 'all'
+  const setPropertyId = (nextId: string) =>
+    setSearchParams(nextId === 'all' ? {} : { logement: nextId }, { replace: true })
   const properties = state.properties.filter((property) =>
     canManageProperty(currentPerson, property.id),
   )
@@ -42,7 +45,12 @@ export function HistoryPage() {
         </div>
         <label className="field">
           Logement
-          <select value={propertyId} onChange={(event) => setPropertyId(event.target.value)}>
+          <select
+            name="property"
+            autoComplete="off"
+            value={propertyId}
+            onChange={(event) => setPropertyId(event.target.value)}
+          >
             <option value="all">Tous les logements</option>
             {properties.map((property) => (
               <option key={property.id} value={property.id}>

@@ -13,7 +13,7 @@ interface IncidentListProps {
 
 export function IncidentList({ incidents, people, timeZone, canManage }: IncidentListProps) {
   const { dispatch, currentPerson, notify } = useRelais()
-  const sorted = [...incidents].sort(
+  const sorted = incidents.toSorted(
     (a, b) => Number(Boolean(a.closedAt)) - Number(Boolean(b.closedAt)),
   )
   const nameOf = (personId: string) =>

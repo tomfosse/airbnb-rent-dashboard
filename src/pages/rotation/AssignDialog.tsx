@@ -95,7 +95,12 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
       <form className="form" onSubmit={handleSubmit} noValidate>
         <label className="field">
           Intervenant
-          <select value={assigneeId} onChange={(event) => setAssigneeId(event.target.value)}>
+          <select
+            name="assignee"
+            autoComplete="off"
+            value={assigneeId}
+            onChange={(event) => setAssigneeId(event.target.value)}
+          >
             <option value="">Choisir une personne</option>
             {state.people.map((person) => (
               <option key={person.id} value={person.id}>
@@ -107,7 +112,13 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
 
         <label className="field">
           Date
-          <input type="date" value={day} onChange={(event) => setDay(event.target.value)} />
+          <input
+            type="date"
+            name="day"
+            autoComplete="off"
+            value={day}
+            onChange={(event) => setDay(event.target.value)}
+          />
         </label>
 
         <div className="form__row">
@@ -115,6 +126,8 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
             Début
             <input
               type="time"
+              name="start"
+              autoComplete="off"
               value={startTime}
               onChange={(event) => setStartTime(event.target.value)}
             />
@@ -123,6 +136,8 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
             Fin
             <input
               type="time"
+              name="end"
+              autoComplete="off"
               value={endTime}
               onChange={(event) => setEndTime(event.target.value)}
             />
@@ -131,6 +146,8 @@ export function AssignDialog({ mission, view, onClose }: AssignDialogProps) {
             Échéance
             <input
               type="time"
+              name="due"
+              autoComplete="off"
               value={dueTime}
               onChange={(event) => setDueTime(event.target.value)}
             />

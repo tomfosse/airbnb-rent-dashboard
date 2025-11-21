@@ -12,7 +12,7 @@ export function RelaisProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(relaisReducer, undefined, loadDemoState)
   const [offline, setOffline] = useState(false)
   const [toast, setToast] = useState<ToastMessage | null>(null)
-  const [currentPersonId, setCurrentPersonId] = useState(
+  const [currentPersonId, setStoredPersonId] = useState(
     () => window.localStorage.getItem(PERSON_KEY) ?? 'nora',
   )
 
@@ -20,9 +20,10 @@ export function RelaisProvider({ children }: { children: ReactNode }) {
     saveDemoState(state)
   }, [state])
 
-  useEffect(() => {
-    window.localStorage.setItem(PERSON_KEY, currentPersonId)
-  }, [currentPersonId])
+  const setCurrentPersonId = useCallback((personId: string) => {
+    window.localStorage.setItem(PERSON_KEY, personId)
+    setStoredPersonId(personId)
+  }, [])
 
   const currentPerson =
     state.people.find((person) => person.id === currentPersonId) ?? state.people[0]
@@ -51,8 +52,8 @@ export function RelaisProvider({ children }: { children: ReactNode }) {
       notify,
       dismissToast,
     }),
-    [state, currentPerson, resetDemo, offline, toast, notify, dismissToast],
+    [state, currentPerson, setCurrentPersonId, resetDemo, offline, toast, notify, dismissToast],
   )
 
-  return <RelaisContext.Provider value={value}>{children}</RelaisContext.Provider>
+  return <RelaisContext value={value}>{children}</RelaisContext>
 }

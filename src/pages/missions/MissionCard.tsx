@@ -33,7 +33,7 @@ export function MissionCard({ assignment, highlighted = false }: MissionCardProp
       className={`mission-card mission-card--${mission.status}${highlighted ? ' mission-card--next' : ''}`}
     >
       <header className="mission-card__header">
-        <h2>{mission.label}</h2>
+        <h3>{mission.label}</h3>
         <span className={`step__status step__status--${mission.status}`}>
           {missionStatusLabels[mission.status]}
         </span>
@@ -90,26 +90,26 @@ export function MissionCard({ assignment, highlighted = false }: MissionCardProp
             </>
           )}
           {mission.status === 'accepted' && (
-            <button
-              type="button"
-              className="button button--primary"
-              onClick={() =>
-                answer('mission/complete', `${mission.label} terminé à ${property.name}.`)
-              }
-            >
-              <CheckCheck size={18} aria-hidden="true" />
-              Terminer
-            </button>
-          )}
-          {mission.status === 'accepted' && (
-            <button
-              type="button"
-              className="button button--danger"
-              onClick={() => setReporting(true)}
-            >
-              <TriangleAlert size={18} aria-hidden="true" />
-              Signaler un incident
-            </button>
+            <>
+              <button
+                type="button"
+                className="button button--primary"
+                onClick={() =>
+                  answer('mission/complete', `${mission.label} terminé à ${property.name}.`)
+                }
+              >
+                <CheckCheck size={18} aria-hidden="true" />
+                Terminer
+              </button>
+              <button
+                type="button"
+                className="button button--danger"
+                onClick={() => setReporting(true)}
+              >
+                <TriangleAlert size={18} aria-hidden="true" />
+                Signaler un incident
+              </button>
+            </>
           )}
         </div>
       )}

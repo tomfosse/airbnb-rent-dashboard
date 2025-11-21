@@ -1,4 +1,5 @@
 import { RotateCcw, Wifi, WifiOff } from 'lucide-react'
+import { Suspense } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { roleLabels } from '../domain/labels'
 import { formatDay, formatHour } from '../lib/time'
@@ -30,6 +31,9 @@ export function AppShell() {
 
   return (
     <div className="shell">
+      <a className="skip-link" href="#contenu">
+        Aller au contenu
+      </a>
       <div className="demo-bar" role="region" aria-label="Commandes de la démo">
         <div className="demo-bar__inner">
           <p className="demo-bar__clock">
@@ -39,6 +43,8 @@ export function AppShell() {
           <label className="demo-bar__person">
             <span>Vue de</span>
             <select
+              name="person"
+              autoComplete="off"
               value={currentPerson.id}
               onChange={(event) => setCurrentPersonId(event.target.value)}
             >
@@ -71,7 +77,7 @@ export function AppShell() {
       </div>
       <header className="topbar">
         <div className="topbar__inner">
-          <Link className="topbar__brand" to={links[0].to}>
+          <Link className="topbar__brand" to={links[0].to} translate="no">
             Rent manager
           </Link>
           <nav className="topbar__nav" aria-label="Navigation principale">
@@ -83,11 +89,13 @@ export function AppShell() {
           </nav>
         </div>
       </header>
-      <main className="shell__main">
+      <main id="contenu" className="shell__main" tabIndex={-1}>
         {isProvider && location.pathname !== '/interventions' ? (
           <Navigate to="/interventions" replace />
         ) : (
-          <Outlet />
+          <Suspense fallback={<p className="shell__loading">Chargement de la page…</p>}>
+            <Outlet />
+          </Suspense>
         )}
       </main>
       <Toast />

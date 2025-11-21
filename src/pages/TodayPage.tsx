@@ -1,6 +1,8 @@
 import { CalendarX2, SearchX } from 'lucide-react'
-import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
+import { readinessLabels } from '../domain/readiness'
+import type { Readiness } from '../domain/readiness'
 import { formatDay } from '../lib/time'
 import {
   canManageProperty,
@@ -17,11 +19,26 @@ import { TodayFilters } from './today/TodayFilters'
 import type { ArrivalFilters } from './today/TodayFilters'
 import './TodayPage.css'
 
-const defaultFilters: ArrivalFilters = { propertyId: 'all', status: 'all' }
+const isReadiness = (value: string | null): value is Readiness =>
+  value !== null && value in readinessLabels
+
+function filtersToParams(filters: ArrivalFilters) {
+  const params = new URLSearchParams()
+  if (filters.propertyId !== 'all') params.set('logement', filters.propertyId)
+  if (filters.status !== 'all') params.set('statut', filters.status)
+  return params
+}
 
 export function TodayPage() {
   const { state, currentPerson } = useRelais()
-  const [filters, setFilters] = useState(defaultFilters)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const statusParam = searchParams.get('statut')
+  const filters: ArrivalFilters = {
+    propertyId: searchParams.get('logement') ?? 'all',
+    status: isReadiness(statusParam) ? statusParam : 'all',
+  }
+  const setFilters = (next: ArrivalFilters) =>
+    setSearchParams(filtersToParams(next), { replace: true })
 
   const properties = state.properties.filter((property) =>
     canManageProperty(currentPerson, property.id),
@@ -71,7 +88,10 @@ export function TodayPage() {
               icon={<SearchX size={22} />}
               title="Aucune arrivée ne correspond aux filtres"
               action={
-                <button type="button" onClick={() => setFilters(defaultFilters)}>
+                <button
+                  type="button"
+                  onClick={() => setFilters({ propertyId: 'all', status: 'all' })}
+                >
                   Effacer les filtres
                 </button>
               }
