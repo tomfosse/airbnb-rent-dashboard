@@ -1,12 +1,22 @@
+import { lazy } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
-import { EarlyArrivalPage } from './pages/EarlyArrivalPage'
-import { HandoffPage } from './pages/HandoffPage'
-import { HistoryPage } from './pages/HistoryPage'
 import { MyMissionsPage } from './pages/MyMissionsPage'
-import { PlanningPage } from './pages/PlanningPage'
 import { RotationPage } from './pages/RotationPage'
 import { TodayPage } from './pages/TodayPage'
+
+const EarlyArrivalPage = lazy(() =>
+  import('./pages/EarlyArrivalPage').then((page) => ({ default: page.EarlyArrivalPage })),
+)
+const HandoffPage = lazy(() =>
+  import('./pages/HandoffPage').then((page) => ({ default: page.HandoffPage })),
+)
+const HistoryPage = lazy(() =>
+  import('./pages/HistoryPage').then((page) => ({ default: page.HistoryPage })),
+)
+const PlanningPage = lazy(() =>
+  import('./pages/PlanningPage').then((page) => ({ default: page.PlanningPage })),
+)
 
 function App() {
   return (
