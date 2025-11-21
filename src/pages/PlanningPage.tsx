@@ -16,7 +16,7 @@ const MIN_LABEL_PERCENT = 9
 const clampPercent = (value: number) => Math.min(Math.max(value, 0), 100)
 
 function shortTurnovers(stays: Booking[]) {
-  const ordered = [...stays].sort((a, b) => Date.parse(a.checkIn) - Date.parse(b.checkIn))
+  const ordered = stays.toSorted((a, b) => Date.parse(a.checkIn) - Date.parse(b.checkIn))
   return ordered.slice(1).flatMap((next, index) => {
     const previous = ordered[index]
     const gap = minutesBetween(previous.checkOut, next.checkIn)

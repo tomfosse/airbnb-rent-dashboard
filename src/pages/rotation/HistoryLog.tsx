@@ -8,7 +8,7 @@ interface HistoryLogProps {
 }
 
 export function HistoryLog({ events, people, timeZone }: HistoryLogProps) {
-  const newestFirst = [...events].sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+  const newestFirst = events.toSorted((a, b) => Date.parse(b.at) - Date.parse(a.at))
   const nameOf = (personId: string) =>
     people.find((person) => person.id === personId)?.name ?? 'Personne inconnue'
 
