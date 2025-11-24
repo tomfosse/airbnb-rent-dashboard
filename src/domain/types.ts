@@ -23,12 +23,15 @@ export interface Property {
   address: string
   timeZone: string
   steps: StepTemplate[]
+  airbnbListingId: string
+  nightlyRate: number
 }
 
 export type BookingStatus = 'confirmed' | 'cancelled'
 
 export interface Booking {
   id: string
+  airbnbCode: string
   propertyId: string
   guestName: string
   guests: number
@@ -115,6 +118,28 @@ export interface HandoffNote {
   text: string
 }
 
+export type AirbnbEventKind =
+  | 'reservation_created'
+  | 'reservation_changed'
+  | 'reservation_cancelled'
+  | 'guest_message'
+  | 'payout_sent'
+
+export interface AirbnbEvent {
+  id: string
+  kind: AirbnbEventKind
+  at: string
+  propertyId: string
+  bookingId: string | null
+  summary: string
+}
+
+export interface AirbnbSync {
+  lastSyncAt: string
+  events: AirbnbEvent[]
+  pending: { events: AirbnbEvent[]; bookings: Booking[] }
+}
+
 export interface RelaisState {
   clock: string
   people: Person[]
@@ -125,4 +150,5 @@ export interface RelaisState {
   incidents: Incident[]
   history: HistoryEvent[]
   handoffNotes: HandoffNote[]
+  airbnb: AirbnbSync
 }

@@ -1,4 +1,5 @@
 import type {
+  AirbnbEvent,
   Booking,
   HistoryEvent,
   Incident,
@@ -23,6 +24,25 @@ const standardSteps: StepTemplate[] = [
   { kind: 'inspection', label: 'Contrôle du logement', required: true, durationMinutes: 15 },
   { kind: 'access', label: 'Accès voyageur vérifié', required: true, durationMinutes: 10 },
 ]
+
+type DemoBooking = Omit<Booking, 'airbnbCode'>
+
+const AIRBNB_CODE_LETTERS = 'ABCDEFHJKMNPQRSTWXYZ2345689'
+
+function airbnbCodeFor(bookingId: string) {
+  let seed = [...bookingId].reduce((total, char) => Math.imul(total, 31) + char.charCodeAt(0), 7)
+  let code = 'HM'
+  for (let index = 0; index < 8; index += 1) {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0
+    code += AIRBNB_CODE_LETTERS[seed % AIRBNB_CODE_LETTERS.length]
+  }
+  return code
+}
+
+const withAirbnbCode = (booking: DemoBooking): Booking => ({
+  ...booking,
+  airbnbCode: airbnbCodeFor(booking.id),
+})
 
 const sep = (day: number, time: string) =>
   `2025-09-${String(day).padStart(2, '0')}T${time}:00+02:00`
@@ -64,6 +84,8 @@ const properties: Property[] = [
     name: 'Studio Panier',
     address: '8 rue du Refuge, 13002 Marseille',
     timeZone: 'Europe/Paris',
+    airbnbListingId: '41827730',
+    nightlyRate: 78,
     steps: standardSteps,
   },
   {
@@ -71,6 +93,8 @@ const properties: Property[] = [
     name: 'Loft Prado',
     address: '141 avenue du Prado, 13008 Marseille',
     timeZone: 'Europe/Paris',
+    airbnbListingId: '38211904',
+    nightlyRate: 145,
     steps: standardSteps,
   },
   {
@@ -78,6 +102,8 @@ const properties: Property[] = [
     name: 'Appartement Cours Julien',
     address: '27 rue des Trois Rois, 13006 Marseille',
     timeZone: 'Europe/Paris',
+    airbnbListingId: '52906118',
+    nightlyRate: 110,
     steps: standardSteps,
   },
   {
@@ -85,6 +111,8 @@ const properties: Property[] = [
     name: 'Terrasse Vallon des Auffes',
     address: '4 traverse du Vallon, 13007 Marseille',
     timeZone: 'Europe/Paris',
+    airbnbListingId: '47730265',
+    nightlyRate: 190,
     steps: [
       ...standardSteps,
       { kind: 'baby_bed', label: 'Lit bébé installé', required: false, durationMinutes: 15 },
@@ -92,7 +120,7 @@ const properties: Property[] = [
   },
 ]
 
-const bookings: Booking[] = [
+const bookings: DemoBooking[] = [
   {
     id: 'RL-4812',
     propertyId: 'studio-panier',
@@ -675,7 +703,7 @@ const history: HistoryEvent[] = [
   },
 ]
 
-const pastBookings: Booking[] = [
+const pastBookings: DemoBooking[] = [
   ['RL-4688', 'studio-panier', 'Camille Roche', 2, sep(29, '16:00'), oct(3, '11:00')],
   ['RL-4702', 'studio-panier', 'Lena Vogel', 1, oct(3, '16:00'), oct(7, '10:00')],
   ['RL-4731', 'studio-panier', 'Adam Khelifi', 2, oct(7, '15:00'), oct(10, '11:00')],
@@ -695,7 +723,7 @@ const pastBookings: Booking[] = [
   status: 'confirmed' as const,
 }))
 
-const allBookings = [...pastBookings, ...bookings]
+const allBookings = [...pastBookings, ...bookings].map(withAirbnbCode)
 
 function pastRotation(
   propertyId: string,
@@ -729,6 +757,17 @@ const pastRotations: Rotation[] = [
   pastRotation('vallon-auffes', 'RL-4806', 'RL-4736', 10, 'Linge non livré'),
 ]
 
+const airbnbEvents: AirbnbEvent[] = [
+  {
+    id: 'abnb-1',
+    kind: 'guest_message',
+    at: oct(17, '09:22'),
+    propertyId: 'loft-prado',
+    bookingId: 'RL-4837',
+    summary: 'Hannah Weber demande si elle peut arriver vers 14 h 30',
+  },
+]
+
 const seed: RelaisState = {
   clock: oct(17, '09:40'),
   people,
@@ -746,6 +785,11 @@ const seed: RelaisState = {
       text: 'Le voyageur du Loft Prado a demandé s’il pouvait arriver plus tôt, réponse promise avant midi.',
     },
   ],
+  airbnb: {
+    lastSyncAt: oct(17, '09:37'),
+    events: airbnbEvents,
+    pending: { events: [], bookings: [] },
+  },
 }
 
 export function createDemoState(): RelaisState {
