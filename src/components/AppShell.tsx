@@ -9,6 +9,7 @@ import './AppShell.css'
 
 const managerLinks = [
   { to: '/', label: 'Aujourd’hui', end: true },
+  { to: '/pilotage', label: 'Pilotage', end: false },
   { to: '/planning', label: 'Planning', end: false },
   { to: '/passation', label: 'Passation', end: false },
   { to: '/historique', label: 'Historique', end: false },

@@ -5,6 +5,9 @@ import { MyMissionsPage } from './pages/MyMissionsPage'
 import { RotationPage } from './pages/RotationPage'
 import { TodayPage } from './pages/TodayPage'
 
+const ControlPage = lazy(() =>
+  import('./pages/ControlPage').then((page) => ({ default: page.ControlPage })),
+)
 const EarlyArrivalPage = lazy(() =>
   import('./pages/EarlyArrivalPage').then((page) => ({ default: page.EarlyArrivalPage })),
 )
@@ -24,6 +27,7 @@ function App() {
       <Routes>
         <Route element={<AppShell />}>
           <Route index element={<TodayPage />} />
+          <Route path="pilotage" element={<ControlPage />} />
           <Route path="rotations/:rotationId" element={<RotationPage />} />
           <Route path="rotations/:rotationId/simulation" element={<EarlyArrivalPage />} />
           <Route path="interventions" element={<MyMissionsPage />} />
