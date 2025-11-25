@@ -4,6 +4,7 @@ import { useRelais } from '../store/useRelais'
 import { AirbnbFeed } from './control/AirbnbFeed'
 import { ControlFigures } from './control/ControlFigures'
 import { ListingsTable } from './control/ListingsTable'
+import { TeamDayBoard } from './control/TeamDayBoard'
 import './ControlPage.css'
 
 export function ControlPage() {
@@ -32,6 +33,7 @@ export function ControlPage() {
         </p>
       </header>
       <ControlFigures properties={properties} />
+      <TeamDayBoard properties={properties} />
       <div className="control__columns">
         <ListingsTable properties={properties} />
         <AirbnbFeed properties={properties} />
