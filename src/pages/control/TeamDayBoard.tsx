@@ -1,7 +1,14 @@
 import { Link } from 'react-router-dom'
 import { roleLabels } from '../../domain/labels'
 import type { Mission, Property } from '../../domain/types'
-import { dateInputValue, formatHour, isBefore, timeInputValue, toZonedIso } from '../../lib/time'
+import {
+  dateInputValue,
+  formatHour,
+  isBefore,
+  minutesBetween,
+  timeInputValue,
+  toZonedIso,
+} from '../../lib/time'
 import { useRelais } from '../../store/useRelais'
 
 const TIME_ZONE = 'Europe/Paris'
@@ -9,6 +16,7 @@ const FIRST_HOUR = 8
 const LAST_HOUR = 20
 const BOARD_MINUTES = (LAST_HOUR - FIRST_HOUR) * 60
 const HOUR_MARKS = [8, 10, 12, 14, 16, 18, 20]
+const SHORT_MISSION_MINUTES = 40
 
 type BlockState = 'done' | 'ongoing' | 'accepted' | 'proposed'
 
@@ -32,10 +40,47 @@ function blockState(mission: Mission, now: string): BlockState {
   return 'accepted'
 }
 
+interface Block {
+  rotationId: string
+  labels: string[]
+  start: string
+  end: string
+  status: BlockState
+}
+
+function blocksOf(missions: Mission[], now: string) {
+  return missions.reduce<Block[]>((blocks, mission) => {
+    const status = blockState(mission, now)
+    const last = blocks.at(-1)
+    if (
+      last &&
+      last.rotationId === mission.rotationId &&
+      last.status === status &&
+      !isBefore(last.end, mission.start!)
+    ) {
+      return [
+        ...blocks.slice(0, -1),
+        { ...last, labels: [...last.labels, mission.label], end: mission.end! },
+      ]
+    }
+    return [
+      ...blocks,
+      {
+        rotationId: mission.rotationId,
+        labels: [mission.label],
+        start: mission.start!,
+        end: mission.end!,
+        status,
+      },
+    ]
+  }, [])
+}
+
 export function TeamDayBoard({ properties }: { properties: Property[] }) {
   const { state } = useRelais()
   const now = state.clock
   const today = dateInputValue(now, TIME_ZONE)
+  const dayStart = toZonedIso(today, '00:00', TIME_ZONE)
   const dayEnd = toZonedIso(today, `${LAST_HOUR}:00`, TIME_ZONE)
 
   const propertyOf = (rotationId: string) => {
@@ -44,7 +89,11 @@ export function TeamDayBoard({ properties }: { properties: Property[] }) {
   }
 
   const missionsToday = state.missions.filter(
-    (mission) => mission.start && mission.end && isBefore(mission.start, dayEnd),
+    (mission) =>
+      mission.start &&
+      mission.end &&
+      isBefore(mission.start, dayEnd) &&
+      isBefore(dayStart, mission.end),
   )
   const scheduled = missionsToday.filter(
     (mission) => mission.assigneeId && propertyOf(mission.rotationId),
@@ -90,6 +139,10 @@ export function TeamDayBoard({ properties }: { properties: Property[] }) {
   }
 
   const nowPercent = boardPercent(now)
+  const hourMarks = HOUR_MARKS.map((hour) => ({
+    hour,
+    percent: ((hour - FIRST_HOUR) / (LAST_HOUR - FIRST_HOUR)) * 100,
+  })).filter(({ percent }) => Math.abs(percent - nowPercent) > 6)
 
   return (
     <section className="control-panel board" aria-labelledby="board-title">
@@ -104,10 +157,17 @@ export function TeamDayBoard({ properties }: { properties: Property[] }) {
       </div>
       <div className="board__grid">
         <div className="board__scale" aria-hidden="true">
-          {HOUR_MARKS.map((hour) => (
+          {hourMarks.map(({ hour, percent }) => (
             <span
               key={hour}
-              style={{ left: `${((hour - FIRST_HOUR) / (LAST_HOUR - FIRST_HOUR)) * 100}%` }}
+              className={
+                hour === FIRST_HOUR
+                  ? 'board__mark--first'
+                  : hour === LAST_HOUR
+                    ? 'board__mark--last'
+                    : undefined
+              }
+              style={{ left: `${percent}%` }}
             >
               {hour} h
             </span>
@@ -131,7 +191,7 @@ export function TeamDayBoard({ properties }: { properties: Property[] }) {
                     .join(', ')}
                 >
                   {formatHour(checkIn, TIME_ZONE)}
-                  {group.length > 1 && <span className="board__count">{group.length}</span>}
+                  {group.length > 1 && <span className="board__count">×{group.length}</span>}
                 </span>
               ))}
             </div>
@@ -144,21 +204,22 @@ export function TeamDayBoard({ properties }: { properties: Property[] }) {
               </p>
               <div className="board__track">
                 <span className="board__past" style={{ width: `${nowPercent}%` }} />
-                {missions.map((mission) => {
-                  const left = boardPercent(mission.start!)
-                  const width = Math.max(boardPercent(mission.end!) - left, 1)
-                  const property = propertyOf(mission.rotationId)!
-                  const status = blockState(mission, now)
+                {blocksOf(missions, now).map((block) => {
+                  const left = boardPercent(block.start)
+                  const width = Math.max(boardPercent(block.end) - left, 1)
+                  const property = propertyOf(block.rotationId)!
+                  const short = minutesBetween(block.start, block.end) < SHORT_MISSION_MINUTES
+                  const labels = block.labels.join(' et ')
                   return (
                     <Link
-                      key={mission.id}
-                      to={`/rotations/${mission.rotationId}`}
-                      className={`board__block board__block--${status}`}
+                      key={`${block.rotationId}-${block.start}`}
+                      to={`/rotations/${block.rotationId}`}
+                      className={`board__block board__block--${block.status}${short ? ' board__block--short' : ''}`}
                       style={{ left: `${left}%`, width: `${width}%` }}
-                      aria-label={`${mission.label}, ${property.name}, ${formatHour(mission.start!, TIME_ZONE)} – ${formatHour(mission.end!, TIME_ZONE)}, ${stateLabels[status]}`}
-                      title={`${mission.label}, ${property.name}`}
+                      aria-label={`${labels}, ${property.name}, ${formatHour(block.start, TIME_ZONE)} – ${formatHour(block.end, TIME_ZONE)}, ${stateLabels[block.status]}`}
+                      title={`${labels}, ${property.name}`}
                     >
-                      <span className="board__block-text">{property.name}</span>
+                      {!short && <span className="board__block-text">{property.name}</span>}
                     </Link>
                   )
                 })}
