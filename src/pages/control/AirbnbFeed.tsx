@@ -29,7 +29,10 @@ export function AirbnbFeed({ properties }: { properties: Property[] }) {
 
   return (
     <section className="control-panel feed" aria-labelledby="feed-title">
-      <h2 id="feed-title">Activité Airbnb</h2>
+      <div className="feed__header">
+        <h2 id="feed-title">Activité Airbnb</h2>
+        <p className="feed__source">Résumé par IA</p>
+      </div>
       <ol className="feed__list">
         {events.map((event) => {
           const Icon = icons[event.kind]
