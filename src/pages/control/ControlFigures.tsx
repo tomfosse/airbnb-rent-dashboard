@@ -57,9 +57,14 @@ export function ControlFigures({ properties }: { properties: Property[] }) {
     return property ? payoutOf(booking, property) : 0
   }
   const monthTotal = monthBookings.reduce((total, booking) => total + payoutFor(booking), 0)
+  const monthName = new Intl.DateTimeFormat('fr-FR', { month: 'long', timeZone: TIME_ZONE }).format(
+    new Date(now),
+  )
   const upcoming = monthBookings
     .filter((booking) => !isPaidOut(booking, now))
     .reduce((total, booking) => total + payoutFor(booking), 0)
+  const paid = monthTotal - upcoming
+  const paidShare = monthTotal === 0 ? 0 : Math.round((paid / monthTotal) * 100)
 
   return (
     <dl className="control-figures">
@@ -93,10 +98,16 @@ export function ControlFigures({ properties }: { properties: Property[] }) {
           {occupied} annonces sur {properties.length}
         </dd>
       </div>
-      <div>
-        <dt>Versements Airbnb du mois</dt>
+      <div className="control-figures__payout">
+        <dt>Versements Airbnb en {monthName}</dt>
         <dd>{formatEuros(monthTotal)}</dd>
-        <dd className="control-figures__note">dont {formatEuros(upcoming)} à venir</dd>
+        <dd className="control-figures__split">
+          <span className="control-figures__bar" aria-hidden="true">
+            <span style={{ width: `${paidShare}%` }} />
+          </span>
+          <span>{formatEuros(paid)} déjà versés</span>
+          <span>{formatEuros(upcoming)} à venir</span>
+        </dd>
       </div>
     </dl>
   )

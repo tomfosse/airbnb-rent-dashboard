@@ -37,7 +37,7 @@
 
 .control-figures {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr);
   gap: var(--space-3);
   margin: 0;
 }
@@ -75,6 +75,46 @@
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--risk);
+}
+
+.control-figures .control-figures__payout {
+  color: var(--brand-ink);
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.control-figures__payout dt {
+  color: rgb(255 255 255 / 78%);
+}
+
+.control-figures .control-figures__payout dd:nth-of-type(1) {
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.control-figures__split {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-2);
+  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 78%);
+}
+
+.control-figures__bar {
+  flex-basis: 100%;
+  height: 6px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 22%);
+  border-radius: 3px;
+}
+
+.control-figures__bar span {
+  display: block;
+  height: 100%;
+  background: var(--brand-ink);
 }
 
 .control__columns {
