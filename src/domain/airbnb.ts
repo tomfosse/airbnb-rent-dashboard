@@ -1,4 +1,4 @@
-import { dateInputValue, isBefore, toZonedIso } from '../lib/time'
+import { dateInputValue, isBefore } from '../lib/time'
 import type { Booking, Property } from './types'
 
 export const AIRBNB_HOST_FEE = 0.03
@@ -22,12 +22,12 @@ export function isPaidOut(booking: Booking, now: string) {
 }
 
 export function stayTonight(bookings: Booking[], property: Property, now: string) {
-  const endOfToday = toZonedIso(dateInputValue(now, property.timeZone), '23:59', property.timeZone)
+  const today = dateInputValue(now, property.timeZone)
   return bookings.find(
     (booking) =>
       booking.propertyId === property.id &&
       booking.status === 'confirmed' &&
-      isBefore(booking.checkIn, endOfToday) &&
-      isBefore(now, booking.checkOut),
+      dateInputValue(booking.checkIn, property.timeZone) <= today &&
+      today < dateInputValue(booking.checkOut, property.timeZone),
   )
 }

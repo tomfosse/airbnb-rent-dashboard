@@ -20,4 +20,8 @@ describe('stayTonight', () => {
   it('finds the guest who sleeps in the listing tonight', () => {
     expect(stayTonight(state.bookings, property('castellane'), state.clock)?.id).toBe('RL-4818')
   })
+
+  it('skips the guest who checks out this morning', () => {
+    expect(stayTonight(state.bookings, property('joliette'), state.clock)?.id).toBe('RL-4849')
+  })
 })
