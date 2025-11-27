@@ -1,22 +1,4 @@
-.control {
-  display: grid;
-  gap: var(--space-5);
-}
-
-.control__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.control__summary {
-  margin-top: var(--space-1);
-  color: var(--ink-soft);
-}
-
-.control__sync {
+.sync {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -24,14 +6,14 @@
   font-size: 0.875rem;
 }
 
-.control__sync-dot {
+.sync__dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--ready);
 }
 
-.control__sync-age {
+.sync__age {
   color: var(--ink-faint);
 }
 
@@ -115,13 +97,6 @@
   display: block;
   height: 100%;
   background: var(--brand-ink);
-}
-
-.control__columns {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
-  align-items: start;
-  gap: var(--space-5);
 }
 
 .control-panel {
