@@ -19,6 +19,7 @@ import { SyncStatus } from './control/SyncStatus'
 import { TeamDayBoard } from './control/TeamDayBoard'
 import { ArrivalCard } from './today/ArrivalCard'
 import { DepartureList } from './today/DepartureList'
+import { MyDayMissions } from './today/MyDayMissions'
 import { ReviewList } from './today/ReviewList'
 import { TodayFilters } from './today/TodayFilters'
 import type { ArrivalFilters } from './today/TodayFilters'
@@ -109,6 +110,7 @@ export function TodayPage() {
           )}
         </section>
         <div className="today__aside">
+          <MyDayMissions />
           <DepartureList departures={departures} />
           <AirbnbFeed properties={properties} />
         </div>
