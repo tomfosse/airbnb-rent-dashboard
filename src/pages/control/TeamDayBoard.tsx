@@ -1,24 +1,28 @@
 import { Link } from 'react-router-dom'
 import { roleLabels } from '../../domain/labels'
-import type { Mission, Property } from '../../domain/types'
-import {
-  dateInputValue,
-  formatHour,
-  isBefore,
-  minutesBetween,
-  timeInputValue,
-  toZonedIso,
-} from '../../lib/time'
+import type { Mission, Property, StepKind } from '../../domain/types'
+import type { CSSProperties } from 'react'
+import { dateInputValue, formatHour, isBefore, timeInputValue, toZonedIso } from '../../lib/time'
 import { useRelais } from '../../store/useRelais'
 
 const TIME_ZONE = 'Europe/Paris'
 const FIRST_HOUR = 8
 const LAST_HOUR = 20
-const BOARD_MINUTES = (LAST_HOUR - FIRST_HOUR) * 60
-const HOUR_MARKS = [8, 10, 12, 14, 16, 18, 20]
-const SHORT_MISSION_MINUTES = 40
+const HOUR_HEIGHT = 64
+const BOARD_HEIGHT = (LAST_HOUR - FIRST_HOUR) * HOUR_HEIGHT
+const MIN_BLOCK_HEIGHT = 42
+const HOURS = Array.from({ length: LAST_HOUR - FIRST_HOUR }, (_, index) => FIRST_HOUR + index)
 
 type BlockState = 'done' | 'ongoing' | 'accepted' | 'proposed'
+
+const shortLabels: Record<StepKind, string> = {
+  cleaning: 'Ménage',
+  inspection: 'Contrôle',
+  access: 'Accès',
+  linen: 'Linge',
+  baby_bed: 'Lit bébé',
+  maintenance: 'Réparation',
+}
 
 const stateLabels: Record<BlockState, string> = {
   done: 'terminée',
@@ -27,10 +31,10 @@ const stateLabels: Record<BlockState, string> = {
   proposed: 'proposée, en attente de réponse',
 }
 
-function boardPercent(iso: string) {
+function boardOffset(iso: string) {
   const [hour, minute] = timeInputValue(iso, TIME_ZONE).split(':').map(Number)
   const minutes = (hour - FIRST_HOUR) * 60 + minute
-  return Math.min(100, Math.max(0, (minutes / BOARD_MINUTES) * 100))
+  return Math.min(BOARD_HEIGHT, Math.max(0, (minutes / 60) * HOUR_HEIGHT))
 }
 
 function blockState(mission: Mission, now: string): BlockState {
@@ -43,9 +47,20 @@ function blockState(mission: Mission, now: string): BlockState {
 interface Block {
   rotationId: string
   labels: string[]
+  kinds: StepKind[]
   start: string
   end: string
   status: BlockState
+}
+
+function placeBlocks(blocks: Block[]) {
+  let cursor = 0
+  return blocks.map((block) => {
+    const top = Math.max(boardOffset(block.start), cursor)
+    const height = Math.max(boardOffset(block.end) - top, MIN_BLOCK_HEIGHT)
+    cursor = top + height
+    return { block, top, height }
+  })
 }
 
 function blocksOf(missions: Mission[], now: string) {
@@ -60,7 +75,12 @@ function blocksOf(missions: Mission[], now: string) {
     ) {
       return [
         ...blocks.slice(0, -1),
-        { ...last, labels: [...last.labels, mission.label], end: mission.end! },
+        {
+          ...last,
+          labels: [...last.labels, mission.label],
+          kinds: [...last.kinds, mission.kind],
+          end: mission.end!,
+        },
       ]
     }
     return [
@@ -68,6 +88,7 @@ function blocksOf(missions: Mission[], now: string) {
       {
         rotationId: mission.rotationId,
         labels: [mission.label],
+        kinds: [mission.kind],
         start: mission.start!,
         end: mission.end!,
         status,
@@ -138,11 +159,9 @@ export function TeamDayBoard({ properties }: { properties: Property[] }) {
     arrivalGroups.set(booking.checkIn, [...(arrivalGroups.get(booking.checkIn) ?? []), booking])
   }
 
-  const nowPercent = boardPercent(now)
-  const hourMarks = HOUR_MARKS.map((hour) => ({
-    hour,
-    percent: ((hour - FIRST_HOUR) / (LAST_HOUR - FIRST_HOUR)) * 100,
-  })).filter(({ percent }) => Math.abs(percent - nowPercent) > 6)
+  const nowOffset = boardOffset(now)
+  const nameOf = (propertyId: string) =>
+    properties.find((property) => property.id === propertyId)?.name
 
   return (
     <section className="control-panel board" aria-labelledby="board-title">
@@ -155,78 +174,92 @@ export function TeamDayBoard({ properties }: { properties: Property[] }) {
           <span className="board__key board__key--proposed">Proposée</span>
         </p>
       </div>
-      <div className="board__grid">
-        <div className="board__scale" aria-hidden="true">
-          {hourMarks.map(({ hour, percent }) => (
-            <span
-              key={hour}
-              className={
-                hour === FIRST_HOUR
-                  ? 'board__mark--first'
-                  : hour === LAST_HOUR
-                    ? 'board__mark--last'
-                    : undefined
-              }
-              style={{ left: `${percent}%` }}
-            >
-              {hour} h
-            </span>
-          ))}
-          <span className="board__now" style={{ left: `${nowPercent}%` }}>
-            {formatHour(now, TIME_ZONE)}
-          </span>
-        </div>
-        <ul className="board__lanes">
-          <li className="board__lane board__lane--arrivals">
-            <p className="board__person">Arrivées</p>
-            <div className="board__track">
-              <span className="board__past" style={{ width: `${nowPercent}%` }} />
-              {[...arrivalGroups].map(([checkIn, group]) => (
-                <span
-                  key={checkIn}
-                  className="board__arrival"
-                  style={{ left: `${boardPercent(checkIn)}%` }}
-                  title={group
-                    .map((booking) => properties.find((p) => p.id === booking.propertyId)?.name)
-                    .join(', ')}
-                >
-                  {formatHour(checkIn, TIME_ZONE)}
-                  {group.length > 1 && <span className="board__count">×{group.length}</span>}
-                </span>
-              ))}
-            </div>
-          </li>
+      <div className="board__scroller">
+        <div
+          className="board__grid"
+          style={
+            {
+              '--lanes': lanes.length,
+              '--hour-height': `${HOUR_HEIGHT}px`,
+              '--board-height': `${BOARD_HEIGHT}px`,
+            } as CSSProperties
+          }
+        >
+          <span aria-hidden="true" />
+          <h3 className="board__person">Arrivées</h3>
           {lanes.map(({ person, missions }) => (
-            <li key={person.id} className="board__lane">
-              <p className="board__person">
-                {person.name}
-                <span>{roleLabels[person.role]}</span>
-              </p>
-              <div className="board__track">
-                <span className="board__past" style={{ width: `${nowPercent}%` }} />
-                {blocksOf(missions, now).map((block) => {
-                  const left = boardPercent(block.start)
-                  const width = Math.max(boardPercent(block.end) - left, 1)
-                  const property = propertyOf(block.rotationId)!
-                  const short = minutesBetween(block.start, block.end) < SHORT_MISSION_MINUTES
-                  const labels = block.labels.join(' et ')
-                  return (
-                    <Link
-                      key={`${block.rotationId}-${block.start}`}
-                      to={`/rotations/${block.rotationId}`}
-                      className={`board__block board__block--${block.status}${short ? ' board__block--short' : ''}`}
-                      style={{ left: `${left}%`, width: `${width}%` }}
-                      aria-label={`${labels}, ${property.name}, ${formatHour(block.start, TIME_ZONE)} – ${formatHour(block.end, TIME_ZONE)}, ${stateLabels[block.status]}`}
-                      title={`${labels}, ${property.name}`}
-                    >
-                      {!short && <span className="board__block-text">{property.name}</span>}
-                    </Link>
-                  )
-                })}
-              </div>
-            </li>
+            <h3 key={person.id} className="board__person">
+              {person.name}
+              <span>
+                {roleLabels[person.role]},{' '}
+                {missions.length === 1 ? '1 intervention' : `${missions.length} interventions`}
+              </span>
+            </h3>
           ))}
-        </ul>
+
+          <div className="board__hours" aria-hidden="true">
+            {HOURS.filter(
+              (hour) => Math.abs((hour - FIRST_HOUR) * HOUR_HEIGHT - nowOffset) > 14,
+            ).map((hour) => (
+              <span key={hour} style={{ top: (hour - FIRST_HOUR) * HOUR_HEIGHT }}>
+                {hour} h
+              </span>
+            ))}
+            <span className="board__now" style={{ top: nowOffset }}>
+              {formatHour(now, TIME_ZONE)}
+            </span>
+          </div>
+
+          <ul className="board__column" aria-label="Arrivées du jour">
+            <li className="board__past" style={{ height: nowOffset }} aria-hidden="true" />
+            {[...arrivalGroups].map(([checkIn, group]) => (
+              <li key={checkIn} className="board__arrival" style={{ top: boardOffset(checkIn) }}>
+                <strong>{formatHour(checkIn, TIME_ZONE)}</strong>
+                {group.map((booking) => (
+                  <span key={booking.id}>{nameOf(booking.propertyId)}</span>
+                ))}
+              </li>
+            ))}
+          </ul>
+
+          {lanes.map(({ person, missions }) => (
+            <ul
+              key={person.id}
+              className="board__column"
+              aria-label={`Interventions de ${person.name}`}
+            >
+              <li className="board__past" style={{ height: nowOffset }} aria-hidden="true" />
+              {placeBlocks(blocksOf(missions, now)).map(({ block, top, height }) => {
+                const property = propertyOf(block.rotationId)!
+                const labels = block.labels.join(' et ')
+                const hours = `${formatHour(block.start, TIME_ZONE)} – ${formatHour(block.end, TIME_ZONE)}`
+                const tall = height >= 60
+                return (
+                  <li
+                    key={`${block.rotationId}-${block.start}`}
+                    className="board__slot"
+                    style={{ top, height }}
+                  >
+                    <Link
+                      to={`/rotations/${block.rotationId}`}
+                      className={`board__block board__block--${block.status}`}
+                      aria-label={`${labels}, ${property.name}, ${hours}, ${stateLabels[block.status]}`}
+                      title={`${labels}, ${property.name}, ${hours}`}
+                    >
+                      <span
+                        className={`board__block-title${tall ? ' board__block-title--full' : ''}`}
+                      >
+                        {tall ? labels : block.kinds.map((kind) => shortLabels[kind]).join(' et ')}
+                      </span>
+                      <span className="board__block-place">{property.name}</span>
+                      {tall && <span className="board__block-hours">{hours}</span>}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          ))}
+        </div>
       </div>
       <div className="board__unassigned">
         <h3>À attribuer</h3>
