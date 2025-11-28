@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { readinessLabels } from '../domain/readiness'
 import type { Readiness } from '../domain/readiness'
-import { formatHour, formatLongDay } from '../lib/time'
 import {
   canManageProperty,
   compareArrivals,
@@ -63,13 +62,7 @@ export function TodayPage() {
   return (
     <section className="today">
       <header className="today__header">
-        <div>
-          <h1>Aujourd’hui</h1>
-          <p className="today__summary">
-            {formatLongDay(state.clock, 'Europe/Paris')} à {formatHour(state.clock, 'Europe/Paris')}
-            , {properties.length} annonces Airbnb
-          </p>
-        </div>
+        <h1 className="visually-hidden">Aujourd’hui</h1>
         <SyncStatus />
       </header>
       <ReviewList reviews={toReview} people={state.people} />
