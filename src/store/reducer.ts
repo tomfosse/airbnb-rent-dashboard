@@ -27,6 +27,7 @@ export type RelaisAction =
   | { type: 'booking/cancel'; bookingId: string; actorId: string }
   | { type: 'mission/release'; missionId: string; actorId: string }
   | { type: 'handoff/add-note'; text: string; actorId: string }
+  | { type: 'airbnb/sync' }
   | { type: 'demo/reset'; state: RelaisState }
 
 type NewEvent = Omit<HistoryEvent, 'id' | 'at'>
@@ -270,6 +271,19 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
           summary: `Note de passation ajoutée par ${personName(state, action.actorId)}`,
         },
       )
+    }
+    case 'airbnb/sync': {
+      const { pending, events } = state.airbnb
+      const fetched = pending.events.map((event) => ({ ...event, at: state.clock }))
+      return {
+        ...state,
+        bookings: [...state.bookings, ...pending.bookings],
+        airbnb: {
+          lastSyncAt: state.clock,
+          events: [...fetched, ...events],
+          pending: { events: [], bookings: [] },
+        },
+      }
     }
     case 'demo/reset':
       return action.state

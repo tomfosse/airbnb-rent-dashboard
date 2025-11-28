@@ -2,7 +2,7 @@ import { createDemoState } from '../data/demo'
 import type { RelaisState } from '../domain/types'
 
 const STORAGE_KEY = 'relais:demo'
-const SCHEMA_VERSION = 5
+const SCHEMA_VERSION = 6
 
 interface SavedDemo {
   version: number

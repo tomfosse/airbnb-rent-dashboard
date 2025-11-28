@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { readinessLabels } from '../domain/readiness'
 import type { Readiness } from '../domain/readiness'
-import { formatDay } from '../lib/time'
+import { formatHour, formatLongDay } from '../lib/time'
 import {
   canManageProperty,
   compareArrivals,
@@ -12,11 +12,18 @@ import {
   upcomingDepartures,
 } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
+import { AirbnbFeed } from './control/AirbnbFeed'
+import { ControlFigures } from './control/ControlFigures'
+import { ListingsTable } from './control/ListingsTable'
+import { SyncStatus } from './control/SyncStatus'
+import { TeamDayBoard } from './control/TeamDayBoard'
 import { ArrivalCard } from './today/ArrivalCard'
 import { DepartureList } from './today/DepartureList'
+import { MyDayMissions } from './today/MyDayMissions'
 import { ReviewList } from './today/ReviewList'
 import { TodayFilters } from './today/TodayFilters'
 import type { ArrivalFilters } from './today/TodayFilters'
+import './control/control.css'
 import './TodayPage.css'
 
 const isReadiness = (value: string | null): value is Readiness =>
@@ -46,7 +53,6 @@ export function TodayPage() {
   const arrivals = upcomingArrivals(state, currentPerson).sort(compareArrivals)
   const departures = upcomingDepartures(state, currentPerson)
   const toReview = missionsToReview(state, currentPerson)
-  const atRiskCount = arrivals.filter((view) => view.readiness.status === 'at_risk').length
 
   const visibleArrivals = arrivals.filter(
     (view) =>
@@ -55,29 +61,26 @@ export function TodayPage() {
   )
 
   return (
-    <section>
+    <section className="today">
       <header className="today__header">
         <div>
           <h1>Aujourd’hui</h1>
           <p className="today__summary">
-            {formatDay(state.clock, 'Europe/Paris')},{' '}
-            {arrivals.length === 1 ? 'une arrivée' : `${arrivals.length} arrivées`}
-            {atRiskCount > 0 && (
-              <>
-                {' '}
-                dont <strong>{atRiskCount} à risque</strong>
-              </>
-            )}
+            {formatLongDay(state.clock, 'Europe/Paris')} à {formatHour(state.clock, 'Europe/Paris')}
+            , {properties.length} annonces Airbnb
           </p>
         </div>
-        <TodayFilters properties={properties} filters={filters} onChange={setFilters} />
+        <SyncStatus />
       </header>
       <ReviewList reviews={toReview} people={state.people} />
+      <ControlFigures properties={properties} />
+      <TeamDayBoard properties={properties} />
       <div className="today__layout">
         <section aria-labelledby="arrivals-title">
-          <h2 id="arrivals-title" className="today__section-title">
-            Arrivées des prochaines 24 heures
-          </h2>
+          <div className="today__section-head">
+            <h2 id="arrivals-title">Arrivées des prochaines 24 heures</h2>
+            <TodayFilters properties={properties} filters={filters} onChange={setFilters} />
+          </div>
           {arrivals.length === 0 ? (
             <EmptyState icon={<CalendarX2 size={22} />} title="Aucune arrivée prévue">
               Aucun voyageur n’arrive dans les prochaines 24 heures. Le planning reste consultable
@@ -106,8 +109,13 @@ export function TodayPage() {
             </ul>
           )}
         </section>
-        <DepartureList departures={departures} />
+        <div className="today__aside">
+          <MyDayMissions />
+          <DepartureList departures={departures} />
+          <AirbnbFeed properties={properties} />
+        </div>
       </div>
+      <ListingsTable properties={properties} />
     </section>
   )
 }

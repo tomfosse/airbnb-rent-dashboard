@@ -8,16 +8,15 @@ Rent manager répond à une seule question chaque matin : **quels logements sero
 
 ## Fonctionnalités
 
-| Écran                             | Ce qu’on y fait                                                                                                                                                          |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Aujourd’hui**                   | Arrivées des prochaines 24 h, les arrivées à risque en tête puis par heure. Départs du jour, filtres par logement et par statut, missions à revoir après une annulation. |
-| **Fiche de rotation**             | Départ précédent, arrivée, heure limite et marge. Chronologie de la préparation, étapes avec responsable, créneau et échéance, incidents et historique horodaté.         |
-| **Affecter une intervention**     | Choix de l’intervenant, du créneau et de l’échéance dans le fuseau du logement, avec un avertissement si la personne a déjà une mission sur le même créneau.             |
-| **Mes interventions** (mobile)    | La prochaine mission en haut avec ses actions : accepter, refuser, terminer, signaler un incident.                                                                       |
-| **Simuler une arrivée anticipée** | Marge avant et après, étapes qui provoquent le dépassement. L’horaire de la réservation ne change qu’après une confirmation explicite.                                   |
-| **Planning**                      | Sept jours, une ligne par logement : séjours, interventions, rotations courtes, chevauchements et plannings incomplets.                                                  |
-| **Passation**                     | Arrivées à surveiller, incidents ouverts, décisions récentes et notes entre co-hôtes, copiables en texte brut.                                                           |
-| **Historique**                    | Rotations passées filtrables par logement et causes de retard récurrentes.                                                                                               |
+| Écran                             | Ce qu’on y fait                                                                                                                                                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Aujourd’hui**                   | Écran de synthèse : chiffres du jour, versements Airbnb du mois, équipe heure par heure, interventions à attribuer, arrivées des prochaines 24 h avec filtres, mes interventions, départs, activité Airbnb et état de chaque annonce. |
+| **Fiche de rotation**             | Départ précédent, arrivée, heure limite et marge. Chronologie de la préparation, étapes avec responsable, créneau et échéance, incidents et historique horodaté.                                                                      |
+| **Affecter une intervention**     | Choix de l’intervenant, du créneau et de l’échéance dans le fuseau du logement, avec un avertissement si la personne a déjà une mission sur le même créneau.                                                                          |
+| **Mes interventions**             | Vue des prestataires, pensée pour le téléphone : la prochaine mission en haut avec ses actions (accepter, refuser, terminer, signaler un incident). Les gestionnaires y accèdent depuis la colonne de droite d’Aujourd’hui.           |
+| **Simuler une arrivée anticipée** | Marge avant et après, étapes qui provoquent le dépassement. L’horaire de la réservation ne change qu’après une confirmation explicite.                                                                                                |
+| **Planning**                      | Sept jours, une ligne par logement : séjours, interventions, rotations courtes, chevauchements et plannings incomplets.                                                                                                               |
+| **Passation**                     | Arrivées à surveiller, incidents ouverts, décisions récentes et notes entre co-hôtes, copiables en texte brut.                                                                                                                        |
 
 ## Règles de préparation
 
@@ -34,14 +33,25 @@ Le code se trouve dans `src/domain/readiness.ts` et `src/domain/schedule.ts`.
 
 ## Scénario de démo
 
-La démo se déroule le vendredi 17 octobre 2025 à 9 h 40, chez Nora, qui gère quatre appartements à Marseille.
+La démo se déroule le vendredi 17 octobre 2025 à 9 h 40, chez Nora, qui gère douze annonces Airbnb à Marseille avec un co-hôte et quatre prestataires de ménage.
 
-1. Sur **Aujourd’hui**, le _Studio Panier_ apparaît en tête : **À risque · Accès bloqué**.
+1. Sur **Aujourd’hui**, le _Studio Panier_ apparaît en tête : **À risque**, accès bloqué.
 2. Dans la fiche de rotation, Nora attribue la vérification de l’accès à Yanis, son co-hôte.
-3. Avec le sélecteur « Vue de », passez sur Yanis : il accepte la mission depuis **Mes interventions**, ouvre la fiche, clôture l’incident puis termine ses étapes. Une fois le ménage terminé par Lucie, le studio passe à **Prêt**.
+3. Avec le sélecteur « Vue de », passez sur Yanis : il ouvre **Mes interventions** depuis la colonne de droite d’Aujourd’hui, accepte la mission, ouvre la fiche, clôture l’incident puis termine ses étapes. Une fois le ménage terminé par Lucie, le studio passe à **Prêt**.
 4. Sur le _Loft Prado_, le voyageur demande à arriver à 14 h 30. La simulation affiche un dépassement de 25 minutes et l’arrivée reste à 15 h tant que Nora ne confirme pas.
 
 Le bouton **En ligne / Hors ligne** simule une coupure réseau pour voir comment le formulaire d’incident gère un échec d’enregistrement. Les changements sont conservés dans le navigateur. **Réinitialiser la démo** recharge le jeu de données d’origine.
+
+## Synchronisation Airbnb simulée
+
+La démo ne se connecte pas à Airbnb : le compte est simulé à partir du jeu de données.
+
+- Chaque annonce porte son identifiant Airbnb et son prix par nuit, chaque réservation son code de confirmation.
+- Le flux d’activité reprend les événements qu’enverrait Airbnb : nouvelles réservations, modifications, annulations, messages des voyageurs et versements. Les textes sont présentés comme des résumés générés par IA.
+- Les versements sont estimés à partir des nuits et du prix, moins les frais d’hôte de 3 %. Un séjour est considéré comme versé 24 h après l’arrivée.
+- Une réservation et deux messages restent en attente côté Airbnb : l’action `airbnb/sync` du reducer les intègre et met à jour l’heure de synchronisation.
+
+Le code se trouve dans `src/domain/airbnb.ts` et `src/pages/control/`.
 
 ## Lancer le projet
 

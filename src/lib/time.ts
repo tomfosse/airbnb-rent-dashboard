@@ -36,6 +36,17 @@ export function formatDay(iso: string, timeZone: string) {
   )
 }
 
+export function formatLongDay(iso: string, timeZone: string) {
+  const day = formatterFor(timeZone, { weekday: 'long', day: 'numeric', month: 'long' }).format(
+    new Date(iso),
+  )
+  return day.charAt(0).toUpperCase() + day.slice(1)
+}
+
+export function isSameDay(a: string, b: string, timeZone: string) {
+  return dateInputValue(a, timeZone) === dateInputValue(b, timeZone)
+}
+
 export function formatDuration(minutes: number) {
   const total = Math.abs(minutes)
   if (total < 60) return `${total} min`

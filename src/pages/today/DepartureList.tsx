@@ -5,7 +5,7 @@ import type { DepartureView } from '../../store/selectors'
 
 export function DepartureList({ departures }: { departures: DepartureView[] }) {
   return (
-    <section className="departures" aria-labelledby="departures-title">
+    <section className="control-panel departures" aria-labelledby="departures-title">
       <h2 id="departures-title">
         <LogOut size={18} aria-hidden="true" />
         Départs

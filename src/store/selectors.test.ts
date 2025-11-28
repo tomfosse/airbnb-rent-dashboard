@@ -12,7 +12,11 @@ describe('upcomingArrivals', () => {
 
     expect(names).toEqual([
       'Studio Panier',
+      'Studio Vieux-Port',
       'Loft Prado',
+      'Maison Endoume',
+      'Appartement Joliette',
+      'Studio Noailles',
       'Appartement Cours Julien',
       'Terrasse Vallon des Auffes',
     ])

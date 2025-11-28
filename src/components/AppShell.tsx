@@ -11,8 +11,6 @@ const managerLinks = [
   { to: '/', label: 'Aujourd’hui', end: true },
   { to: '/planning', label: 'Planning', end: false },
   { to: '/passation', label: 'Passation', end: false },
-  { to: '/historique', label: 'Historique', end: false },
-  { to: '/interventions', label: 'Mes interventions', end: false },
 ]
 
 const providerLinks = [{ to: '/interventions', label: 'Mes interventions', end: false }]

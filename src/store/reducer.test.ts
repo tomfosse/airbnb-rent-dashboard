@@ -140,4 +140,15 @@ describe('relaisReducer', () => {
       needsReview: false,
     })
   })
+
+  it('pulls the pending airbnb reservations and messages on sync', () => {
+    const synced = relaisReducer(state, { type: 'airbnb/sync' })
+
+    expect(synced.bookings.some((booking) => booking.id === 'RL-4884')).toBe(true)
+    expect(synced.airbnb.events[0]).toMatchObject({ bookingId: 'RL-4884', at: state.clock })
+    expect(synced.airbnb.lastSyncAt).toBe(state.clock)
+
+    const again = relaisReducer(synced, { type: 'airbnb/sync' })
+    expect(again.bookings).toHaveLength(synced.bookings.length)
+  })
 })
