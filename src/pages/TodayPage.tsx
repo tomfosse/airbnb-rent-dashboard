@@ -13,8 +13,8 @@ import {
 } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
 import { AirbnbFeed } from './control/AirbnbFeed'
-import { ControlFigures } from './control/ControlFigures'
 import { ListingsTable } from './control/ListingsTable'
+import { PayoutCard } from './control/PayoutCard'
 import { SyncStatus } from './control/SyncStatus'
 import { TeamDayBoard } from './control/TeamDayBoard'
 import { ArrivalCard } from './today/ArrivalCard'
@@ -73,7 +73,10 @@ export function TodayPage() {
         <SyncStatus />
       </header>
       <ReviewList reviews={toReview} people={state.people} />
-      <ControlFigures properties={properties} />
+      <div className="today__top">
+        <AirbnbFeed properties={properties} />
+        <PayoutCard properties={properties} />
+      </div>
       <TeamDayBoard properties={properties} />
       <div className="today__layout">
         <section aria-labelledby="arrivals-title">
@@ -112,7 +115,6 @@ export function TodayPage() {
         <div className="today__aside">
           <MyDayMissions />
           <DepartureList departures={departures} />
-          <AirbnbFeed properties={properties} />
         </div>
       </div>
       <ListingsTable properties={properties} />
