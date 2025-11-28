@@ -48,7 +48,9 @@ export function AirbnbFeed({ properties }: { properties: Property[] }) {
                       : `${formatDay(event.at, 'Europe/Paris')} à ${formatHour(event.at, 'Europe/Paris')}`}
                   </time>
                 </p>
-                <p>{event.summary}</p>
+                <p className="feed__summary" title={event.summary}>
+                  {event.summary}
+                </p>
                 <p className="feed__property">{nameOf(event.propertyId)}</p>
               </div>
             </li>
