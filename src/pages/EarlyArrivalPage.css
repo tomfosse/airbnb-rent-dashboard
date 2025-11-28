@@ -1,7 +1,6 @@
 .simulation {
   display: grid;
   gap: var(--space-5);
-  max-width: 820px;
 }
 
 .simulation__intro {
