@@ -28,6 +28,7 @@ export type RelaisAction =
   | { type: 'mission/release'; missionId: string; actorId: string }
   | { type: 'handoff/add-note'; text: string; actorId: string }
   | { type: 'airbnb/sync' }
+  | { type: 'airbnb/mark-seen'; eventId: string }
   | { type: 'demo/reset'; state: RelaisState }
 
 type NewEvent = Omit<HistoryEvent, 'id' | 'at'>
@@ -285,6 +286,16 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
         },
       }
     }
+    case 'airbnb/mark-seen':
+      return {
+        ...state,
+        airbnb: {
+          ...state.airbnb,
+          events: state.airbnb.events.map((event) =>
+            event.id === action.eventId ? { ...event, seen: true } : event,
+          ),
+        },
+      }
     case 'demo/reset':
       return action.state
   }

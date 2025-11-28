@@ -151,4 +151,12 @@ describe('relaisReducer', () => {
     const again = relaisReducer(synced, { type: 'airbnb/sync' })
     expect(again.bookings).toHaveLength(synced.bookings.length)
   })
+
+  it('keeps an airbnb event once it is marked as seen', () => {
+    const [first] = state.airbnb.events
+    const next = relaisReducer(state, { type: 'airbnb/mark-seen', eventId: first.id })
+
+    expect(next.airbnb.events.find((event) => event.id === first.id)?.seen).toBe(true)
+    expect(next.airbnb.events).toHaveLength(state.airbnb.events.length)
+  })
 })

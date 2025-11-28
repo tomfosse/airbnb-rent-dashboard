@@ -10,10 +10,7 @@
 
 .today__header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-3);
+  justify-content: flex-end;
 }
 
 .today__list {
@@ -365,11 +362,6 @@
   .today__layout {
     grid-template-columns: 1fr;
   }
-}
-
-.today__summary {
-  margin-top: var(--space-1);
-  color: var(--ink-soft);
 }
 
 .today-filters {
