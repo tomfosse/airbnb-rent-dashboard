@@ -15,7 +15,7 @@ Rent manager répond à une seule question chaque matin : **quels logements sero
 | **Affecter une intervention**     | Choix de l’intervenant, du créneau et de l’échéance dans le fuseau du logement, avec un avertissement si la personne a déjà une mission sur le même créneau.                                                                          |
 | **Mes interventions**             | Vue des prestataires, pensée pour le téléphone : la prochaine mission en haut avec ses actions (accepter, refuser, terminer, signaler un incident). Les gestionnaires y accèdent depuis la colonne de droite d’Aujourd’hui.           |
 | **Simuler une arrivée anticipée** | Marge avant et après, étapes qui provoquent le dépassement. L’horaire de la réservation ne change qu’après une confirmation explicite.                                                                                                |
-| **Planning**                      | Sept jours, une ligne par logement : séjours, interventions, rotations courtes, chevauchements et plannings incomplets.                                                                                                               |
+| **Planning**                      | Sept jours, une ligne par logement : séjours au nom du voyageur, nuits réservées, état de chaque préparation, rotations courtes et créneaux qui se chevauchent.                                                                       |
 | **Passation**                     | Arrivées à surveiller, incidents ouverts, décisions récentes et notes entre co-hôtes, copiables en texte brut.                                                                                                                        |
 
 ## Règles de préparation
