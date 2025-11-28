@@ -24,8 +24,17 @@
 }
 
 .planning__property {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   padding: var(--space-3) var(--space-4);
   font-weight: 500;
+}
+
+.planning__property small {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--ink-faint);
 }
 
 .planning__day {
@@ -34,68 +43,126 @@
   color: var(--ink-soft);
 }
 
+.planning__day:nth-child(2) {
+  font-weight: 500;
+  color: var(--ink);
+}
+
 .planning__day:nth-child(odd) {
   background: var(--line);
 }
 
 .planning__track {
   position: relative;
-  min-height: 72px;
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
   background-image: linear-gradient(to right, transparent 50%, var(--paper) 50%);
   background-size: calc(200% / 7) 100%;
 }
 
+.planning__past {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: repeating-linear-gradient(135deg, rgb(29 31 34 / 8%) 0 1px, transparent 1px 6px);
+}
+
+.planning__lane {
+  position: relative;
+  height: 32px;
+}
+
+.planning__lane--turnovers {
+  height: 24px;
+}
+
 .planning__stay {
   position: absolute;
-  top: 10px;
-  height: 24px;
-  padding: 2px 8px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
   overflow: hidden;
-  border-radius: 4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--brand);
+  white-space: nowrap;
   background: var(--brand-soft);
   border: 1px solid var(--planned-line);
-  color: var(--brand);
-  font-size: 0.75rem;
-  font-weight: 500;
-  white-space: nowrap;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--surface);
+}
+
+.planning__stay > span {
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.planning__track {
-  min-height: 92px;
-}
-
-.planning__mission {
-  position: absolute;
-  top: 44px;
-  height: 12px;
-  min-width: 8px;
-  border-radius: 3px;
-  background: var(--brand);
-}
-
-.planning__mission--done {
-  background: var(--ready);
-}
-
-.planning__mission--proposed {
-  background: var(--brand-muted);
+.planning__stay small {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--ink-soft);
 }
 
 .planning__turnover {
   position: absolute;
-  bottom: 6px;
-  transform: translateX(-50%);
+  top: 0;
+  bottom: 0;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--organize-bg);
-  color: var(--organize);
-  font-size: 0.7rem;
-  font-weight: 600;
+  gap: 4px;
+  padding: 0 var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 500;
   white-space: nowrap;
+  text-decoration: none;
+  border: 1px solid;
+  border-radius: 4px;
+  transform: translateX(-50%);
+}
+
+.planning__turnover:hover {
+  filter: brightness(0.96);
+}
+
+.planning__turnover--ready,
+.planning__swatch--ready {
+  color: var(--ready);
+  background: var(--ready-bg);
+  border-color: var(--ready-line);
+}
+
+.planning__turnover--planned,
+.planning__swatch--planned {
+  color: var(--planned);
+  background: var(--planned-bg);
+  border-color: var(--planned-line);
+}
+
+.planning__turnover--to_organize,
+.planning__swatch--to_organize {
+  color: var(--organize);
+  background: var(--organize-bg);
+  border-color: var(--organize-line);
+}
+
+.planning__turnover--at_risk,
+.planning__swatch--at_risk {
+  color: var(--risk);
+  background: var(--risk-bg);
+  border-color: var(--risk-line);
+}
+
+.planning__gap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+  font-weight: 400;
 }
 
 .planning__legend {
@@ -118,26 +185,14 @@
 .planning__swatch {
   display: inline-block;
   width: 18px;
-  height: 10px;
+  height: 12px;
+  border: 1px solid;
   border-radius: 3px;
 }
 
 .planning__swatch--stay {
   background: var(--brand-soft);
   border: 1px solid var(--planned-line);
-}
-
-.planning__swatch--accepted {
-  background: var(--brand);
-}
-
-.planning__swatch--proposed {
-  background: var(--brand-muted);
-}
-
-.planning__mission--conflict,
-.planning__swatch--conflict {
-  background: var(--risk);
 }
 
 .planning__conflicts {
@@ -190,14 +245,4 @@
   .planning__row--head .planning__property {
     background: var(--surface-sunken);
   }
-}
-
-.planning__incomplete {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: var(--space-1);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--organize);
 }
