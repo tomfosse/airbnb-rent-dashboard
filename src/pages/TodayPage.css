@@ -3,6 +3,11 @@
   gap: var(--space-5);
 }
 
+.today > *,
+.today__layout > * {
+  min-width: 0;
+}
+
 .today__header {
   display: flex;
   flex-wrap: wrap;
