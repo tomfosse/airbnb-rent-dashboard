@@ -132,6 +132,7 @@ export interface AirbnbEvent {
   propertyId: string
   bookingId: string | null
   summary: string
+  seen?: boolean
 }
 
 export interface AirbnbSync {
