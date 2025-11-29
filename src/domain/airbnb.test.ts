@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDemoState } from '../data/demo'
-import { nightsOf, payoutOf, stayTonight } from './airbnb'
+import { bookedNights, nightsOf, payoutOf, stayTonight } from './airbnb'
 
 const state = createDemoState()
 const property = (id: string) => state.properties.find((place) => place.id === id)!
@@ -23,5 +23,19 @@ describe('stayTonight', () => {
 
   it('skips the guest who checks out this morning', () => {
     expect(stayTonight(state.bookings, property('joliette'), state.clock)?.id).toBe('RL-4849')
+  })
+})
+
+describe('bookedNights', () => {
+  it('marks the nights of the coming week that already have a guest', () => {
+    expect(bookedNights(state.bookings, property('castellane'), state.clock)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ])
   })
 })

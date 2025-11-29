@@ -31,3 +31,18 @@ export function stayTonight(bookings: Booking[], property: Property, now: string
       today < dateInputValue(booking.checkOut, property.timeZone),
   )
 }
+
+export function bookedNights(bookings: Booking[], property: Property, now: string, count = 7) {
+  const firstNight = Date.parse(dateInputValue(now, property.timeZone))
+  const stays = bookings.filter(
+    (booking) => booking.propertyId === property.id && booking.status === 'confirmed',
+  )
+  return Array.from({ length: count }, (_, index) => {
+    const night = new Date(firstNight + index * DAY_MS).toISOString().slice(0, 10)
+    return stays.some(
+      (stay) =>
+        dateInputValue(stay.checkIn, property.timeZone) <= night &&
+        night < dateInputValue(stay.checkOut, property.timeZone),
+    )
+  })
+}
