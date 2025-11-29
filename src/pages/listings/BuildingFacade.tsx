@@ -260,7 +260,13 @@ const drawings = {
 export function BuildingFacade({ facade }: { facade: Facade }) {
   const Drawing = drawings[facade.kind]
   return (
-    <svg className="facade" viewBox="0 0 160 112" aria-hidden="true" focusable="false">
+    <svg
+      className="facade"
+      viewBox="0 0 160 112"
+      preserveAspectRatio="xMidYMax slice"
+      aria-hidden="true"
+      focusable="false"
+    >
       <rect width={160} height={112} fill={SKY} />
       <Drawing {...facade} />
       <rect y={GROUND} width={160} height={112 - GROUND} fill="#cec5b7" />
