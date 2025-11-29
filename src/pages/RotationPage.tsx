@@ -32,7 +32,7 @@ export function RotationPage() {
       <EmptyState
         icon={<SearchX size={22} />}
         title="Rotation introuvable"
-        action={<Link to="/">Revenir à Aujourd’hui</Link>}
+        action={<Link to="/">Revenir au tableau de bord</Link>}
       >
         Cette rotation n’existe pas ou a été retirée de la démo.
       </EmptyState>
@@ -49,7 +49,7 @@ export function RotationPage() {
     <article className="rotation">
       <Link to="/" className="rotation__back">
         <ArrowLeft size={16} aria-hidden="true" />
-        Aujourd’hui
+        Tableau de bord
       </Link>
 
       <header className="rotation__header">

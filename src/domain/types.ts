@@ -17,6 +17,15 @@ export interface StepTemplate {
   durationMinutes: number
 }
 
+export type FacadeKind = 'apartment' | 'house' | 'villa' | 'cabanon' | 'loft'
+
+export interface Facade {
+  kind: FacadeKind
+  floors: number
+  wall: string
+  shutters: string
+}
+
 export interface Property {
   id: string
   name: string
@@ -25,6 +34,7 @@ export interface Property {
   steps: StepTemplate[]
   airbnbListingId: string
   nightlyRate: number
+  facade: Facade
 }
 
 export type BookingStatus = 'confirmed' | 'cancelled'

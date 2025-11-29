@@ -49,7 +49,7 @@ export function AirbnbFeed({ properties }: { properties: Property[] }) {
           {events.map((event) => {
             const Icon = icons[event.kind]
             return (
-              <li key={event.id} className="feed__item">
+              <li key={event.id} className={`feed__item feed__item--${event.kind}`}>
                 <Icon size={16} aria-hidden="true" />
                 <div className="feed__body">
                   <p className="feed__heading">

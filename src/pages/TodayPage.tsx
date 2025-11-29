@@ -12,7 +12,6 @@ import {
 } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
 import { AirbnbFeed } from './control/AirbnbFeed'
-import { ListingsTable } from './control/ListingsTable'
 import { PayoutCard } from './control/PayoutCard'
 import { SyncStatus } from './control/SyncStatus'
 import { TeamDayBoard } from './control/TeamDayBoard'
@@ -62,7 +61,7 @@ export function TodayPage() {
   return (
     <section className="today">
       <header className="today__header">
-        <h1 className="visually-hidden">Aujourd’hui</h1>
+        <h1 className="visually-hidden">Tableau de bord</h1>
         <SyncStatus />
       </header>
       <ReviewList reviews={toReview} people={state.people} />
@@ -110,7 +109,6 @@ export function TodayPage() {
           <DepartureList departures={departures} />
         </div>
       </div>
-      <ListingsTable properties={properties} />
     </section>
   )
 }

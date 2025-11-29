@@ -34,7 +34,7 @@ export function EarlyArrivalPage() {
       <EmptyState
         icon={<SearchX size={22} />}
         title="Rotation introuvable"
-        action={<Link to="/">Revenir à Aujourd’hui</Link>}
+        action={<Link to="/">Revenir au tableau de bord</Link>}
       />
     )
   }
