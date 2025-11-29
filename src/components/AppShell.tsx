@@ -8,7 +8,7 @@ import { Toast } from './Toast'
 import './AppShell.css'
 
 const managerLinks = [
-  { to: '/', label: 'Aujourd’hui', end: true },
+  { to: '/', label: 'Tableau de bord', end: true },
   { to: '/planning', label: 'Planning', end: false },
   { to: '/passation', label: 'Passation', end: false },
 ]

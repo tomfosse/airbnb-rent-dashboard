@@ -62,7 +62,7 @@ export function TodayPage() {
   return (
     <section className="today">
       <header className="today__header">
-        <h1 className="visually-hidden">Aujourd’hui</h1>
+        <h1 className="visually-hidden">Tableau de bord</h1>
         <SyncStatus />
       </header>
       <ReviewList reviews={toReview} people={state.people} />
