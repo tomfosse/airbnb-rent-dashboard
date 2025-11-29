@@ -12,7 +12,6 @@ import {
 } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
 import { AirbnbFeed } from './control/AirbnbFeed'
-import { ListingsTable } from './control/ListingsTable'
 import { PayoutCard } from './control/PayoutCard'
 import { SyncStatus } from './control/SyncStatus'
 import { TeamDayBoard } from './control/TeamDayBoard'
@@ -110,7 +109,6 @@ export function TodayPage() {
           <DepartureList departures={departures} />
         </div>
       </div>
-      <ListingsTable properties={properties} />
     </section>
   )
 }

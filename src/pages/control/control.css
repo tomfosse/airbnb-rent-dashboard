@@ -86,50 +86,6 @@
   font-size: 1.0625rem;
 }
 
-.listings__table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.listings__table th,
-.listings__table td {
-  padding: var(--space-3) var(--space-3) var(--space-3) 0;
-  text-align: left;
-  vertical-align: top;
-}
-
-.listings__table thead th {
-  padding-top: 0;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  color: var(--ink-faint);
-}
-
-.listings__table tbody tr {
-  border-top: 1px solid var(--line);
-}
-
-.listings__table tbody th {
-  font-weight: 400;
-}
-
-.listings__name {
-  display: block;
-  font-weight: 500;
-}
-
-.listings__meta {
-  display: block;
-  font-size: 0.8125rem;
-  color: var(--ink-faint);
-}
-
-.listings__status {
-  display: inline-flex;
-  text-decoration: none;
-}
-
 .feed {
   padding: var(--space-4) var(--space-5);
 }
@@ -490,14 +446,6 @@
 .feed__source {
   font-size: 0.75rem;
   color: var(--ink-faint);
-}
-
-.listings {
-  overflow-x: auto;
-}
-
-.listings__table {
-  min-width: 620px;
 }
 
 .board__hours {
