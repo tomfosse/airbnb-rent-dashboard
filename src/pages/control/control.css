@@ -109,14 +109,54 @@
   gap: var(--space-2);
   padding: var(--space-3);
   font-size: 0.875rem;
-  background: var(--paper);
+  background: var(--event-bg);
+  border: 1px solid var(--event-line);
   border-radius: var(--radius);
   scroll-snap-align: start;
 }
 
+.feed__item--guest_message {
+  --event: var(--brand);
+  --event-bg: var(--brand-soft);
+  --event-line: var(--planned-line);
+}
+
+.feed__item--reservation_created {
+  --event: var(--ready);
+  --event-bg: var(--ready-bg);
+  --event-line: var(--ready-line);
+}
+
+.feed__item--reservation_changed {
+  --event: var(--organize);
+  --event-bg: var(--organize-bg);
+  --event-line: var(--organize-line);
+}
+
+.feed__item--reservation_cancelled {
+  --event: var(--risk);
+  --event-bg: var(--risk-bg);
+  --event-line: var(--risk-line);
+}
+
+.feed__item--payout_sent {
+  --event: var(--payout);
+  --event-bg: var(--payout-bg);
+  --event-line: var(--payout-line);
+}
+
 .feed__item svg {
   margin-top: 2px;
-  color: var(--ink-faint);
+  color: var(--event);
+}
+
+.feed__heading > span {
+  color: var(--event);
+}
+
+.feed__seen svg {
+  margin-top: 0;
+  color: inherit;
 }
 
 .feed__heading {
@@ -175,7 +215,7 @@
   padding: 0;
   color: var(--ink-soft);
   background: var(--surface);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--event-line);
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
