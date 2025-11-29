@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { StatusBadge } from '../components/StatusBadge'
-import { bookedNights, stayTonight } from '../domain/airbnb'
+import { bookedNights } from '../domain/airbnb'
 import type { Booking } from '../domain/types'
 import { formatEuros } from '../lib/money'
 import { addMinutes, formatDay, formatHour, isBefore, isSameDay } from '../lib/time'
@@ -68,34 +68,11 @@ export function ListingsPage() {
           (b.next ? Date.parse(b.next.checkIn) : Infinity),
     )
 
-  const occupiedTonight = properties.filter((property) =>
-    stayTonight(confirmed, property, now),
-  ).length
-  const totalNights = rows.reduce((sum, row) => sum + row.nights, 0)
-  const weekOccupancy =
-    properties.length === 0 ? 0 : Math.round((totalNights / (properties.length * WEEK)) * 100)
-
   return (
     <section className="listings-page">
       <header className="listings-page__header">
-        <div>
-          <h1>Annonces</h1>
-          <p>Triées par occupation sur les sept prochaines nuits</p>
-        </div>
-        <dl className="listings-page__totals">
-          <div>
-            <dt>Annonces</dt>
-            <dd>{properties.length}</dd>
-          </div>
-          <div>
-            <dt>Occupées ce soir</dt>
-            <dd>{occupiedTonight}</dd>
-          </div>
-          <div>
-            <dt>Occupation sur 7 nuits</dt>
-            <dd>{weekOccupancy} %</dd>
-          </div>
-        </dl>
+        <h1>Annonces</h1>
+        <p>Triées par occupation sur les sept prochaines nuits</p>
       </header>
       <ul className="listings-page__list">
         {rows.map(({ property, current, next, view, week, nights }) => {
