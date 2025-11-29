@@ -114,6 +114,7 @@ const properties: Property[] = [
     timeZone: 'Europe/Paris',
     airbnbListingId: '41827730',
     nightlyRate: 78,
+    facade: { kind: 'apartment', floors: 4, wall: '#e2b77a', shutters: '#5d7d5b' },
     steps: standardSteps,
   },
   {
@@ -123,6 +124,7 @@ const properties: Property[] = [
     timeZone: 'Europe/Paris',
     airbnbListingId: '38211904',
     nightlyRate: 145,
+    facade: { kind: 'loft', floors: 3, wall: '#b4664c', shutters: '#3e4a52' },
     steps: standardSteps,
   },
   {
@@ -132,6 +134,7 @@ const properties: Property[] = [
     timeZone: 'Europe/Paris',
     airbnbListingId: '52906118',
     nightlyRate: 110,
+    facade: { kind: 'apartment', floors: 4, wall: '#dc8f6a', shutters: '#3d6b8a' },
     steps: standardSteps,
   },
   {
@@ -141,6 +144,7 @@ const properties: Property[] = [
     timeZone: 'Europe/Paris',
     airbnbListingId: '47730265',
     nightlyRate: 190,
+    facade: { kind: 'house', floors: 2, wall: '#f0d8b2', shutters: '#2f6f8f' },
     steps: [
       ...standardSteps,
       { kind: 'baby_bed', label: 'Lit bébé installé', required: false, durationMinutes: 15 },
@@ -153,6 +157,7 @@ const properties: Property[] = [
     timeZone: 'Europe/Paris',
     airbnbListingId: '49102387',
     nightlyRate: 95,
+    facade: { kind: 'apartment', floors: 6, wall: '#e6dfd2', shutters: '#7f868c' },
     steps: standardSteps,
   },
   {
@@ -162,6 +167,7 @@ const properties: Property[] = [
     timeZone: 'Europe/Paris',
     airbnbListingId: '36650412',
     nightlyRate: 85,
+    facade: { kind: 'apartment', floors: 5, wall: '#e8c897', shutters: '#6b8f71' },
     steps: standardSteps,
   },
   {
@@ -171,6 +177,7 @@ const properties: Property[] = [
     timeZone: 'Europe/Paris',
     airbnbListingId: '44018759',
     nightlyRate: 210,
+    facade: { kind: 'house', floors: 2, wall: '#f1c49e', shutters: '#4a7a9c' },
     steps: standardSteps,
   },
   {
@@ -180,6 +187,7 @@ const properties: Property[] = [
     timeZone: 'Europe/Paris',
     airbnbListingId: '51377260',
     nightlyRate: 88,
+    facade: { kind: 'apartment', floors: 5, wall: '#ddd2c0', shutters: '#7a6c58' },
     steps: standardSteps,
   },
   {
@@ -189,6 +197,7 @@ const properties: Property[] = [
     timeZone: 'Europe/Paris',
     airbnbListingId: '53821094',
     nightlyRate: 70,
+    facade: { kind: 'apartment', floors: 4, wall: '#e0a86b', shutters: '#8a4b3a' },
     steps: standardSteps,
   },
   {
@@ -198,6 +207,7 @@ const properties: Property[] = [
     timeZone: 'Europe/Paris',
     airbnbListingId: '40259931',
     nightlyRate: 160,
+    facade: { kind: 'cabanon', floors: 1, wall: '#f4eee3', shutters: '#3f7fb0' },
     steps: standardSteps,
   },
   {
@@ -207,6 +217,7 @@ const properties: Property[] = [
     timeZone: 'Europe/Paris',
     airbnbListingId: '33904518',
     nightlyRate: 260,
+    facade: { kind: 'villa', floors: 2, wall: '#f5e5cb', shutters: '#5f8a6a' },
     steps: standardSteps,
   },
   {
@@ -216,6 +227,7 @@ const properties: Property[] = [
     timeZone: 'Europe/Paris',
     airbnbListingId: '47815563',
     nightlyRate: 135,
+    facade: { kind: 'loft', floors: 3, wall: '#c9a37a', shutters: '#3a4650' },
     steps: standardSteps,
   },
 ]
