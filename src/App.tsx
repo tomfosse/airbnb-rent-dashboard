@@ -8,9 +8,6 @@ import { TodayPage } from './pages/TodayPage'
 const EarlyArrivalPage = lazy(() =>
   import('./pages/EarlyArrivalPage').then((page) => ({ default: page.EarlyArrivalPage })),
 )
-const HandoffPage = lazy(() =>
-  import('./pages/HandoffPage').then((page) => ({ default: page.HandoffPage })),
-)
 const HistoryPage = lazy(() =>
   import('./pages/HistoryPage').then((page) => ({ default: page.HistoryPage })),
 )
@@ -32,7 +29,6 @@ function App() {
           <Route path="interventions" element={<MyMissionsPage />} />
           <Route path="annonces" element={<ListingsPage />} />
           <Route path="planning" element={<PlanningPage />} />
-          <Route path="passation" element={<HandoffPage />} />
           <Route path="historique" element={<HistoryPage />} />
         </Route>
       </Routes>
