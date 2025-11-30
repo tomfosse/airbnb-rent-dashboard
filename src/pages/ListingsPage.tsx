@@ -1,33 +1,15 @@
 import { Link } from 'react-router-dom'
 import { StatusBadge } from '../components/StatusBadge'
 import { bookedNights } from '../domain/airbnb'
-import type { Booking } from '../domain/types'
 import { formatEuros } from '../lib/money'
-import { addMinutes, formatDay, formatHour, isBefore, isSameDay } from '../lib/time'
+import { addMinutes, formatDay, formatHour, isBefore } from '../lib/time'
 import { buildRotationView, canManageProperty } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
+import { currentStay, situationOf } from './listing/situation'
 import './ListingsPage.css'
 
 const WEEK = 7
 const DAY_MINUTES = 24 * 60
-
-type Situation = 'occupied' | 'leaving' | 'free'
-
-function situationOf(stay: Booking | undefined, now: string, timeZone: string) {
-  if (!stay) return { kind: 'free' as Situation, label: 'Libre', detail: null }
-  if (isSameDay(stay.checkOut, now, timeZone)) {
-    return {
-      kind: 'leaving' as Situation,
-      label: `Départ à ${formatHour(stay.checkOut, timeZone)}`,
-      detail: stay.guestName,
-    }
-  }
-  return {
-    kind: 'occupied' as Situation,
-    label: `Occupé jusqu’au ${formatDay(stay.checkOut, timeZone)}`,
-    detail: stay.guestName,
-  }
-}
 
 function occupancyLevel(nights: number) {
   if (nights >= 5) return 'high'
@@ -49,9 +31,7 @@ export function ListingsPage() {
       const stays = confirmed
         .filter((booking) => booking.propertyId === property.id)
         .toSorted((a, b) => Date.parse(a.checkIn) - Date.parse(b.checkIn))
-      const current = stays.find(
-        (booking) => !isBefore(now, booking.checkIn) && isBefore(now, booking.checkOut),
-      )
+      const current = currentStay(stays, now)
       const next = stays.find((booking) => isBefore(now, booking.checkIn))
       const rotation = next
         ? state.rotations.find((turnover) => turnover.arrivalId === next.id && !turnover.outcome)
@@ -80,7 +60,12 @@ export function ListingsPage() {
           const level = occupancyLevel(nights)
           return (
             <li key={property.id} className="listing">
-              <div className="listing__picture">
+              <Link
+                to={`/annonces/${property.id}`}
+                className="listing__picture"
+                tabIndex={-1}
+                aria-hidden="true"
+              >
                 <img
                   src={`/listings/${property.id}.jpg`}
                   alt=""
@@ -89,11 +74,15 @@ export function ListingsPage() {
                   loading="lazy"
                   decoding="async"
                 />
-              </div>
+              </Link>
               <div className="listing__body">
                 <div className="listing__heading">
                   <div>
-                    <h2>{property.name}</h2>
+                    <h2>
+                      <Link to={`/annonces/${property.id}`} className="listing__name">
+                        {property.name}
+                      </Link>
+                    </h2>
                     <p className="listing__address">{property.address}</p>
                   </div>
                   <p className={`listing__occupancy listing__occupancy--${level}`}>

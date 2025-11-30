@@ -27,6 +27,7 @@
 }
 
 .listing__picture {
+  display: block;
   min-height: 100%;
   background: var(--surface-sunken);
 }
@@ -54,6 +55,16 @@
 
 .listing__heading h2 {
   font-size: 1.0625rem;
+}
+
+.listing__name {
+  color: inherit;
+  text-decoration: none;
+}
+
+.listing__name:hover {
+  color: var(--brand);
+  text-decoration: underline;
 }
 
 .listing__address {

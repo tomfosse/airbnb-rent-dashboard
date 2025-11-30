@@ -54,7 +54,13 @@ export function RotationPage() {
 
       <header className="rotation__header">
         <div>
-          <p className="rotation__address">{property.address}</p>
+          <p className="rotation__address">
+            {canManageProperty(currentPerson, property.id) ? (
+              <Link to={`/annonces/${property.id}`}>{property.address}</Link>
+            ) : (
+              property.address
+            )}
+          </p>
           <h1>{property.name}</h1>
         </div>
         <div className="rotation__header-actions">

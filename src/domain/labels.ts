@@ -1,4 +1,4 @@
-import type { IncidentKind, MissionStatus, Role } from './types'
+import type { AirbnbEventKind, IncidentKind, MissionStatus, Role } from './types'
 
 export const roleLabels: Record<Role, string> = {
   host: 'Hôte',
@@ -19,4 +19,12 @@ export const incidentKindLabels: Record<IncidentKind, string> = {
   water: 'Fuite d’eau',
   supplies: 'Linge ou fournitures',
   other: 'Autre',
+}
+
+export const airbnbEventLabels: Record<AirbnbEventKind, string> = {
+  reservation_created: 'Nouvelle réservation',
+  reservation_changed: 'Réservation modifiée',
+  reservation_cancelled: 'Réservation annulée',
+  guest_message: 'Message voyageur',
+  payout_sent: 'Versement',
 }

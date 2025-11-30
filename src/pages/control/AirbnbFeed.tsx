@@ -1,30 +1,9 @@
-import {
-  Banknote,
-  CalendarClock,
-  CalendarPlus,
-  CalendarX2,
-  Check,
-  MessageSquare,
-} from 'lucide-react'
-import type { AirbnbEventKind, Property } from '../../domain/types'
+import { Check } from 'lucide-react'
+import { airbnbEventIcons } from '../../components/airbnbEventIcons'
+import { airbnbEventLabels } from '../../domain/labels'
+import type { Property } from '../../domain/types'
 import { formatDay, formatHour, isSameDay } from '../../lib/time'
 import { useRelais } from '../../store/useRelais'
-
-const icons: Record<AirbnbEventKind, typeof Banknote> = {
-  reservation_created: CalendarPlus,
-  reservation_changed: CalendarClock,
-  reservation_cancelled: CalendarX2,
-  guest_message: MessageSquare,
-  payout_sent: Banknote,
-}
-
-const kindLabels: Record<AirbnbEventKind, string> = {
-  reservation_created: 'Nouvelle réservation',
-  reservation_changed: 'Réservation modifiée',
-  reservation_cancelled: 'Réservation annulée',
-  guest_message: 'Message voyageur',
-  payout_sent: 'Versement',
-}
 
 export function AirbnbFeed({ properties }: { properties: Property[] }) {
   const { state, dispatch } = useRelais()
@@ -47,13 +26,13 @@ export function AirbnbFeed({ properties }: { properties: Property[] }) {
       ) : (
         <ol className="feed__list">
           {events.map((event) => {
-            const Icon = icons[event.kind]
+            const Icon = airbnbEventIcons[event.kind]
             return (
               <li key={event.id} className={`feed__item feed__item--${event.kind}`}>
                 <Icon size={16} aria-hidden="true" />
                 <div className="feed__body">
                   <p className="feed__heading">
-                    <span>{kindLabels[event.kind]}</span>
+                    <span>{airbnbEventLabels[event.kind]}</span>
                     <time dateTime={event.at}>
                       {isSameDay(event.at, state.clock, 'Europe/Paris')
                         ? formatHour(event.at, 'Europe/Paris')
@@ -69,7 +48,7 @@ export function AirbnbFeed({ properties }: { properties: Property[] }) {
                       type="button"
                       className="feed__seen"
                       onClick={() => dispatch({ type: 'airbnb/mark-seen', eventId: event.id })}
-                      aria-label={`Marquer comme vu : ${kindLabels[event.kind]}, ${nameOf(event.propertyId)}`}
+                      aria-label={`Marquer comme vu : ${airbnbEventLabels[event.kind]}, ${nameOf(event.propertyId)}`}
                       title="Marquer comme vu"
                     >
                       <Check size={14} aria-hidden="true" />

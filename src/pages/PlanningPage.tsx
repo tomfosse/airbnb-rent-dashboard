@@ -126,7 +126,9 @@ export function PlanningPage() {
           return (
             <div key={property.id} className="planning__row" role="row">
               <span className="planning__property" role="rowheader">
-                {property.name}
+                <Link to={`/annonces/${property.id}`} className="planning__property-name">
+                  {property.name}
+                </Link>
                 <small>
                   {bookedNights === 0
                     ? 'Aucune nuit réservée'
