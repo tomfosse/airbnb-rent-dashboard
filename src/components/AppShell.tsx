@@ -1,5 +1,5 @@
 import { RotateCcw, Wifi, WifiOff } from 'lucide-react'
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { roleLabels } from '../domain/labels'
 import { formatDay, formatHour } from '../lib/time'
@@ -20,6 +20,10 @@ export function AppShell() {
   const location = useLocation()
   const isProvider = currentPerson.role === 'cleaner'
   const links = isProvider ? providerLinks : managerLinks
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.pathname])
 
   function handleReset() {
     if (window.confirm('Réinitialiser la démo ? Toutes les modifications seront perdues.')) {
