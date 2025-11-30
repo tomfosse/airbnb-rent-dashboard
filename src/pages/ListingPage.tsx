@@ -16,6 +16,10 @@ import './ListingPage.css'
 
 const WEEK = 7
 
+function ofMonth(monthName: string) {
+  return /^[aeiou]/.test(monthName) ? `d’${monthName}` : `de ${monthName}`
+}
+
 function roomsLabel(bedrooms: number) {
   if (bedrooms === 0) return 'Studio'
   return `${bedrooms} ${bedrooms === 1 ? 'chambre' : 'chambres'}`
@@ -119,7 +123,7 @@ export function ListingPage() {
             </dd>
           </div>
           <div>
-            <dt>Versements de {monthName}</dt>
+            <dt>Versements {ofMonth(monthName)}</dt>
             <dd>
               {formatEuros(revenue.expected)}
               <small>dont {formatEuros(revenue.paid)} déjà versés</small>
