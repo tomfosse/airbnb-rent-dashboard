@@ -25,6 +25,13 @@ export interface Property {
   steps: StepTemplate[]
   airbnbListingId: string
   nightlyRate: number
+  capacity: number
+  bedrooms: number
+  surface: number
+  checkInFrom: string
+  checkOutBefore: string
+  access: string
+  wifi: { network: string; password: string }
 }
 
 export type BookingStatus = 'confirmed' | 'cancelled'
