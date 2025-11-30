@@ -144,7 +144,7 @@ export function ListingPage() {
       <div className="listing-page__layout">
         <div className="listing-page__main">
           <WeekStays property={property} stays={confirmed} now={now} />
-          <StayList property={property} stays={stays} />
+          <StayList property={property} stays={stays} sentBookingIds={sentBookingIds} />
         </div>
         <aside className="listing-page__aside" aria-label="Informations pratiques">
           <ArrivalInfo property={property} />

@@ -10,9 +10,10 @@ import { useRelais } from '../../store/useRelais'
 interface StayListProps {
   property: Property
   stays: Booking[]
+  sentBookingIds: Set<string | null>
 }
 
-export function StayList({ property, stays }: StayListProps) {
+export function StayList({ property, stays, sentBookingIds }: StayListProps) {
   const { state } = useRelais()
   const now = state.clock
   const timeZone = property.timeZone
@@ -23,7 +24,13 @@ export function StayList({ property, stays }: StayListProps) {
   const preparationOf = (stay: Booking) => {
     if (stay.status === 'cancelled') return <span className="stays__tag">Annulée</span>
     const rotation = state.rotations.find((turnover) => turnover.arrivalId === stay.id)
-    if (!rotation) return <span className="stays__muted">Aucune</span>
+    if (!rotation) {
+      return (
+        <span className="stays__muted">
+          {isBefore(now, stay.checkIn) ? 'Pas encore créée' : 'Séjour en cours'}
+        </span>
+      )
+    }
     if (rotation.outcome) {
       const { delayMinutes, cause } = rotation.outcome
       return delayMinutes === 0 ? (
@@ -63,7 +70,7 @@ export function StayList({ property, stays }: StayListProps) {
             ) : (
               <>
                 {formatEuros(payoutOf(stay, property))}
-                {isPaidOut(stay, now) && <small>versé</small>}
+                {(sentBookingIds.has(stay.id) || isPaidOut(stay, now)) && <small>versé</small>}
               </>
             )}
           </td>
