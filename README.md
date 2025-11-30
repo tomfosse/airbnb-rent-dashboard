@@ -8,15 +8,15 @@ Rent manager répond à une seule question chaque matin : **quels logements sero
 
 ## Fonctionnalités
 
-| Écran                             | Ce qu’on y fait                                                                                                                                                                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tableau de bord**               | Écran de synthèse : chiffres du jour, versements Airbnb du mois, équipe heure par heure, interventions à attribuer, arrivées des prochaines 24 h avec filtres, mes interventions, départs, activité Airbnb et état de chaque annonce. |
-| **Fiche de rotation**             | Départ précédent, arrivée, heure limite et marge. Chronologie de la préparation, étapes avec responsable, créneau et échéance, incidents et historique horodaté.                                                                      |
-| **Affecter une intervention**     | Choix de l’intervenant, du créneau et de l’échéance dans le fuseau du logement, avec un avertissement si la personne a déjà une mission sur le même créneau.                                                                          |
-| **Mes interventions**             | Vue des prestataires, pensée pour le téléphone : la prochaine mission en haut avec ses actions (accepter, refuser, terminer, signaler un incident). Les gestionnaires y accèdent depuis la colonne de droite du tableau de bord.      |
-| **Simuler une arrivée anticipée** | Marge avant et après, étapes qui provoquent le dépassement. L’horaire de la réservation ne change qu’après une confirmation explicite.                                                                                                |
-| **Planning**                      | Sept jours, une ligne par logement : séjours au nom du voyageur, nuits réservées, état de chaque préparation, rotations courtes et créneaux qui se chevauchent.                                                                       |
-| **Passation**                     | Arrivées à surveiller, incidents ouverts, décisions récentes et notes entre co-hôtes, copiables en texte brut.                                                                                                                        |
+| Écran                             | Ce qu’on y fait                                                                                                                                                                                                                  |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tableau de bord**               | Écran de synthèse : activité Airbnb à valider, versements du mois, équipe heure par heure, interventions à attribuer, arrivées des prochaines 24 h avec filtres, mes interventions et départs.                                   |
+| **Annonces**                      | Une carte par logement avec sa photo, triée par occupation sur les sept prochaines nuits : nuits réservées, voyageur présent, prochaine arrivée et état de la préparation.                                                       |
+| **Fiche de rotation**             | Départ précédent, arrivée, heure limite et marge. Chronologie de la préparation, étapes avec responsable, créneau et échéance, incidents et historique horodaté.                                                                 |
+| **Affecter une intervention**     | Choix de l’intervenant, du créneau et de l’échéance dans le fuseau du logement, avec un avertissement si la personne a déjà une mission sur le même créneau.                                                                     |
+| **Mes interventions**             | Vue des prestataires, pensée pour le téléphone : la prochaine mission en haut avec ses actions (accepter, refuser, terminer, signaler un incident). Les gestionnaires y accèdent depuis la colonne de droite du tableau de bord. |
+| **Simuler une arrivée anticipée** | Marge avant et après, étapes qui provoquent le dépassement. L’horaire de la réservation ne change qu’après une confirmation explicite.                                                                                           |
+| **Planning**                      | Sept jours, une ligne par logement : séjours au nom du voyageur, nuits réservées, état de chaque préparation, rotations courtes et créneaux qui se chevauchent.                                                                  |
 
 ## Règles de préparation
 
@@ -114,3 +114,7 @@ src/
 - React 19, TypeScript et Vite, sans bibliothèque d’état : un reducer suffit pour une démo locale et garde l’historique de chaque action.
 - Toutes les heures sont stockées en ISO 8601 et affichées dans le fuseau du logement avec `Intl.DateTimeFormat`.
 - Chaque statut combine une couleur, une icône et un libellé en toutes lettres. Les modales gardent le focus et se ferment avec Échap.
+
+## Crédits
+
+Les photos des annonces viennent d’[Unsplash](https://unsplash.com) et sont utilisées sous la [licence Unsplash](https://unsplash.com/license). Elles illustrent des logements fictifs et ne montrent pas les adresses de la démo.
