@@ -6,7 +6,6 @@ import { formatEuros } from '../lib/money'
 import { addMinutes, formatDay, formatHour, isBefore, isSameDay } from '../lib/time'
 import { buildRotationView, canManageProperty } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
-import { BuildingFacade } from './listings/BuildingFacade'
 import './ListingsPage.css'
 
 const WEEK = 7
@@ -82,7 +81,14 @@ export function ListingsPage() {
           return (
             <li key={property.id} className="listing">
               <div className="listing__picture">
-                <BuildingFacade facade={property.facade} />
+                <img
+                  src={`/listings/${property.id}.jpg`}
+                  alt=""
+                  width={800}
+                  height={800}
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div className="listing__body">
                 <div className="listing__heading">
