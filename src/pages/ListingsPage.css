@@ -26,14 +26,16 @@
   border-radius: var(--radius-lg);
 }
 
-.listing__picture .facade {
-  height: 100%;
+.listing__picture {
+  min-height: 100%;
+  background: var(--surface-sunken);
 }
 
-.facade {
+.listing__picture img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
 }
 
 .listing__body {
