@@ -72,45 +72,45 @@ export function StayList({ property, stays }: StayListProps) {
       )
     })
 
-  const head = (
-    <thead>
-      <tr>
-        <th scope="col">Voyageur</th>
-        <th scope="col">Arrivée</th>
-        <th scope="col">Départ</th>
-        <th scope="col">Nuits</th>
-        <th scope="col">Voyageurs</th>
-        <th scope="col">Versement</th>
-        <th scope="col">Préparation</th>
+  const group = (label: string, list: Booking[], empty: string) => (
+    <tbody>
+      <tr className="stays__group">
+        <th colSpan={7} scope="rowgroup">
+          {label}
+        </th>
       </tr>
-    </thead>
+      {list.length === 0 ? (
+        <tr>
+          <td colSpan={7} className="stays__muted">
+            {empty}
+          </td>
+        </tr>
+      ) : (
+        rows(list)
+      )}
+    </tbody>
   )
 
   return (
     <section className="listing-panel" aria-labelledby="stays-title">
       <h2 id="stays-title">Séjours</h2>
-      <h3 className="stays__group">À venir et en cours</h3>
-      {upcoming.length === 0 ? (
-        <p className="listing-panel__empty">Aucune réservation à venir.</p>
-      ) : (
-        <div className="stays__scroll">
-          <table className="stays">
-            {head}
-            <tbody>{rows(upcoming)}</tbody>
-          </table>
-        </div>
-      )}
-      {past.length > 0 && (
-        <>
-          <h3 className="stays__group">Terminés</h3>
-          <div className="stays__scroll">
-            <table className="stays">
-              {head}
-              <tbody>{rows(past)}</tbody>
-            </table>
-          </div>
-        </>
-      )}
+      <div className="stays__scroll">
+        <table className="stays">
+          <thead>
+            <tr>
+              <th scope="col">Voyageur</th>
+              <th scope="col">Arrivée</th>
+              <th scope="col">Départ</th>
+              <th scope="col">Nuits</th>
+              <th scope="col">Voyageurs</th>
+              <th scope="col">Versement</th>
+              <th scope="col">Préparation</th>
+            </tr>
+          </thead>
+          {group('À venir et en cours', upcoming, 'Aucune réservation à venir.')}
+          {past.length > 0 && group('Terminés', past, '')}
+        </table>
+      </div>
     </section>
   )
 }

@@ -6,6 +6,9 @@ import { monthNights, monthRevenue, punctuality } from '../domain/listing'
 import { formatEuros } from '../lib/money'
 import { canManageProperty } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
+import { ArrivalInfo } from './listing/ArrivalInfo'
+import { ListingActivity } from './listing/ListingActivity'
+import { PreparationTeam } from './listing/PreparationTeam'
 import { currentStay, situationOf } from './listing/situation'
 import { StayList } from './listing/StayList'
 import { WeekStays } from './listing/WeekStays'
@@ -96,54 +99,58 @@ export function ListingPage() {
             Annonce Airbnb {property.airbnbListingId}, {formatEuros(property.nightlyRate)} la nuit
           </p>
         </div>
+        <dl className="listing-page__figures">
+          <div>
+            <dt>Sept prochaines nuits</dt>
+            <dd>
+              {Math.round((week / WEEK) * 100)} %
+              <small>
+                {week} {week === 1 ? 'nuit réservée' : 'nuits réservées'}
+              </small>
+            </dd>
+          </div>
+          <div>
+            <dt>Occupation en {monthName}</dt>
+            <dd>
+              {Math.round((month.booked / month.length) * 100)} %
+              <small>
+                {month.booked} nuits sur {month.length}
+              </small>
+            </dd>
+          </div>
+          <div>
+            <dt>Versements de {monthName}</dt>
+            <dd>
+              {formatEuros(revenue.expected)}
+              <small>dont {formatEuros(revenue.paid)} déjà versés</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Préparations à l’heure</dt>
+            <dd>
+              {record.total === 0 ? 'Aucune' : `${record.onTime} sur ${record.total}`}
+              <small>
+                {record.total === 0
+                  ? 'pas encore de préparation terminée'
+                  : record.averageDelay === 0
+                    ? 'aucun retard'
+                    : `${record.averageDelay} min de retard en moyenne`}
+              </small>
+            </dd>
+          </div>
+        </dl>
       </header>
-
-      <dl className="listing-page__figures">
-        <div>
-          <dt>Sept prochaines nuits</dt>
-          <dd>
-            {Math.round((week / WEEK) * 100)} %
-            <small>
-              {week} {week === 1 ? 'nuit réservée' : 'nuits réservées'}
-            </small>
-          </dd>
-        </div>
-        <div>
-          <dt>Occupation en {monthName}</dt>
-          <dd>
-            {Math.round((month.booked / month.length) * 100)} %
-            <small>
-              {month.booked} nuits sur {month.length}
-            </small>
-          </dd>
-        </div>
-        <div>
-          <dt>Versements de {monthName}</dt>
-          <dd>
-            {formatEuros(revenue.expected)}
-            <small>dont {formatEuros(revenue.paid)} déjà versés</small>
-          </dd>
-        </div>
-        <div>
-          <dt>Préparations à l’heure</dt>
-          <dd>
-            {record.total === 0 ? 'Aucune' : `${record.onTime} sur ${record.total}`}
-            <small>
-              {record.total === 0
-                ? 'pas encore de préparation terminée'
-                : record.averageDelay === 0
-                  ? 'aucun retard'
-                  : `${record.averageDelay} min de retard en moyenne`}
-            </small>
-          </dd>
-        </div>
-      </dl>
 
       <div className="listing-page__layout">
         <div className="listing-page__main">
           <WeekStays property={property} stays={confirmed} now={now} />
           <StayList property={property} stays={stays} />
         </div>
+        <aside className="listing-page__aside" aria-label="Informations pratiques">
+          <ArrivalInfo property={property} />
+          <PreparationTeam property={property} />
+          <ListingActivity property={property} />
+        </aside>
       </div>
     </article>
   )
