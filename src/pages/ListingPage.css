@@ -560,6 +560,51 @@
 }
 
 @media (max-width: 640px) {
+  .stays thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .stays,
+  .stays tbody,
+  .stays tr,
+  .stays th,
+  .stays td {
+    display: block;
+  }
+
+  .stays tbody tr:not(.stays__group) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stays th,
+  .stays td {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .stays tbody th {
+    grid-column: 1 / -1;
+  }
+
+  .stays td[data-label]::before {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    content: attr(data-label);
+  }
+
+  .stays .stays__group th {
+    padding-top: var(--space-3);
+  }
+
   .listing-panel {
     padding: var(--space-4);
   }

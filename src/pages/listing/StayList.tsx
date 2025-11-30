@@ -60,11 +60,15 @@ export function StayList({ property, stays, sentBookingIds }: StayListProps) {
             {stay.guestName}
             <small>{stay.airbnbCode}</small>
           </th>
-          <td>{when(stay.checkIn)}</td>
-          <td>{when(stay.checkOut)}</td>
-          <td className="tabular">{nightsOf(stay, timeZone)}</td>
-          <td className="tabular">{stay.guests}</td>
-          <td className="tabular">
+          <td data-label="Arrivée">{when(stay.checkIn)}</td>
+          <td data-label="Départ">{when(stay.checkOut)}</td>
+          <td className="tabular" data-label="Nuits">
+            {nightsOf(stay, timeZone)}
+          </td>
+          <td className="tabular" data-label="Voyageurs">
+            {stay.guests}
+          </td>
+          <td className="tabular" data-label="Versement">
             {cancelled ? (
               <span className="stays__muted">Aucun</span>
             ) : (
@@ -74,7 +78,7 @@ export function StayList({ property, stays, sentBookingIds }: StayListProps) {
               </>
             )}
           </td>
-          <td>{preparationOf(stay)}</td>
+          <td data-label="Préparation">{preparationOf(stay)}</td>
         </tr>
       )
     })
