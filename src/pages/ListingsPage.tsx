@@ -60,7 +60,12 @@ export function ListingsPage() {
           const level = occupancyLevel(nights)
           return (
             <li key={property.id} className="listing">
-              <div className="listing__picture">
+              <Link
+                to={`/annonces/${property.id}`}
+                className="listing__picture"
+                tabIndex={-1}
+                aria-hidden="true"
+              >
                 <img
                   src={`/listings/${property.id}.jpg`}
                   alt=""
@@ -69,11 +74,15 @@ export function ListingsPage() {
                   loading="lazy"
                   decoding="async"
                 />
-              </div>
+              </Link>
               <div className="listing__body">
                 <div className="listing__heading">
                   <div>
-                    <h2>{property.name}</h2>
+                    <h2>
+                      <Link to={`/annonces/${property.id}`} className="listing__name">
+                        {property.name}
+                      </Link>
+                    </h2>
                     <p className="listing__address">{property.address}</p>
                   </div>
                   <p className={`listing__occupancy listing__occupancy--${level}`}>
