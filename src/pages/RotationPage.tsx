@@ -1,4 +1,4 @@
-import { ArrowLeft, SearchX } from 'lucide-react'
+import { ArrowLeft, CalendarX2, SearchX } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
@@ -64,7 +64,14 @@ export function RotationPage() {
           <h1>{property.name}</h1>
         </div>
         <div className="rotation__header-actions">
-          <StatusBadge status={readiness.status} />
+          {cancelled ? (
+            <span className="rotation__cancelled-badge">
+              <CalendarX2 size={14} aria-hidden="true" />
+              Annulée
+            </span>
+          ) : (
+            <StatusBadge status={readiness.status} />
+          )}
           {canManage && (
             <Link className="button" to={`/rotations/${view.rotation.id}/simulation`}>
               Simuler une arrivée anticipée
@@ -108,13 +115,13 @@ export function RotationPage() {
         </div>
         <div>
           <dt>Marge</dt>
-          <dd>{marginLabel(readiness.margin)}</dd>
+          <dd>{cancelled ? 'Sans objet' : marginLabel(readiness.margin)}</dd>
         </div>
       </dl>
 
       <div className="rotation__columns">
         <div className="rotation__main">
-          <CausesPanel causes={readiness.causes} />
+          {!cancelled && <CausesPanel causes={readiness.causes} />}
           <IncidentList
             incidents={view.incidents}
             people={state.people}

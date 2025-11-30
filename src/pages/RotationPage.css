@@ -441,6 +441,20 @@
   gap: var(--space-3);
 }
 
+.rotation__cancelled-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  background: var(--surface-sunken);
+  border-radius: 4px;
+}
+
 .rotation__cancelled {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);

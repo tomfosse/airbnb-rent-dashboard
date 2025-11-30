@@ -19,10 +19,10 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
   const canFlagBlocking = currentPerson.role !== 'cleaner'
   const managers = state.people.filter((person) => person.role !== 'cleaner')
 
-  const [kind, setKind] = useState<IncidentKind>('access')
+  const [kind, setKind] = useState<IncidentKind | ''>('')
   const [note, setNote] = useState('')
   const [ownerId, setOwnerId] = useState(managers[0]?.id ?? currentPerson.id)
-  const [blocking, setBlocking] = useState(true)
+  const [blocking, setBlocking] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -33,6 +33,10 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!kind) {
+      setError('Choisissez le type d’incident.')
+      return
+    }
     if (!note.trim()) {
       setError('Décrivez le problème en quelques mots.')
       return
@@ -72,6 +76,9 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
             value={kind}
             onChange={(event) => handleKindChange(event.target.value as IncidentKind)}
           >
+            <option value="" disabled>
+              Choisir un type
+            </option>
             {kinds.map((kindOption) => (
               <option key={kindOption} value={kindOption}>
                 {incidentKindLabels[kindOption]}
