@@ -1,0 +1,116 @@
+import { Link } from 'react-router-dom'
+import { StatusBadge } from '../../components/StatusBadge'
+import { isPaidOut, nightsOf, payoutOf } from '../../domain/airbnb'
+import type { Booking, Property } from '../../domain/types'
+import { formatEuros } from '../../lib/money'
+import { formatDay, formatHour, isBefore } from '../../lib/time'
+import { buildRotationView } from '../../store/selectors'
+import { useRelais } from '../../store/useRelais'
+
+interface StayListProps {
+  property: Property
+  stays: Booking[]
+}
+
+export function StayList({ property, stays }: StayListProps) {
+  const { state } = useRelais()
+  const now = state.clock
+  const timeZone = property.timeZone
+  const when = (iso: string) => `${formatDay(iso, timeZone)}, ${formatHour(iso, timeZone)}`
+  const upcoming = stays.filter((stay) => isBefore(now, stay.checkOut))
+  const past = stays.filter((stay) => !isBefore(now, stay.checkOut)).toReversed()
+
+  const preparationOf = (stay: Booking) => {
+    if (stay.status === 'cancelled') return <span className="stays__tag">Annulée</span>
+    const rotation = state.rotations.find((turnover) => turnover.arrivalId === stay.id)
+    if (!rotation) return <span className="stays__muted">Aucune</span>
+    if (rotation.outcome) {
+      const { delayMinutes, cause } = rotation.outcome
+      return delayMinutes === 0 ? (
+        <span className="stays__on-time">Prête à l’heure</span>
+      ) : (
+        <span className="stays__late" title={cause ?? undefined}>
+          {delayMinutes} min de retard
+        </span>
+      )
+    }
+    const view = buildRotationView(state, rotation)
+    if (!view) return null
+    if (!isBefore(now, stay.checkIn)) return <span className="stays__muted">Séjour en cours</span>
+    return (
+      <Link to={`/rotations/${rotation.id}`} className="stays__status">
+        <StatusBadge status={view.readiness.status} />
+      </Link>
+    )
+  }
+
+  const rows = (list: Booking[]) =>
+    list.map((stay) => {
+      const cancelled = stay.status === 'cancelled'
+      return (
+        <tr key={stay.id} className={cancelled ? 'stays__row--cancelled' : undefined}>
+          <th scope="row">
+            {stay.guestName}
+            <small>{stay.airbnbCode}</small>
+          </th>
+          <td>{when(stay.checkIn)}</td>
+          <td>{when(stay.checkOut)}</td>
+          <td className="tabular">{nightsOf(stay, timeZone)}</td>
+          <td className="tabular">{stay.guests}</td>
+          <td className="tabular">
+            {cancelled ? (
+              <span className="stays__muted">Aucun</span>
+            ) : (
+              <>
+                {formatEuros(payoutOf(stay, property))}
+                {isPaidOut(stay, now) && <small>versé</small>}
+              </>
+            )}
+          </td>
+          <td>{preparationOf(stay)}</td>
+        </tr>
+      )
+    })
+
+  const head = (
+    <thead>
+      <tr>
+        <th scope="col">Voyageur</th>
+        <th scope="col">Arrivée</th>
+        <th scope="col">Départ</th>
+        <th scope="col">Nuits</th>
+        <th scope="col">Voyageurs</th>
+        <th scope="col">Versement</th>
+        <th scope="col">Préparation</th>
+      </tr>
+    </thead>
+  )
+
+  return (
+    <section className="listing-panel" aria-labelledby="stays-title">
+      <h2 id="stays-title">Séjours</h2>
+      <h3 className="stays__group">À venir et en cours</h3>
+      {upcoming.length === 0 ? (
+        <p className="listing-panel__empty">Aucune réservation à venir.</p>
+      ) : (
+        <div className="stays__scroll">
+          <table className="stays">
+            {head}
+            <tbody>{rows(upcoming)}</tbody>
+          </table>
+        </div>
+      )}
+      {past.length > 0 && (
+        <>
+          <h3 className="stays__group">Terminés</h3>
+          <div className="stays__scroll">
+            <table className="stays">
+              {head}
+              <tbody>{rows(past)}</tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </section>
+  )
+}

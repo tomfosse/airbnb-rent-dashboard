@@ -11,6 +11,9 @@ const EarlyArrivalPage = lazy(() =>
 const HistoryPage = lazy(() =>
   import('./pages/HistoryPage').then((page) => ({ default: page.HistoryPage })),
 )
+const ListingPage = lazy(() =>
+  import('./pages/ListingPage').then((page) => ({ default: page.ListingPage })),
+)
 const ListingsPage = lazy(() =>
   import('./pages/ListingsPage').then((page) => ({ default: page.ListingsPage })),
 )
@@ -28,6 +31,7 @@ function App() {
           <Route path="rotations/:rotationId/simulation" element={<EarlyArrivalPage />} />
           <Route path="interventions" element={<MyMissionsPage />} />
           <Route path="annonces" element={<ListingsPage />} />
+          <Route path="annonces/:propertyId" element={<ListingPage />} />
           <Route path="planning" element={<PlanningPage />} />
           <Route path="historique" element={<HistoryPage />} />
         </Route>
