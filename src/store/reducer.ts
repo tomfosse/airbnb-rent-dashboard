@@ -29,7 +29,7 @@ export type RelaisAction =
   | { type: 'handoff/add-note'; text: string; actorId: string }
   | { type: 'airbnb/sync' }
   | { type: 'airbnb/mark-seen'; eventId: string }
-  | { type: 'demo/reset'; state: RelaisState }
+  | { type: 'state/replace'; state: RelaisState }
 
 type NewEvent = Omit<HistoryEvent, 'id' | 'at'>
 
@@ -296,7 +296,7 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
           ),
         },
       }
-    case 'demo/reset':
+    case 'state/replace':
       return action.state
   }
 }

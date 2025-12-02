@@ -35,7 +35,7 @@ export function RelaisProvider({ children }: { children: ReactNode }) {
   const dismissToast = useCallback(() => setToast(null), [])
 
   const resetDemo = useCallback(() => {
-    dispatch({ type: 'demo/reset', state: createDemoState() })
+    dispatch({ type: 'state/replace', state: createDemoState() })
     notify('La démo a été réinitialisée.')
   }, [notify])
 
