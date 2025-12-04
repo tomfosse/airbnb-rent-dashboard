@@ -2,7 +2,6 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Modal } from './Modal'
 import { incidentKindLabels } from '../domain/labels'
-import { simulateSave } from '../store/api'
 import type { IncidentKind } from '../domain/types'
 import { useRelais } from '../store/useRelais'
 
@@ -15,7 +14,7 @@ interface IncidentFormProps {
 const kinds = Object.keys(incidentKindLabels) as IncidentKind[]
 
 export function IncidentForm({ rotationId, propertyName, onClose }: IncidentFormProps) {
-  const { state, dispatch, currentPerson, offline, notify } = useRelais()
+  const { state, perform, currentPerson, notify } = useRelais()
   const canFlagBlocking = currentPerson.role !== 'cleaner'
   const managers = state.people.filter((person) => person.role !== 'cleaner')
 
@@ -45,8 +44,7 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
     setError(null)
     setSaving(true)
     try {
-      await simulateSave({ offline })
-      dispatch({
+      await perform({
         type: 'incident/report',
         incident: { rotationId, kind, note: note.trim(), blocking, ownerId },
         actorId: currentPerson.id,
