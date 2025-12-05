@@ -255,7 +255,7 @@ export async function saveChanges(db: Queryable, before: RelaisState, after: Rel
       airbnbEventRow(event, true),
     ),
   ])
-  if (after.airbnb.lastSyncAt !== before.airbnb.lastSyncAt) {
+  if (after.airbnb.lastSyncAt && after.airbnb.lastSyncAt !== before.airbnb.lastSyncAt) {
     await setSetting(db, 'airbnb_last_sync_at', after.airbnb.lastSyncAt)
   }
 }
@@ -318,7 +318,7 @@ export async function importState(db: Queryable, state: RelaisState) {
     incidents: [],
     history: [],
     handoffNotes: [],
-    airbnb: { lastSyncAt: '', events: [], pending: { events: [], bookings: [] } },
+    airbnb: { lastSyncAt: null, events: [], pending: { events: [], bookings: [] } },
   }
   await saveChanges(db, empty, state)
   await setSetting(db, 'clock', state.clock)
@@ -510,7 +510,7 @@ export async function loadState(db: Queryable, clock: string): Promise<RelaisSta
       text: String(row.text),
     })),
     airbnb: {
-      lastSyncAt: (await getSetting(db, 'airbnb_last_sync_at')) ?? clock,
+      lastSyncAt: await getSetting(db, 'airbnb_last_sync_at'),
       events: eventRows.filter((row) => !row.pending).map(toAirbnbEvent),
       pending: {
         events: eventRows.filter((row) => row.pending).map(toAirbnbEvent),

@@ -143,7 +143,7 @@ export interface AirbnbEvent {
 }
 
 export interface AirbnbSync {
-  lastSyncAt: string
+  lastSyncAt: string | null
   events: AirbnbEvent[]
   pending: { events: AirbnbEvent[]; bookings: Booking[] }
 }

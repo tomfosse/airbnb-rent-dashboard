@@ -13,6 +13,14 @@
   background: var(--ready);
 }
 
+.sync--idle {
+  color: var(--ink-soft);
+}
+
+.sync--idle .sync__dot {
+  background: var(--ink-faint);
+}
+
 .sync__age {
   color: var(--ink-faint);
 }
