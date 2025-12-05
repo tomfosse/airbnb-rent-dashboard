@@ -1,5 +1,6 @@
 import { CalendarCheck, CircleCheck, CircleDashed, Timer, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { NoListings } from '../components/NoListings'
 import { findProviderOverlaps } from '../domain/conflicts'
 import { readinessLabels } from '../domain/readiness'
 import type { Readiness } from '../domain/readiness'
@@ -51,6 +52,15 @@ export function PlanningPage() {
   const propertyOf = (rotationId: string) => {
     const rotation = state.rotations.find((turnover) => turnover.id === rotationId)
     return state.properties.find((property) => property.id === rotation?.propertyId)
+  }
+
+  if (properties.length === 0) {
+    return (
+      <section className="planning">
+        <h1>Planning des sept prochains jours</h1>
+        <NoListings />
+      </section>
+    )
   }
 
   return (

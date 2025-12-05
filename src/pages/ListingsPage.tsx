@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { NoListings } from '../components/NoListings'
 import { StatusBadge } from '../components/StatusBadge'
 import { bookedNights } from '../domain/airbnb'
 import { formatEuros } from '../lib/money'
@@ -46,6 +47,15 @@ export function ListingsPage() {
         (a.next ? Date.parse(a.next.checkIn) : Infinity) -
           (b.next ? Date.parse(b.next.checkIn) : Infinity),
     )
+
+  if (rows.length === 0) {
+    return (
+      <section className="listings-page">
+        <h1>Annonces</h1>
+        <NoListings />
+      </section>
+    )
+  }
 
   return (
     <section className="listings-page">
