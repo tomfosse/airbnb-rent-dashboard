@@ -24,6 +24,7 @@ export interface Property {
   timeZone: string
   steps: StepTemplate[]
   airbnbListingId: string
+  photoUrl: string | null
   nightlyRate: number
   capacity: number
   bedrooms: number

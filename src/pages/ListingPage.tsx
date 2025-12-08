@@ -1,6 +1,7 @@
 import { ArrowLeft, BedDouble, Ruler, SearchX, Users } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
+import { ListingPhoto } from '../components/ListingPhoto'
 import { bookedNights } from '../domain/airbnb'
 import { monthNights, monthRevenue, punctuality } from '../domain/listing'
 import { formatEuros } from '../lib/money'
@@ -71,13 +72,7 @@ export function ListingPage() {
       </Link>
 
       <header className="listing-page__hero">
-        <img
-          className="listing-page__photo"
-          src={`/listings/${property.id}.jpg`}
-          alt=""
-          width={800}
-          height={800}
-        />
+        <ListingPhoto property={property} className="listing-page__photo" />
         <div className="listing-page__intro">
           <p className="listing-page__address">{property.address}</p>
           <h1>{property.name}</h1>

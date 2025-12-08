@@ -273,8 +273,8 @@ export async function importState(db: Queryable, state: RelaisState) {
     await db.query(
       `insert into properties (id, name, address, time_zone, airbnb_listing_id, nightly_rate,
          capacity, bedrooms, surface, check_in_from, check_out_before, access, wifi_network,
-         wifi_password, position)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+         wifi_password, photo_url, position)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
        on conflict (id) do nothing`,
       [
         property.id,
@@ -291,6 +291,7 @@ export async function importState(db: Queryable, state: RelaisState) {
         property.access,
         property.wifi.network,
         property.wifi.password,
+        property.photoUrl,
         position,
       ],
     )
@@ -426,6 +427,7 @@ export async function loadState(db: Queryable, clock: string): Promise<RelaisSta
     address: String(row.address),
     timeZone: String(row.time_zone),
     airbnbListingId: String(row.airbnb_listing_id),
+    photoUrl: row.photo_url ? String(row.photo_url) : null,
     nightlyRate: Number(row.nightly_rate),
     capacity: Number(row.capacity),
     bedrooms: Number(row.bedrooms),

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ListingPhoto } from '../components/ListingPhoto'
 import { NoListings } from '../components/NoListings'
 import { StatusBadge } from '../components/StatusBadge'
 import { bookedNights } from '../domain/airbnb'
@@ -71,14 +72,7 @@ export function ListingsPage() {
           return (
             <li key={property.id} className="listing">
               <div className="listing__picture">
-                <img
-                  src={`/listings/${property.id}.jpg`}
-                  alt=""
-                  width={800}
-                  height={800}
-                  loading="lazy"
-                  decoding="async"
-                />
+                <ListingPhoto property={property} loading="lazy" />
               </div>
               <div className="listing__body">
                 <div className="listing__heading">
