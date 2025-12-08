@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createDemoState } from '../data/demo'
 import type { RelaisState } from '../domain/types'
+import { workspace } from '../test/fixtures'
 import { relaisReducer } from './reducer'
 
 let state: RelaisState
 
 beforeEach(() => {
-  state = createDemoState()
+  state = workspace()
 })
 
 const missionById = (current: RelaisState, id: string) =>
@@ -14,53 +14,50 @@ const missionById = (current: RelaisState, id: string) =>
 
 describe('relaisReducer', () => {
   it('proposes a mission to someone else and confirms it when self assigned', () => {
+    const slot = { start: '2025-03-14T11:15:00.000Z', end: '2025-03-14T11:25:00.000Z', due: null }
     const proposed = relaisReducer(state, {
       type: 'mission/assign',
-      missionId: 'm-studio-access',
-      assigneeId: 'yanis',
-      start: '2025-10-17T13:30:00+02:00',
-      end: '2025-10-17T14:00:00+02:00',
-      due: null,
-      actorId: 'nora',
+      missionId: 'm-3',
+      assigneeId: 'paul',
+      ...slot,
+      actorId: 'claire',
     })
-    expect(missionById(proposed, 'm-studio-access')?.status).toBe('proposed')
+    expect(missionById(proposed, 'm-3')?.status).toBe('proposed')
 
     const selfAssigned = relaisReducer(state, {
       type: 'mission/assign',
-      missionId: 'm-studio-access',
-      assigneeId: 'nora',
-      start: '2025-10-17T13:30:00+02:00',
-      end: '2025-10-17T14:00:00+02:00',
-      due: null,
-      actorId: 'nora',
+      missionId: 'm-3',
+      assigneeId: 'claire',
+      ...slot,
+      actorId: 'claire',
     })
-    expect(missionById(selfAssigned, 'm-studio-access')?.status).toBe('accepted')
+    expect(missionById(selfAssigned, 'm-3')?.status).toBe('accepted')
   })
 
   it('sends a declined mission back to assignment and keeps the old slot in history', () => {
     const next = relaisReducer(state, {
       type: 'mission/decline',
-      missionId: 'm-vallon-cleaning',
-      actorId: 'lucie',
+      missionId: 'm-2',
+      actorId: 'hugo',
     })
 
-    expect(missionById(next, 'm-vallon-cleaning')).toMatchObject({
+    expect(missionById(next, 'm-2')).toMatchObject({
       status: 'to_assign',
       assigneeId: null,
       start: null,
     })
     expect(next.history.at(-1)).toMatchObject({
       action: 'mission_declined',
-      actorId: 'lucie',
-      before: 'ven. 17 oct., 14 h 30 – 16 h 30',
+      actorId: 'hugo',
+      before: 'ven. 14 mars, 12 h 00 – 12 h 15',
     })
   })
 
-  it('moves the demo clock forward with each recorded event', () => {
+  it('moves the clock forward with each recorded event', () => {
     const next = relaisReducer(state, {
       type: 'mission/complete',
-      missionId: 'm-studio-cleaning',
-      actorId: 'lucie',
+      missionId: 'm-1',
+      actorId: 'ines',
     })
     expect(Date.parse(next.clock)).toBeGreaterThan(Date.parse(state.clock))
     expect(next.history).toHaveLength(state.history.length + 1)
@@ -70,13 +67,13 @@ describe('relaisReducer', () => {
     const next = relaisReducer(state, {
       type: 'incident/close',
       incidentId: 'inc-1',
-      actorId: 'yanis',
+      actorId: 'hugo',
     })
     const incident = next.incidents.find((report) => report.id === 'inc-1')
 
-    expect(incident?.closedBy).toBe('yanis')
+    expect(incident?.closedBy).toBe('hugo')
     expect(incident?.closedAt).toBe(next.clock)
-    expect(next.history.at(-1)).toMatchObject({ action: 'incident_closed', actorId: 'yanis' })
+    expect(next.history.at(-1)).toMatchObject({ action: 'incident_closed', actorId: 'hugo' })
   })
 
   it('records the blocking flag change with old and new values', () => {
@@ -84,7 +81,7 @@ describe('relaisReducer', () => {
       type: 'incident/set-blocking',
       incidentId: 'inc-1',
       blocking: false,
-      actorId: 'nora',
+      actorId: 'claire',
     })
     expect(next.history.at(-1)).toMatchObject({ before: 'Bloquant', after: 'Non bloquant' })
   })
@@ -92,60 +89,56 @@ describe('relaisReducer', () => {
   it('changes the arrival time without touching mission slots', () => {
     const next = relaisReducer(state, {
       type: 'booking/change-arrival',
-      bookingId: 'RL-4837',
-      checkIn: '2025-10-17T14:30:00+02:00',
-      actorId: 'nora',
+      bookingId: 'B-2',
+      checkIn: '2025-03-14T14:30:00.000Z',
+      actorId: 'claire',
     })
-    const booking = next.bookings.find((stay) => stay.id === 'RL-4837')
-    const loftMissions = (current: RelaisState) =>
-      current.missions.filter((mission) => mission.rotationId === 'rot-loft-1017')
+    const canalMissions = (current: RelaisState) =>
+      current.missions.filter((mission) => mission.rotationId === 'rot-canal')
 
-    expect(booking?.checkIn).toBe('2025-10-17T14:30:00+02:00')
-    expect(loftMissions(next).map((mission) => mission.end)).toEqual(
-      loftMissions(state).map((mission) => mission.end),
+    expect(next.bookings.find((stay) => stay.id === 'B-2')?.checkIn).toBe(
+      '2025-03-14T14:30:00.000Z',
     )
-    expect(next.history.at(-1)).toMatchObject({ before: '15 h 00', after: '14 h 30' })
+    expect(canalMissions(next).map((mission) => mission.end)).toEqual(
+      canalMissions(state).map((mission) => mission.end),
+    )
+    expect(next.history.at(-1)).toMatchObject({ before: '16 h 00', after: '15 h 30' })
   })
 
-  it('flags the open missions of a cancelled booking for review', () => {
+  it('flags the assigned missions of a cancelled booking for review', () => {
     const next = relaisReducer(state, {
       type: 'booking/cancel',
-      bookingId: 'RL-4858',
-      actorId: 'nora',
+      bookingId: 'B-2',
+      actorId: 'claire',
     })
     const flagged = next.missions
       .filter((mission) => mission.needsReview)
       .map((mission) => mission.id)
 
-    expect(next.bookings.find((booking) => booking.id === 'RL-4858')?.status).toBe('cancelled')
-    expect(flagged).toEqual(['m-studio-1020-cleaning', 'm-studio-1020-inspection'])
+    expect(next.bookings.find((booking) => booking.id === 'B-2')?.status).toBe('cancelled')
+    expect(flagged).toEqual(['m-1', 'm-2'])
   })
 
   it('removes a released mission from the review list', () => {
     const cancelled = relaisReducer(state, {
       type: 'booking/cancel',
-      bookingId: 'RL-4858',
-      actorId: 'nora',
+      bookingId: 'B-2',
+      actorId: 'claire',
     })
     const released = relaisReducer(cancelled, {
       type: 'mission/release',
-      missionId: 'm-studio-1020-cleaning',
-      actorId: 'nora',
+      missionId: 'm-1',
+      actorId: 'claire',
     })
 
-    expect(
-      released.missions.find((mission) => mission.id === 'm-studio-1020-cleaning'),
-    ).toMatchObject({
-      assigneeId: null,
-      needsReview: false,
-    })
+    expect(missionById(released, 'm-1')).toMatchObject({ assigneeId: null, needsReview: false })
   })
 
   it('pulls the pending airbnb reservations and messages on sync', () => {
     const synced = relaisReducer(state, { type: 'airbnb/sync' })
 
-    expect(synced.bookings.some((booking) => booking.id === 'RL-4884')).toBe(true)
-    expect(synced.airbnb.events[0]).toMatchObject({ bookingId: 'RL-4884', at: state.clock })
+    expect(synced.bookings.some((booking) => booking.id === 'B-4')).toBe(true)
+    expect(synced.airbnb.events[0]).toMatchObject({ bookingId: 'B-4', at: state.clock })
     expect(synced.airbnb.lastSyncAt).toBe(state.clock)
 
     const again = relaisReducer(synced, { type: 'airbnb/sync' })
