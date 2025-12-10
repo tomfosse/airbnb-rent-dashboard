@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { ListingPhoto } from '../components/ListingPhoto'
+import { NoListings } from '../components/NoListings'
 import { StatusBadge } from '../components/StatusBadge'
 import { bookedNights } from '../domain/airbnb'
 import { formatEuros } from '../lib/money'
@@ -47,6 +49,15 @@ export function ListingsPage() {
           (b.next ? Date.parse(b.next.checkIn) : Infinity),
     )
 
+  if (rows.length === 0) {
+    return (
+      <section className="listings-page">
+        <h1>Annonces</h1>
+        <NoListings />
+      </section>
+    )
+  }
+
   return (
     <section className="listings-page">
       <header className="listings-page__header">
@@ -61,14 +72,7 @@ export function ListingsPage() {
           return (
             <li key={property.id} className="listing">
               <div className="listing__picture">
-                <img
-                  src={`/listings/${property.id}.jpg`}
-                  alt=""
-                  width={800}
-                  height={800}
-                  loading="lazy"
-                  decoding="async"
-                />
+                <ListingPhoto property={property} loading="lazy" />
               </div>
               <div className="listing__body">
                 <div className="listing__heading">

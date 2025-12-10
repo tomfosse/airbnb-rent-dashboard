@@ -1,6 +1,7 @@
 import { CalendarX2, SearchX } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
+import { NoListings } from '../components/NoListings'
 import { readinessLabels } from '../domain/readiness'
 import type { Readiness } from '../domain/readiness'
 import {
@@ -57,6 +58,15 @@ export function TodayPage() {
       (filters.propertyId === 'all' || view.property.id === filters.propertyId) &&
       (filters.status === 'all' || view.readiness.status === filters.status),
   )
+
+  if (properties.length === 0) {
+    return (
+      <section className="today">
+        <h1>Tableau de bord</h1>
+        <NoListings />
+      </section>
+    )
+  }
 
   return (
     <section className="today">

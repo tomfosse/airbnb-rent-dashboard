@@ -1,49 +1,52 @@
 import { describe, expect, it } from 'vitest'
-import { createDemoState } from '../data/demo'
+import { workspace } from '../test/fixtures'
+import type { Rotation } from './types'
 import { monthNights, monthRevenue, punctuality } from './listing'
 
-const state = createDemoState()
-const property = (id: string) => state.properties.find((place) => place.id === id)!
-const rotationsOf = (id: string) => state.rotations.filter((rotation) => rotation.propertyId === id)
+const state = workspace()
+const canal = state.properties.find((place) => place.id === 'canal')!
+
+const finished = (id: string, delayMinutes: number): Rotation => ({
+  id,
+  propertyId: 'canal',
+  arrivalId: id,
+  outcome: { readyAt: '2025-03-01T14:00:00.000Z', delayMinutes, cause: null },
+})
 
 describe('monthNights', () => {
   it('counts the booked nights of the whole month, past ones included', () => {
-    expect(monthNights(state.bookings, property('studio-panier'), state.clock)).toEqual({
-      booked: 22,
-      length: 31,
-    })
+    expect(monthNights(state.bookings, canal, state.clock)).toEqual({ booked: 7, length: 31 })
   })
 })
 
 describe('monthRevenue', () => {
   it('splits the payouts of the month between paid and expected', () => {
-    expect(monthRevenue(state.bookings, property('loft-prado'), state.clock, new Set())).toEqual({
-      expected: 2955,
-      paid: 1829,
+    expect(monthRevenue(state.bookings, canal, state.clock, new Set())).toEqual({
+      expected: 611,
+      paid: 349,
     })
   })
 
   it('counts a payout as paid as soon as Airbnb sends it', () => {
-    const revenue = monthRevenue(
-      state.bookings,
-      property('saint-victor'),
-      state.clock,
-      new Set(['RL-4822']),
-    )
-    expect(revenue).toEqual({ expected: 524, paid: 524 })
+    expect(monthRevenue(state.bookings, canal, state.clock, new Set(['B-2']))).toEqual({
+      expected: 611,
+      paid: 611,
+    })
   })
 })
 
 describe('punctuality', () => {
   it('counts the preparations finished on time and the average delay of the others', () => {
-    expect(punctuality(rotationsOf('studio-panier'))).toEqual({
-      total: 4,
-      onTime: 2,
-      averageDelay: 28,
-    })
+    const rotations = [
+      finished('r-1', 0),
+      finished('r-2', 20),
+      finished('r-3', 0),
+      finished('r-4', 35),
+    ]
+    expect(punctuality(rotations)).toEqual({ total: 4, onTime: 2, averageDelay: 28 })
   })
 
   it('stays at zero when the listing has no finished preparation yet', () => {
-    expect(punctuality(rotationsOf('goudes'))).toEqual({ total: 0, onTime: 0, averageDelay: 0 })
+    expect(punctuality(state.rotations)).toEqual({ total: 0, onTime: 0, averageDelay: 0 })
   })
 })

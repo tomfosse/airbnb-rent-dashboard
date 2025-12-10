@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createDemoState } from '../data/demo'
+import { workspace } from '../test/fixtures'
 import { findConflicts, findProviderOverlaps, slotsOverlap } from './conflicts'
 import type { Mission } from './types'
 
@@ -59,14 +59,29 @@ describe('findConflicts', () => {
 })
 
 describe('findProviderOverlaps', () => {
-  it('finds lucie booked at the studio and cours julien on october 20', () => {
-    const overlaps = findProviderOverlaps(createDemoState().missions)
+  it('finds ines booked at the canal and the halles at the same time', () => {
+    const missions = workspace().missions.map((mission) =>
+      mission.id === 'm-4'
+        ? {
+            ...mission,
+            assigneeId: 'ines',
+            start: '2025-03-14T10:00:00.000Z',
+            end: '2025-03-14T11:30:00.000Z',
+            status: 'accepted' as const,
+          }
+        : mission,
+    )
+    const overlaps = findProviderOverlaps(missions)
 
     expect(overlaps).toHaveLength(1)
     expect(overlaps[0]).toMatchObject({
-      assigneeId: 'lucie',
-      first: { id: 'm-studio-1020-cleaning' },
-      second: { id: 'm-julien-1020-cleaning' },
+      assigneeId: 'ines',
+      first: { id: 'm-1' },
+      second: { id: 'm-4' },
     })
+  })
+
+  it('finds nothing when each person has one slot at a time', () => {
+    expect(findProviderOverlaps(workspace().missions)).toEqual([])
   })
 })

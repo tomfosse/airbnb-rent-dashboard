@@ -1,12 +1,57 @@
-name: relais
+name: rent-manager
 
 services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rent_manager}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est requis dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:-rent_manager}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      target: api
+    image: rent-manager-api:latest
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3001
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:3001/api/health']
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
   web:
     build:
       context: .
-    image: relais:latest
+      target: web
+    image: rent-manager-web:latest
     ports:
       - '${RELAIS_PORT:-8080}:8080'
+    depends_on:
+      - api
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -21,3 +66,6 @@ services:
       timeout: 3s
       start_period: 5s
       retries: 3
+
+volumes:
+  db-data:

@@ -205,7 +205,15 @@
   }
 
   .topbar__brand {
-    width: 100%;
+    flex: 1;
+  }
+
+  .topbar__account {
+    order: 1;
+  }
+
+  .topbar__nav {
+    order: 2;
   }
 
   .topbar__nav {
@@ -219,5 +227,41 @@
 
   .shell__main {
     padding: var(--space-5) var(--space-4) var(--space-6);
+  }
+}
+
+.topbar__account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+
+.topbar__user {
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.topbar__sign-out {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  color: var(--ink);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.topbar__sign-out:hover {
+  background: var(--surface-sunken);
+}
+
+@media (max-width: 760px) {
+  .topbar__user {
+    display: none;
   }
 }

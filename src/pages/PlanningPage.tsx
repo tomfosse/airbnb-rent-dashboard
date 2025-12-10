@@ -1,6 +1,6 @@
 import { CalendarCheck, CircleCheck, CircleDashed, Timer, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { DEMO_DAY } from '../data/demo'
+import { NoListings } from '../components/NoListings'
 import { findProviderOverlaps } from '../domain/conflicts'
 import { readinessLabels } from '../domain/readiness'
 import type { Readiness } from '../domain/readiness'
@@ -11,11 +11,13 @@ import {
   formatDuration,
   formatHour,
   minutesBetween,
+  toZonedIso,
 } from '../lib/time'
 import { buildRotationView, canManageProperty } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
 import './PlanningPage.css'
 
+const PARIS = 'Europe/Paris'
 const DAY_MINUTES = 24 * 60
 const DAYS = 7
 const SHORT_TURNOVER_MINUTES = 5 * 60
@@ -34,7 +36,7 @@ const clampPercent = (value: number) => Math.min(Math.max(value, 0), 100)
 
 export function PlanningPage() {
   const { state, currentPerson } = useRelais()
-  const weekStart = `${DEMO_DAY}T00:00:00+02:00`
+  const weekStart = toZonedIso(dateInputValue(state.clock, PARIS), '00:00', PARIS)
   const weekMinutes = DAYS * DAY_MINUTES
   const days = Array.from({ length: DAYS }, (_, index) =>
     addMinutes(weekStart, index * DAY_MINUTES),
@@ -50,6 +52,15 @@ export function PlanningPage() {
   const propertyOf = (rotationId: string) => {
     const rotation = state.rotations.find((turnover) => turnover.id === rotationId)
     return state.properties.find((property) => property.id === rotation?.propertyId)
+  }
+
+  if (properties.length === 0) {
+    return (
+      <section className="planning">
+        <h1>Planning des sept prochains jours</h1>
+        <NoListings />
+      </section>
+    )
   }
 
   return (

@@ -1,0 +1,14 @@
+.listing-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.listing-photo.listing-photo--missing {
+  display: grid;
+  min-height: 160px;
+  place-items: center;
+  color: var(--ink-faint);
+  background: var(--surface-sunken);
+}

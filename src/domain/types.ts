@@ -24,6 +24,7 @@ export interface Property {
   timeZone: string
   steps: StepTemplate[]
   airbnbListingId: string
+  photoUrl: string | null
   nightlyRate: number
   capacity: number
   bedrooms: number
@@ -143,7 +144,7 @@ export interface AirbnbEvent {
 }
 
 export interface AirbnbSync {
-  lastSyncAt: string
+  lastSyncAt: string | null
   events: AirbnbEvent[]
   pending: { events: AirbnbEvent[]; bookings: Booking[] }
 }

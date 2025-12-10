@@ -1,64 +1,59 @@
 import { describe, expect, it } from 'vitest'
-import { createDemoState } from '../data/demo'
 import type { RelaisState } from '../domain/types'
+import { workspace } from '../test/fixtures'
 import { relaisReducer } from './reducer'
 import type { RelaisAction } from './reducer'
-import { buildRotationView, compareArrivals, upcomingArrivals } from './selectors'
-
-const nora = 'nora'
-const yanis = 'yanis'
-const lucie = 'lucie'
+import { buildRotationView } from './selectors'
 
 function play(state: RelaisState, actions: RelaisAction[]) {
   return actions.reduce(relaisReducer, state)
 }
 
-function studio(state: RelaisState) {
-  const rotation = state.rotations.find((turnover) => turnover.id === 'rot-studio-1017')!
+function canal(state: RelaisState) {
+  const rotation = state.rotations.find((turnover) => turnover.id === 'rot-canal')!
   return buildRotationView(state, rotation)!
 }
 
-describe('studio panier demo scenario', () => {
-  it('starts at the top of the today view as at risk because of the lock', () => {
-    const state = createDemoState()
-    const [first] = upcomingArrivals(state, state.people[0]).sort(compareArrivals)
+describe('canal arrival with a broken key box', () => {
+  it('starts at risk because the access is blocked', () => {
+    const view = canal(workspace())
 
-    expect(first.property.name).toBe('Studio Panier')
-    expect(first.readiness.status).toBe('at_risk')
-    expect(first.readiness.causes[0].label).toBe('Accès bloqué')
+    expect(view.readiness.status).toBe('at_risk')
+    expect(view.readiness.causes[0].label).toBe('Accès bloqué')
   })
 
-  it('stays at risk when a step is finished while the lock incident is open', () => {
-    const state = play(createDemoState(), [
-      { type: 'mission/complete', missionId: 'm-studio-cleaning', actorId: lucie },
+  it('stays at risk when a step is finished while the incident is open', () => {
+    const state = play(workspace(), [
+      { type: 'mission/complete', missionId: 'm-1', actorId: 'ines' },
     ])
 
-    expect(studio(state).missions[0].status).toBe('done')
-    expect(studio(state).readiness.status).toBe('at_risk')
+    expect(canal(state).missions[0].status).toBe('done')
+    expect(canal(state).readiness.status).toBe('at_risk')
   })
 
-  it('becomes ready once the co-host checked the lock and every step is confirmed', () => {
-    const state = play(createDemoState(), [
+  it('becomes ready once the key box is fixed and every step is done', () => {
+    const state = play(workspace(), [
       {
         type: 'mission/assign',
-        missionId: 'm-studio-access',
-        assigneeId: yanis,
-        start: '2025-10-17T13:20:00+02:00',
-        end: '2025-10-17T13:40:00+02:00',
+        missionId: 'm-3',
+        assigneeId: 'hugo',
+        start: '2025-03-14T11:15:00.000Z',
+        end: '2025-03-14T11:25:00.000Z',
         due: null,
-        actorId: nora,
+        actorId: 'claire',
       },
-      { type: 'mission/accept', missionId: 'm-studio-access', actorId: yanis },
-      { type: 'incident/close', incidentId: 'inc-1', actorId: yanis },
-      { type: 'mission/complete', missionId: 'm-studio-access', actorId: yanis },
-      { type: 'mission/complete', missionId: 'm-studio-cleaning', actorId: lucie },
-      { type: 'mission/complete', missionId: 'm-studio-inspection', actorId: yanis },
+      { type: 'mission/accept', missionId: 'm-3', actorId: 'hugo' },
+      { type: 'mission/accept', missionId: 'm-2', actorId: 'hugo' },
+      { type: 'incident/close', incidentId: 'inc-1', actorId: 'hugo' },
+      { type: 'mission/complete', missionId: 'm-1', actorId: 'ines' },
+      { type: 'mission/complete', missionId: 'm-2', actorId: 'hugo' },
+      { type: 'mission/complete', missionId: 'm-3', actorId: 'hugo' },
     ])
 
-    expect(studio(state).readiness.status).toBe('ready')
+    expect(canal(state).readiness.status).toBe('ready')
     const authors = state.history
-      .filter((event) => event.rotationId === 'rot-studio-1017' && event.action === 'mission_done')
+      .filter((event) => event.rotationId === 'rot-canal' && event.action === 'mission_done')
       .map((event) => event.actorId)
-    expect(authors).toEqual([yanis, lucie, yanis])
+    expect(authors).toEqual(['ines', 'hugo', 'hugo'])
   })
 })
