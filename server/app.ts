@@ -107,6 +107,7 @@ export async function buildApp({ config, db, now = () => new Date() }: AppOption
       return reply.code(401).send({ message: 'Email ou mot de passe incorrect.' })
     }
     signInThrottle.clear(attemptKey)
+    await db.query('delete from sessions where expires_at <= $1', [now()])
     const sessionId = randomBytes(32).toString('base64url')
     const expiresAt = new Date(now().getTime() + config.SESSION_TTL_DAYS * DAY_MS)
     await db.query('insert into sessions (id, person_id, expires_at) values ($1, $2, $3)', [
