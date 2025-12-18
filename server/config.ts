@@ -12,7 +12,7 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(3001),
   APP_URL: z.url(),
   DATABASE_URL: z.string().startsWith('postgres'),
-  SESSION_SECRET: z.string().min(32, 'SESSION_SECRET doit faire au moins 32 caractères'),
+  SESSION_SECRET: z.string().min(32, 'au moins 32 caractères'),
   SESSION_TTL_DAYS: z.coerce.number().int().positive().default(30),
   RENT_MANAGER_MODE: z.enum(['accounts', 'demo']).default('accounts'),
   AIRBNB_CLIENT_ID: optional,

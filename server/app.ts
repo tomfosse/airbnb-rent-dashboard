@@ -9,13 +9,16 @@ import { parseAction } from './actions'
 import { airbnbConfigured } from './config'
 import type { Config } from './config'
 import type { Database, Queryable } from './db'
-import { verifyPassword } from './passwords'
+import { hashPassword, verifyPassword } from './passwords'
 import { canPerform, withActor } from './permissions'
 import { getSetting, loadPerson, loadState, saveChanges } from './repository'
+import { createThrottle } from './throttle'
 
 const SESSION_COOKIE = 'rm_session'
 const WRITE_LOCK = 4_242_001
 const DAY_MS = 24 * 60 * 60 * 1000
+const SIGN_IN_ATTEMPTS = 5
+const SIGN_IN_WINDOW_MS = 15 * 60 * 1000
 
 const credentials = z.object({
   email: z.email().max(200),
@@ -37,6 +40,8 @@ export async function buildApp({ config, db, now = () => new Date() }: AppOption
   await app.register(cookie, { secret: config.SESSION_SECRET })
 
   const demo = config.RENT_MANAGER_MODE === 'demo'
+  const signInThrottle = createThrottle({ limit: SIGN_IN_ATTEMPTS, windowMs: SIGN_IN_WINDOW_MS })
+  const unknownAccountHash = hashPassword(randomBytes(16).toString('hex'))
 
   async function clockOf(tx: Queryable) {
     if (demo) return (await getSetting(tx, 'clock')) ?? now().toISOString()
@@ -81,15 +86,28 @@ export async function buildApp({ config, db, now = () => new Date() }: AppOption
     if (!body.success) {
       return reply.code(400).send({ message: 'Saisissez votre email et votre mot de passe.' })
     }
+    const attemptKey = `${request.ip}|${body.data.email.toLowerCase()}`
+    const waitMs = signInThrottle.retryAfter(attemptKey, now().getTime())
+    if (waitMs > 0) {
+      const minutes = Math.ceil(waitMs / 60_000)
+      return reply
+        .code(429)
+        .header('retry-after', Math.ceil(waitMs / 1000))
+        .send({ message: `Trop de tentatives. Réessayez dans ${minutes} min.` })
+    }
     const { rows } = await db.query<{ id: string; password_hash: string | null }>(
       'select id, password_hash from people where lower(email) = lower($1)',
       [body.data.email],
     )
     const account = rows[0]
-    const valid = await verifyPassword(body.data.password, account?.password_hash ?? null)
+    const storedHash = account?.password_hash ?? (await unknownAccountHash)
+    const valid = await verifyPassword(body.data.password, storedHash)
     if (!account || !valid) {
+      signInThrottle.fail(attemptKey, now().getTime())
       return reply.code(401).send({ message: 'Email ou mot de passe incorrect.' })
     }
+    signInThrottle.clear(attemptKey)
+    await db.query('delete from sessions where expires_at <= $1', [now()])
     const sessionId = randomBytes(32).toString('base64url')
     const expiresAt = new Date(now().getTime() + config.SESSION_TTL_DAYS * DAY_MS)
     await db.query('insert into sessions (id, person_id, expires_at) values ($1, $2, $3)', [

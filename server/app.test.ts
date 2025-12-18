@@ -56,6 +56,37 @@ describe('accounts mode', () => {
     expect(response.json().message).toBe('Email ou mot de passe incorrect.')
   })
 
+  it('pauses sign in after five wrong passwords for the same account', async () => {
+    const clock = new Date('2025-12-15T09:00:00.000Z')
+    const app = await buildApp({ config: testConfig(), db, now: () => clock })
+    const attempt = (password: string) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/session',
+        payload: { email: 'claire@example.com', password },
+      })
+    for (let count = 0; count < 5; count += 1) {
+      expect((await attempt('wrong')).statusCode).toBe(401)
+    }
+
+    const blocked = await attempt('correct horse')
+    expect(blocked.statusCode).toBe(429)
+    expect(blocked.headers['retry-after']).toBe('900')
+    expect(blocked.json().message).toBe('Trop de tentatives. Réessayez dans 15 min.')
+  })
+
+  it('removes expired sessions when someone signs in', async () => {
+    await db.query(
+      "insert into sessions (id, person_id, expires_at) values ('old', 'ines', '2020-01-01')",
+    )
+    const app = await buildApp({ config: testConfig(), db })
+    await signIn(app, 'claire@example.com')
+
+    const { rows } = await db.query<{ id: string }>('select id from sessions')
+    expect(rows.map((row) => row.id)).not.toContain('old')
+    expect(rows).toHaveLength(1)
+  })
+
   it('records an action under the signed-in person whatever the client sends', async () => {
     const app = await buildApp({ config: testConfig(), db })
     const headers = await signIn(app, 'claire@example.com')

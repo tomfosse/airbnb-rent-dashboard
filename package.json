@@ -1,8 +1,12 @@
 {
-  "name": "relais",
+  "name": "rent-manager",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "description": "Arrivées, préparations, incidents et versements des logements Airbnb, pour les hôtes et leurs équipes de ménage.",
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "vite",
     "dev:api": "tsx watch --env-file=.env server/index.ts",
@@ -13,7 +17,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
+    "typecheck": "tsc -b",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "preview": "vite preview"
   },
   "dependencies": {
