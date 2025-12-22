@@ -1,5 +1,5 @@
 import { evaluateReadiness } from '../domain/readiness'
-import type { RotationReadiness } from '../domain/readiness'
+import type { CauseCode, RotationReadiness } from '../domain/readiness'
 import type {
   Booking,
   Incident,
@@ -127,4 +127,62 @@ export function missionsToReview(state: RelaisState, person: Person) {
       return property && canManageProperty(person, property.id) ? { mission, property } : null
     })
     .filter((review): review is { mission: Mission; property: Property } => review !== null)
+}
+
+export const LOW_MARGIN_MINUTES = 30
+
+export type AlertCode = Exclude<CauseCode, 'awaiting_confirmation'> | 'low_margin'
+
+const alertOrder: Record<AlertCode, number> = {
+  blocking_incident: 0,
+  overdue: 1,
+  late_finish: 2,
+  unassigned: 3,
+  no_slot: 4,
+  low_margin: 5,
+}
+
+export interface UrgentAlert {
+  key: string
+  code: AlertCode
+  label: string
+  view: RotationView
+  missionId?: string
+  incidentId?: string
+}
+
+function alertsOf(view: RotationView): UrgentAlert[] {
+  const key = view.rotation.id
+  const alerts = view.readiness.causes
+    .filter((cause) => cause.code !== 'awaiting_confirmation')
+    .map(
+      (cause): UrgentAlert => ({
+        key: `${key}-${cause.code}-${cause.missionId ?? cause.incidentId ?? ''}`,
+        code: cause.code as AlertCode,
+        label: cause.label,
+        view,
+        missionId: cause.missionId,
+        incidentId: cause.incidentId,
+      }),
+    )
+  const { margin } = view.readiness
+  if (margin.kind === 'known' && margin.minutes >= 0 && margin.minutes < LOW_MARGIN_MINUTES) {
+    alerts.push({
+      key: `${key}-low_margin`,
+      code: 'low_margin',
+      label: `Marge de ${margin.minutes} min seulement`,
+      view,
+    })
+  }
+  return alerts
+}
+
+export function urgentAlerts(state: RelaisState, person: Person) {
+  return upcomingArrivals(state, person)
+    .flatMap(alertsOf)
+    .sort(
+      (a, b) =>
+        alertOrder[a.code] - alertOrder[b.code] ||
+        Date.parse(a.view.readiness.deadline) - Date.parse(b.view.readiness.deadline),
+    )
 }
