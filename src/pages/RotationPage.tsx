@@ -1,6 +1,6 @@
 import { ArrowLeft, CalendarX2, SearchX } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { IncidentForm } from '../components/IncidentForm'
 import { marginLabel } from '../components/marginLabel'
@@ -21,11 +21,19 @@ import './RotationPage.css'
 export function RotationPage() {
   const { rotationId } = useParams()
   const { state, currentPerson } = useRelais()
+  const { hash } = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [assigning, setAssigning] = useState<Mission | null>(null)
   const [reporting, setReporting] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const rotation = state.rotations.find((turnover) => turnover.id === rotationId)
   const view = rotation && buildRotationView(state, rotation)
+  const targetId = decodeURIComponent(hash.slice(1))
+
+  useEffect(() => {
+    if (!targetId) return
+    document.getElementById(targetId)?.scrollIntoView({ block: 'center' })
+  }, [targetId])
 
   if (!view) {
     return (
@@ -43,6 +51,15 @@ export function RotationPage() {
   const timeZone = property.timeZone
   const cancelled = arrival.status === 'cancelled'
   const canManage = canManageProperty(currentPerson, property.id) && !cancelled
+  const requestedId = searchParams.get('attribuer')
+  const requested = canManage
+    ? view.missions.find((mission) => mission.id === requestedId && mission.status !== 'done')
+    : undefined
+  const assignTarget = assigning ?? requested ?? null
+  const closeAssign = () => {
+    setAssigning(null)
+    if (requestedId) setSearchParams({}, { replace: true })
+  }
   const when = (iso: string) => `${formatDay(iso, timeZone)} à ${formatHour(iso, timeZone)}`
 
   return (
@@ -127,6 +144,7 @@ export function RotationPage() {
             people={state.people}
             timeZone={timeZone}
             canManage={canManage}
+            highlightedId={targetId}
           />
           <RotationTimeline view={view} now={state.clock} />
           <StepList
@@ -159,9 +177,7 @@ export function RotationPage() {
           onClose={() => setReporting(false)}
         />
       )}
-      {assigning && (
-        <AssignDialog mission={assigning} view={view} onClose={() => setAssigning(null)} />
-      )}
+      {assignTarget && <AssignDialog mission={assignTarget} view={view} onClose={closeAssign} />}
     </article>
   )
 }
