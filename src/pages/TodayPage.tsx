@@ -10,6 +10,7 @@ import {
   missionsToReview,
   upcomingArrivals,
   upcomingDepartures,
+  urgentAlerts,
 } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
 import { AirbnbFeed } from './control/AirbnbFeed'
@@ -21,6 +22,7 @@ import { DepartureList } from './today/DepartureList'
 import { MyDayMissions } from './today/MyDayMissions'
 import { ReviewList } from './today/ReviewList'
 import { TodayFilters } from './today/TodayFilters'
+import { UrgentList } from './today/UrgentList'
 import type { ArrivalFilters } from './today/TodayFilters'
 import './control/control.css'
 import './TodayPage.css'
@@ -52,6 +54,7 @@ export function TodayPage() {
   const arrivals = upcomingArrivals(state, currentPerson).sort(compareArrivals)
   const departures = upcomingDepartures(state, currentPerson)
   const toReview = missionsToReview(state, currentPerson)
+  const alerts = urgentAlerts(state, currentPerson)
 
   const visibleArrivals = arrivals.filter(
     (view) =>
@@ -74,6 +77,7 @@ export function TodayPage() {
         <h1 className="visually-hidden">Tableau de bord</h1>
         <SyncStatus />
       </header>
+      <UrgentList alerts={alerts} now={state.clock} />
       <ReviewList reviews={toReview} people={state.people} />
       <div className="today__top">
         <AirbnbFeed properties={properties} />

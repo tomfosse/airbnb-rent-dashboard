@@ -9,9 +9,16 @@ interface IncidentListProps {
   people: Person[]
   timeZone: string
   canManage: boolean
+  highlightedId?: string
 }
 
-export function IncidentList({ incidents, people, timeZone, canManage }: IncidentListProps) {
+export function IncidentList({
+  incidents,
+  people,
+  timeZone,
+  canManage,
+  highlightedId,
+}: IncidentListProps) {
   const { dispatch, currentPerson, notify } = useRelais()
   const sorted = incidents.toSorted(
     (a, b) => Number(Boolean(a.closedAt)) - Number(Boolean(b.closedAt)),
@@ -28,13 +35,14 @@ export function IncidentList({ incidents, people, timeZone, canManage }: Inciden
         {sorted.map((incident) => (
           <li
             key={incident.id}
-            className={
-              incident.closedAt
-                ? 'incident incident--closed'
-                : incident.blocking
-                  ? 'incident incident--blocking'
-                  : 'incident'
-            }
+            id={incident.id}
+            className={[
+              'incident',
+              incident.closedAt ? 'incident--closed' : incident.blocking && 'incident--blocking',
+              incident.id === highlightedId && 'incident--highlighted',
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
             <div className="incident__heading">
               <ShieldAlert size={18} aria-hidden="true" />

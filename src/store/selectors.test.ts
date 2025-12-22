@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { workspace } from '../test/fixtures'
-import { compareArrivals, upcomingArrivals } from './selectors'
+import { compareArrivals, upcomingArrivals, urgentAlerts } from './selectors'
 
 function withHallesArrivingFirst() {
   const state = workspace()
@@ -39,5 +39,45 @@ describe('upcomingArrivals', () => {
     const propertyIds = upcomingArrivals(state, state.people[0]).map((view) => view.property.id)
 
     expect(propertyIds).toEqual(['canal'])
+  })
+})
+
+describe('urgentAlerts', () => {
+  it('puts the blocked access first and leaves out missions awaiting an answer', () => {
+    const state = workspace()
+    const alerts = urgentAlerts(state, state.people[0]).map((alert) => [alert.code, alert.label])
+
+    expect(alerts).toEqual([
+      ['blocking_incident', 'Accès bloqué'],
+      ['unassigned', 'Accès voyageur vérifié sans responsable'],
+    ])
+  })
+
+  it('warns when the preparation ends just before the deadline', () => {
+    const state = workspace()
+    const tight = {
+      ...state,
+      incidents: state.incidents.map((incident) => ({
+        ...incident,
+        closedAt: '2025-03-14T07:50:00.000Z',
+      })),
+      missions: state.missions.map((mission) =>
+        mission.id === 'm-2'
+          ? { ...mission, status: 'accepted' as const }
+          : mission.id === 'm-3'
+            ? {
+                ...mission,
+                assigneeId: 'hugo',
+                start: '2025-03-14T14:05:00.000Z',
+                end: '2025-03-14T14:15:00.000Z',
+                status: 'accepted' as const,
+              }
+            : mission,
+      ),
+    }
+
+    const alerts = urgentAlerts(tight, tight.people[0]).map((alert) => alert.label)
+
+    expect(alerts).toEqual(['Marge de 15 min seulement'])
   })
 })

@@ -18,7 +18,7 @@ export function StepList({ view, people, renderActions }: StepListProps) {
     people.find((person) => person.id === personId)?.name ?? 'Personne inconnue'
 
   return (
-    <section className="rotation__panel" aria-labelledby="steps-title">
+    <section id="etapes" className="rotation__panel" aria-labelledby="steps-title">
       <h2 id="steps-title">Étapes de préparation</h2>
       <ul className="steps">
         {missions.map((mission) => (

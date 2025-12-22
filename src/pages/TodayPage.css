@@ -387,6 +387,100 @@
   font-size: 0.875rem;
 }
 
+.urgent {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--risk-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.urgent h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--risk);
+  font-size: 1rem;
+}
+
+.urgent__count {
+  min-width: 22px;
+  padding: 0 var(--space-2);
+  border-radius: 11px;
+  background: var(--risk-bg);
+  font-size: 0.8125rem;
+  line-height: 22px;
+  text-align: center;
+}
+
+.urgent ul {
+  padding: 0;
+  margin: var(--space-2) 0 0;
+  list-style: none;
+}
+
+.urgent__item {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+}
+
+.urgent__item + .urgent__item {
+  border-top: 1px solid var(--line);
+}
+
+.urgent__deadline {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.urgent__deadline strong {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.urgent__item--risk .urgent__deadline strong {
+  color: var(--risk);
+}
+
+.urgent__what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.urgent__what strong {
+  font-weight: 600;
+}
+
+.urgent__what span {
+  color: var(--ink-soft);
+}
+
+.urgent__item--risk .urgent__what span {
+  color: var(--risk);
+  font-weight: 500;
+}
+
+.urgent__action {
+  white-space: nowrap;
+}
+
+.urgent--clear {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-color: var(--ready-line);
+  background: var(--ready-bg);
+  color: var(--ready);
+  font-weight: 500;
+}
+
 .review {
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--organize-line);
@@ -434,6 +528,21 @@
 }
 
 @media (max-width: 640px) {
+  .urgent {
+    padding: var(--space-4);
+  }
+
+  .urgent__item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .urgent__deadline {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
   .today-filters {
     display: grid;
     grid-template-columns: 1fr 1fr;
