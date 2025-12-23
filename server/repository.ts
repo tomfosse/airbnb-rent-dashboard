@@ -90,6 +90,7 @@ const missions: TableMapping<Mission> = {
     'status',
     'instructions',
     'needs_review',
+    'done_at',
   ],
   idOf: (mission) => mission.id,
   toRow: (mission) => [
@@ -106,6 +107,7 @@ const missions: TableMapping<Mission> = {
     mission.status,
     mission.instructions,
     mission.needsReview ?? false,
+    mission.doneAt ?? null,
   ],
 }
 
@@ -460,6 +462,7 @@ export async function loadState(db: Queryable, clock: string): Promise<RelaisSta
     status: row.status as Mission['status'],
     instructions: String(row.instructions),
     ...(row.needs_review ? { needsReview: true } : {}),
+    ...(row.done_at ? { doneAt: iso(row.done_at)! } : {}),
   }))
 
   return {

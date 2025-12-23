@@ -134,7 +134,9 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
     }
     case 'mission/complete': {
       const mission = findMission(state, action.missionId)
-      return record(updateMission(state, mission.id, { status: 'done' }), {
+      if (mission.status === 'done') return state
+      const doneAt = addMinutes(state.clock, 1)
+      return record(updateMission(state, mission.id, { status: 'done', doneAt }), {
         rotationId: mission.rotationId,
         action: 'mission_done',
         actorId: action.actorId,

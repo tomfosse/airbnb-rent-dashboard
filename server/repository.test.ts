@@ -37,6 +37,23 @@ describe('repository', () => {
     expect(reloaded.history.map((event) => event.id)).toEqual(['evt-1', 'evt-2'])
   })
 
+  it('keeps the time a step was finished', async () => {
+    const before = workspace()
+    await importState(db, before)
+    const after = relaisReducer(before, {
+      type: 'mission/complete',
+      missionId: 'm-1',
+      actorId: 'ines',
+    })
+    await saveChanges(db, before, after)
+
+    const reloaded = await loadState(db, after.clock)
+    expect(reloaded.missions.find((mission) => mission.id === 'm-1')).toMatchObject({
+      status: 'done',
+      doneAt: '2025-03-14T08:01:00.000Z',
+    })
+  })
+
   it('moves pending Airbnb bookings into the calendar on sync', async () => {
     const before = workspace()
     await importState(db, before)

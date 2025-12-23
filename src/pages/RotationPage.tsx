@@ -138,7 +138,14 @@ export function RotationPage() {
 
       <div className="rotation__columns">
         <div className="rotation__main">
-          {!cancelled && <CausesPanel causes={readiness.causes} />}
+          {!cancelled && (
+            <CausesPanel
+              readiness={readiness}
+              missions={view.missions}
+              now={state.clock}
+              timeZone={timeZone}
+            />
+          )}
           <IncidentList
             incidents={view.incidents}
             people={state.people}
@@ -150,6 +157,7 @@ export function RotationPage() {
           <StepList
             view={view}
             people={state.people}
+            now={state.clock}
             renderActions={(mission) =>
               canManage &&
               mission.status !== 'done' && (
