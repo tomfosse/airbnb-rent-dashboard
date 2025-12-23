@@ -12,12 +12,14 @@ export function MyMissionsPage() {
   const assigned = missionsAssignedTo(state, currentPerson.id)
   const open = assigned.filter(({ mission }) => mission.status !== 'done')
   const [next, ...later] = open
-  const doneToday = assigned.filter(
-    ({ mission, property }) =>
+  const doneToday = assigned.filter(({ mission, property }) => {
+    const finishedAt = mission.doneAt ?? mission.end
+    return (
       mission.status === 'done' &&
-      mission.end !== null &&
-      dateInputValue(mission.end, property.timeZone) === today,
-  )
+      finishedAt !== null &&
+      dateInputValue(finishedAt, property.timeZone) === today
+    )
+  })
 
   return (
     <section className="missions">
