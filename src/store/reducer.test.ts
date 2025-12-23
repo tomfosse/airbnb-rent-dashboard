@@ -63,6 +63,25 @@ describe('relaisReducer', () => {
     expect(next.history).toHaveLength(state.history.length + 1)
   })
 
+  it('records when a step was actually finished', () => {
+    const next = relaisReducer(state, {
+      type: 'mission/complete',
+      missionId: 'm-1',
+      actorId: 'ines',
+    })
+    const cleaning = next.missions.find((mission) => mission.id === 'm-1')!
+
+    expect(cleaning.doneAt).toBe('2025-03-14T08:01:00.000Z')
+    expect(cleaning.end).toBe('2025-03-14T10:45:00.000Z')
+  })
+
+  it('ignores a step finished twice', () => {
+    const action = { type: 'mission/complete', missionId: 'm-1', actorId: 'ines' } as const
+    const once = relaisReducer(state, action)
+
+    expect(relaisReducer(once, action)).toBe(once)
+  })
+
   it('keeps the author and time when an incident is closed', () => {
     const next = relaisReducer(state, {
       type: 'incident/close',

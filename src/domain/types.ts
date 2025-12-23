@@ -78,6 +78,7 @@ export interface Mission {
   status: MissionStatus
   instructions: string
   needsReview?: boolean
+  doneAt?: string
 }
 
 export type IncidentKind = 'access' | 'damage' | 'water' | 'supplies' | 'other'
