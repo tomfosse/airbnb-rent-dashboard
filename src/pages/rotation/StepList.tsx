@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { missionStatusLabels } from '../../domain/labels'
 import { missionDue } from '../../domain/schedule'
+import { momentLabel } from '../../domain/statusReason'
 import type { Mission, Person } from '../../domain/types'
 import { formatHour } from '../../lib/time'
 import type { RotationView } from '../../store/selectors'
@@ -8,10 +9,11 @@ import type { RotationView } from '../../store/selectors'
 interface StepListProps {
   view: RotationView
   people: Person[]
+  now: string
   renderActions?: (mission: Mission) => ReactNode
 }
 
-export function StepList({ view, people, renderActions }: StepListProps) {
+export function StepList({ view, people, now, renderActions }: StepListProps) {
   const { property, arrival, missions } = view
   const timeZone = property.timeZone
   const nameOf = (personId: string) =>
@@ -34,17 +36,28 @@ export function StepList({ view, people, renderActions }: StepListProps) {
             </div>
             <dl className="step__times tabular">
               <div>
-                <dt>Créneau</dt>
+                <dt>{mission.status === 'done' ? 'Prévue' : 'Créneau'}</dt>
                 <dd>
                   {mission.start && mission.end
                     ? `${formatHour(mission.start, timeZone)} – ${formatHour(mission.end, timeZone)}`
                     : 'À définir'}
                 </dd>
               </div>
-              <div>
-                <dt>Échéance</dt>
-                <dd>{formatHour(missionDue(mission, arrival.checkIn), timeZone)}</dd>
-              </div>
+              {mission.status === 'done' ? (
+                <div className="step__done">
+                  <dt>Terminée</dt>
+                  <dd>
+                    {mission.doneAt
+                      ? momentLabel(mission.doneAt, now, timeZone)
+                      : 'Heure non enregistrée'}
+                  </dd>
+                </div>
+              ) : (
+                <div>
+                  <dt>Échéance</dt>
+                  <dd>{formatHour(missionDue(mission, arrival.checkIn), timeZone)}</dd>
+                </div>
+              )}
             </dl>
             <span className={`step__status step__status--${mission.status}`}>
               {missionStatusLabels[mission.status]}
