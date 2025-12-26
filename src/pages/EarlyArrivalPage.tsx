@@ -5,11 +5,12 @@ import { EmptyState } from '../components/EmptyState'
 import { marginLabel } from '../components/marginLabel'
 import { Modal } from '../components/Modal'
 import type { PreparationMargin } from '../domain/schedule'
-import { simulateArrival } from '../domain/simulation'
+import { simulateArrival, simulationVerdict } from '../domain/simulation'
 import { addMinutes, dateInputValue, formatHour, timeInputValue, toZonedIso } from '../lib/time'
 import { buildRotationView } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
 import { SimulatedSteps } from './simulation/SimulatedSteps'
+import { SimulationVerdict } from './simulation/SimulationVerdict'
 import './EarlyArrivalPage.css'
 
 function marginTone(margin: PreparationMargin) {
@@ -45,7 +46,11 @@ export function EarlyArrivalPage() {
     ? toZonedIso(dateInputValue(arrival.checkIn, timeZone), requestedTime, timeZone)
     : arrival.checkIn
   const simulation = simulateArrival(arrival.checkIn, proposedCheckIn, missions)
+  const verdict = simulationVerdict(simulation)
   const unchanged = proposedCheckIn === arrival.checkIn
+  const blockingIncidents = view.incidents.filter(
+    (incident) => incident.blocking && !incident.closedAt,
+  )
 
   function applyProposedTime() {
     dispatch({
@@ -54,8 +59,15 @@ export function EarlyArrivalPage() {
       checkIn: proposedCheckIn,
       actorId: currentPerson.id,
     })
-    notify(`Arrivée déplacée à ${formatHour(proposedCheckIn, timeZone)}.`)
-    navigate(`/rotations/${rotationId}`)
+    const moved = `Arrivée déplacée à ${formatHour(proposedCheckIn, timeZone)}.`
+    const toMove =
+      verdict.kind !== 'move'
+        ? ''
+        : verdict.steps.length === 1
+          ? ' Une étape reste à déplacer, elle apparaît dans les urgences.'
+          : ` ${verdict.steps.length} étapes restent à déplacer, elles apparaissent dans les urgences.`
+    notify(moved + toMove)
+    navigate(`/rotations/${rotationId}#etapes`)
   }
 
   return (
@@ -90,10 +102,24 @@ export function EarlyArrivalPage() {
         </label>
       </div>
 
+      {!unchanged && (
+        <SimulationVerdict
+          verdict={verdict}
+          deadline={simulation.deadline}
+          rotationId={view.rotation.id}
+          blockingIncidents={blockingIncidents}
+          people={state.people}
+          timeZone={timeZone}
+        />
+      )}
+
       <div className="simulation__compare">
         <div className={`margin-card margin-card--${marginTone(simulation.before)}`}>
           <span>Aujourd’hui, arrivée à {formatHour(arrival.checkIn, timeZone)}</span>
           <strong>{marginLabel(simulation.before)}</strong>
+          <small>
+            Préparation à terminer avant {formatHour(simulation.currentDeadline, timeZone)}
+          </small>
         </div>
         <div className={`margin-card margin-card--${marginTone(simulation.after)}`}>
           <span>Si l’arrivée passe à {formatHour(proposedCheckIn, timeZone)}</span>
@@ -130,10 +156,17 @@ export function EarlyArrivalPage() {
               <del>{formatHour(arrival.checkIn, timeZone)}</del> →{' '}
               <strong>{formatHour(proposedCheckIn, timeZone)}</strong>
             </p>
-            {marginTone(simulation.after) !== 'ok' && (
+            {verdict.kind === 'move' && (
               <p className="field__error">
-                {marginLabel(simulation.after)} : l’arrivée passera à risque. Les créneaux des
-                missions ne sont pas déplacés.
+                {marginLabel(simulation.after)} : l’arrivée passera à risque. Les créneaux ne sont
+                pas déplacés, il restera à revoir{' '}
+                {verdict.steps.map((step) => step.mission.label.toLowerCase()).join(' et ')}.
+              </p>
+            )}
+            {verdict.kind === 'unknown' && (
+              <p className="field__error">
+                {marginLabel(simulation.after)} : la marge restera inconnue tant que le créneau
+                manque.
               </p>
             )}
             <div className="form__actions">

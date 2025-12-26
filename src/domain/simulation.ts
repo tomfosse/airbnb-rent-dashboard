@@ -5,11 +5,25 @@ import type { Mission } from './types'
 export interface ArrivalSimulation {
   currentCheckIn: string
   proposedCheckIn: string
+  currentDeadline: string
   deadline: string
   before: PreparationMargin
   after: PreparationMargin
   lateSteps: PlannedStep[]
   openSteps: Mission[]
+}
+
+export type SimulationVerdict =
+  | { kind: 'done' }
+  | { kind: 'fits'; end: string; minutes: number }
+  | { kind: 'move'; steps: PlannedStep[] }
+  | { kind: 'unknown'; missing: Mission[] }
+
+export function simulationVerdict({ after, lateSteps }: ArrivalSimulation): SimulationVerdict {
+  if (after.kind === 'complete') return { kind: 'done' }
+  if (after.kind === 'unknown') return { kind: 'unknown', missing: after.missing }
+  if (lateSteps.length > 0) return { kind: 'move', steps: lateSteps }
+  return { kind: 'fits', end: after.end, minutes: after.minutes }
 }
 
 export function simulateArrival(
@@ -29,6 +43,7 @@ export function simulateArrival(
   return {
     currentCheckIn,
     proposedCheckIn,
+    currentDeadline: preparationDeadline(currentCheckIn),
     deadline,
     before,
     after,
