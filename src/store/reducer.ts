@@ -18,7 +18,9 @@ export type RelaisAction =
   | { type: 'mission/complete'; missionId: string; actorId: string }
   | {
       type: 'incident/report'
-      incident: Pick<Incident, 'rotationId' | 'kind' | 'note' | 'blocking' | 'ownerId'>
+      incident: Pick<Incident, 'rotationId' | 'kind' | 'note' | 'blocking' | 'ownerId'> & {
+        id?: string
+      }
       actorId: string
     }
   | { type: 'incident/close'; incidentId: string; actorId: string }
@@ -144,10 +146,12 @@ export function relaisReducer(state: RelaisState, action: RelaisAction): RelaisS
       })
     }
     case 'incident/report': {
+      const { id } = action.incident
+      if (id && state.incidents.some((report) => report.id === id)) return state
       const reportedAt = addMinutes(state.clock, 1)
       const incident: Incident = {
         ...action.incident,
-        id: `inc-${state.incidents.length + 1}`,
+        id: id ?? `inc-${state.incidents.length + 1}`,
         reportedBy: action.actorId,
         reportedAt,
         closedAt: null,

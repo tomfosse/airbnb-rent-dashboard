@@ -24,6 +24,10 @@ const actionSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('incident/report'),
     incident: z.object({
+      id: z
+        .string()
+        .regex(/^inc-[a-z0-9-]{8,64}$/)
+        .optional(),
       rotationId: id,
       kind: incidentKind,
       note: z.string().trim().min(1).max(2000),

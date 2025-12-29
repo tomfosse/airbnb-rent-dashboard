@@ -82,6 +82,26 @@ describe('relaisReducer', () => {
     expect(relaisReducer(once, action)).toBe(once)
   })
 
+  it('does not create the same incident twice when it is sent again', () => {
+    const action = {
+      type: 'incident/report',
+      incident: {
+        id: 'inc-5d0c1f8e',
+        rotationId: 'rot-canal',
+        kind: 'water',
+        note: 'Fuite sous l’évier',
+        blocking: true,
+        ownerId: 'claire',
+      },
+      actorId: 'ines',
+    } as const
+    const once = relaisReducer(state, action)
+    const twice = relaisReducer(once, action)
+
+    expect(twice).toBe(once)
+    expect(twice.incidents.filter((incident) => incident.id === 'inc-5d0c1f8e')).toHaveLength(1)
+  })
+
   it('keeps the author and time when an incident is closed', () => {
     const next = relaisReducer(state, {
       type: 'incident/close',

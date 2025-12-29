@@ -3,7 +3,15 @@ import type { FormEvent } from 'react'
 import { Modal } from './Modal'
 import { incidentKindLabels } from '../domain/labels'
 import type { IncidentKind } from '../domain/types'
+import { ApiError } from '../store/http'
 import { useRelais } from '../store/useRelais'
+import {
+  clearIncidentDraft,
+  loadIncidentDraft,
+  newIncidentId,
+  saveIncidentDraft,
+} from './incidentDraft'
+import type { IncidentDraft } from './incidentDraft'
 
 interface IncidentFormProps {
   rotationId: string
@@ -18,16 +26,34 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
   const canFlagBlocking = currentPerson.role !== 'cleaner'
   const managers = state.people.filter((person) => person.role !== 'cleaner')
 
-  const [kind, setKind] = useState<IncidentKind | ''>('')
-  const [note, setNote] = useState('')
-  const [ownerId, setOwnerId] = useState(managers[0]?.id ?? currentPerson.id)
-  const [blocking, setBlocking] = useState(false)
+  const [restored] = useState(() => loadIncidentDraft(rotationId))
+  const [draft, setDraft] = useState<IncidentDraft>(
+    () =>
+      restored ?? {
+        id: newIncidentId(),
+        kind: '',
+        note: '',
+        ownerId: managers[0]?.id ?? currentPerson.id,
+        blocking: false,
+      },
+  )
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const { kind, note, ownerId, blocking } = draft
+
+  function change(patch: Partial<IncidentDraft>) {
+    const next = { ...draft, ...patch }
+    setDraft(next)
+    saveIncidentDraft(rotationId, next)
+  }
 
   function handleKindChange(nextKind: IncidentKind) {
-    setKind(nextKind)
-    setBlocking(nextKind === 'access' || nextKind === 'water')
+    change({ kind: nextKind, blocking: nextKind === 'access' || nextKind === 'water' })
+  }
+
+  function handleCancel() {
+    clearIncidentDraft(rotationId)
+    onClose()
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -46,19 +72,23 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
     try {
       await perform({
         type: 'incident/report',
-        incident: { rotationId, kind, note: note.trim(), blocking, ownerId },
+        incident: { id: draft.id, rotationId, kind, note: note.trim(), blocking, ownerId },
         actorId: currentPerson.id,
       })
+      clearIncidentDraft(rotationId)
+      const owner = managers.find((person) => person.id === ownerId)?.name ?? 'l’hôte'
       notify(
         blocking
-          ? 'Incident enregistré : l’arrivée est désormais à risque.'
-          : 'Incident enregistré.',
+          ? `Incident envoyé à ${owner}. Il bloque l’arrivée et apparaît dans ses urgences.`
+          : `Incident envoyé à ${owner}.`,
       )
       onClose()
-    } catch {
+    } catch (reason) {
       setSaving(false)
       setError(
-        'L’incident n’a pas pu être enregistré. Votre saisie est conservée : vérifiez la connexion puis réessayez.',
+        reason instanceof ApiError && reason.status > 0
+          ? reason.message
+          : 'Envoi impossible, la connexion semble coupée. Votre saisie reste sur cet appareil : réessayez quand le réseau revient, l’incident ne sera pas créé deux fois.',
       )
     }
   }
@@ -66,6 +96,11 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
   return (
     <Modal title="Signaler un incident" description={propertyName} onClose={onClose}>
       <form className="form" onSubmit={handleSubmit} noValidate>
+        {restored && (
+          <p className="field__hint">
+            Brouillon retrouvé : cet incident n’a pas encore été envoyé.
+          </p>
+        )}
         <label className="field">
           Type d’incident
           <select
@@ -91,7 +126,7 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
             name="note"
             autoComplete="off"
             value={note}
-            onChange={(event) => setNote(event.target.value)}
+            onChange={(event) => change({ note: event.target.value })}
             placeholder="Ce que vous avez constaté, ce qui a déjà été tenté…"
           />
         </label>
@@ -102,7 +137,7 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
             name="owner"
             autoComplete="off"
             value={ownerId}
-            onChange={(event) => setOwnerId(event.target.value)}
+            onChange={(event) => change({ ownerId: event.target.value })}
           >
             {managers.map((person) => (
               <option key={person.id} value={person.id}>
@@ -118,13 +153,15 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
               type="checkbox"
               name="blocking"
               checked={blocking}
-              onChange={(event) => setBlocking(event.target.checked)}
+              onChange={(event) => change({ blocking: event.target.checked })}
             />
             Bloque l’arrivée du prochain voyageur
           </label>
         ) : (
           <p className="field__hint">
-            L’hôte décidera si cet incident bloque l’arrivée du prochain voyageur.
+            {blocking
+              ? 'Un problème d’accès ou une fuite bloque l’arrivée par défaut : l’hôte le verra dans ses urgences et pourra changer ce choix.'
+              : 'L’hôte décidera si cet incident bloque l’arrivée du prochain voyageur.'}
           </p>
         )}
 
@@ -133,13 +170,18 @@ export function IncidentForm({ rotationId, propertyName, onClose }: IncidentForm
             {error}
           </p>
         )}
+        {saving && (
+          <p className="field__hint" role="status">
+            Envoi en cours, gardez cette fenêtre ouverte.
+          </p>
+        )}
 
         <div className="form__actions">
-          <button type="button" className="button" onClick={onClose}>
+          <button type="button" className="button" onClick={handleCancel} disabled={saving}>
             Annuler
           </button>
           <button type="submit" className="button button--primary" disabled={saving}>
-            {saving ? 'Enregistrement…' : error ? 'Réessayer' : 'Enregistrer l’incident'}
+            {saving ? 'Envoi…' : error ? 'Réessayer l’envoi' : 'Envoyer l’incident'}
           </button>
         </div>
       </form>

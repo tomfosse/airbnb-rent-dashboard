@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Person, RelaisState } from '../domain/types'
 import { LoginPage } from '../pages/LoginPage'
@@ -88,6 +88,7 @@ function Workspace({ mode, snapshot, user, children }: WorkspaceProps) {
   const [state, dispatch] = useReducer(relaisReducer, snapshot, (initial) =>
     demo ? loadDemoState(initial) : initial,
   )
+  const latest = useRef(state)
   const [offline, setOffline] = useState(false)
   const [toast, setToast] = useState<ToastMessage | null>(null)
   const [personId, setPersonId] = useState(
@@ -95,6 +96,7 @@ function Workspace({ mode, snapshot, user, children }: WorkspaceProps) {
   )
 
   useEffect(() => {
+    latest.current = state
     if (demo) saveDemoState(baseline, state)
   }, [demo, baseline, state])
 
@@ -116,26 +118,31 @@ function Workspace({ mode, snapshot, user, children }: WorkspaceProps) {
         dispatch(action)
         return
       }
+      const before = latest.current
       dispatch(action)
       try {
         const saved = await api.act(action)
         dispatch({ type: 'state/replace', state: saved.state })
       } catch (error) {
         const fresh = await api.state().catch(() => null)
-        if (fresh) dispatch({ type: 'state/replace', state: fresh })
-        notify(error instanceof Error ? error.message : 'La modification n’a pas été enregistrée.')
+        dispatch({ type: 'state/replace', state: fresh ?? before })
         throw error
       }
     },
-    [demo, offline, notify],
+    [demo, offline],
   )
 
   const send = useCallback(
     (action: RelaisAction) => {
       if (demo) dispatch(action)
-      else perform(action).catch(() => undefined)
+      else
+        perform(action).catch((error: unknown) =>
+          notify(
+            error instanceof Error ? error.message : 'La modification n’a pas été enregistrée.',
+          ),
+        )
     },
-    [demo, perform],
+    [demo, perform, notify],
   )
 
   const resetDemo = useCallback(async () => {
