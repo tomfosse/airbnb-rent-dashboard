@@ -6,6 +6,7 @@ import { missionStatusLabels } from '../../domain/labels'
 import { formatDay, formatHour } from '../../lib/time'
 import { canManageProperty } from '../../store/selectors'
 import type { AssignedMission } from '../../store/selectors'
+import { ApiError } from '../../store/http'
 import { useRelais } from '../../store/useRelais'
 
 interface MissionCardProps {
@@ -15,17 +16,29 @@ interface MissionCardProps {
 
 export function MissionCard({ assignment, highlighted = false }: MissionCardProps) {
   const { mission, property, arrival } = assignment
-  const { dispatch, currentPerson, notify } = useRelais()
+  const { perform, currentPerson, notify } = useRelais()
   const timeZone = property.timeZone
   const actorId = currentPerson.id
   const [reporting, setReporting] = useState(false)
+  const [sending, setSending] = useState(false)
 
-  function answer(
+  async function answer(
     type: 'mission/accept' | 'mission/decline' | 'mission/complete',
     message: string,
   ) {
-    dispatch({ type, missionId: mission.id, actorId })
-    notify(message)
+    setSending(true)
+    try {
+      await perform({ type, missionId: mission.id, actorId })
+      notify(message)
+    } catch (reason) {
+      notify(
+        reason instanceof ApiError && reason.status > 0
+          ? reason.message
+          : 'Pas de connexion : rien n’a été enregistré, réessayez quand le réseau revient.',
+      )
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -70,8 +83,9 @@ export function MissionCard({ assignment, highlighted = false }: MissionCardProp
               <button
                 type="button"
                 className="button button--primary"
+                disabled={sending}
                 onClick={() =>
-                  answer('mission/accept', `${mission.label} accepté, l’hôte est prévenu.`)
+                  void answer('mission/accept', `${mission.label} accepté, l’hôte est prévenu.`)
                 }
               >
                 <Check size={18} aria-hidden="true" />
@@ -80,8 +94,12 @@ export function MissionCard({ assignment, highlighted = false }: MissionCardProp
               <button
                 type="button"
                 className="button button--danger"
+                disabled={sending}
                 onClick={() =>
-                  answer('mission/decline', `${mission.label} refusé, la mission revient à l’hôte.`)
+                  void answer(
+                    'mission/decline',
+                    `${mission.label} refusé, la mission revient à l’hôte.`,
+                  )
                 }
               >
                 <X size={18} aria-hidden="true" />
@@ -94,8 +112,9 @@ export function MissionCard({ assignment, highlighted = false }: MissionCardProp
               <button
                 type="button"
                 className="button button--primary"
+                disabled={sending}
                 onClick={() =>
-                  answer('mission/complete', `${mission.label} terminé à ${property.name}.`)
+                  void answer('mission/complete', `${mission.label} terminé à ${property.name}.`)
                 }
               >
                 <CheckCheck size={18} aria-hidden="true" />
