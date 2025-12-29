@@ -120,6 +120,33 @@ describe('accounts mode', () => {
     expect(other.statusCode).toBe(403)
   })
 
+  it('keeps a single incident when the phone sends the report again', async () => {
+    const app = await buildApp({ config: testConfig(), db })
+    const headers = await signIn(app, 'ines@example.com')
+    const report = {
+      type: 'incident/report',
+      incident: {
+        id: 'inc-7f3a9c2e-41d0',
+        rotationId: 'rot-canal',
+        kind: 'access',
+        note: 'La serrure bloque à mi-course.',
+        blocking: true,
+        ownerId: 'claire',
+      },
+      actorId: 'ines',
+    }
+    const send = () =>
+      app.inject({ method: 'POST', url: '/api/actions', headers, payload: { action: report } })
+
+    expect((await send()).statusCode).toBe(200)
+    const retry = await send()
+    expect(retry.statusCode).toBe(200)
+    const incidents = retry
+      .json()
+      .state.incidents.filter((incident: { id: string }) => incident.id === 'inc-7f3a9c2e-41d0')
+    expect(incidents).toHaveLength(1)
+  })
+
   it('rejects an action the API does not know', async () => {
     const app = await buildApp({ config: testConfig(), db })
     const headers = await signIn(app, 'claire@example.com')
