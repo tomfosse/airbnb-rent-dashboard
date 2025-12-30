@@ -65,6 +65,7 @@ export function UrgentList({ alerts, now }: UrgentListProps) {
               <p className="urgent__what">
                 <strong>{property.name}</strong>
                 <span>{alert.label}</span>
+                {alert.detail && <small>{alert.detail}</small>}
               </p>
               <Link className="button urgent__action" to={actionPath(alert)}>
                 {actions[alert.code]}
