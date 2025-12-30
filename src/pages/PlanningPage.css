@@ -32,7 +32,7 @@
 }
 
 .planning__property small {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 400;
   color: var(--ink-faint);
 }
@@ -103,7 +103,7 @@
 
 .planning__stay small {
   flex-shrink: 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 400;
   color: var(--ink-soft);
 }
@@ -116,7 +116,7 @@
   align-items: center;
   gap: 4px;
   padding: 0 var(--space-2);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
@@ -255,4 +255,79 @@
 .planning__property-name:hover {
   color: var(--brand);
   text-decoration: underline;
+}
+
+.planning-list {
+  display: none;
+}
+
+.planning-list__day h2 {
+  margin-bottom: var(--space-2);
+  font-size: 1rem;
+}
+
+.planning-list ul {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.planning-list__item {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.planning-list__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.planning-list__times {
+  color: var(--ink-soft);
+}
+
+.planning-list__times strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.planning-list__mission {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.planning-list__slot {
+  white-space: nowrap;
+}
+
+.planning-list__empty {
+  display: none;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .planning-list {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .planning-list__empty {
+    display: block;
+  }
+
+  .planning__grid,
+  .planning__legend {
+    display: none;
+  }
 }

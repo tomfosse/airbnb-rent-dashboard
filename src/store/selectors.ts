@@ -146,6 +146,7 @@ export interface UrgentAlert {
   key: string
   code: AlertCode
   label: string
+  detail?: string
   view: RotationView
   missionId?: string
   incidentId?: string
@@ -160,6 +161,7 @@ function alertsOf(view: RotationView): UrgentAlert[] {
         key: `${key}-${cause.code}-${cause.missionId ?? cause.incidentId ?? ''}`,
         code: cause.code as AlertCode,
         label: cause.label,
+        detail: view.incidents.find((incident) => incident.id === cause.incidentId)?.note,
         view,
         missionId: cause.missionId,
         incidentId: cause.incidentId,

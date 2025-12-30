@@ -92,6 +92,15 @@
   color: var(--ink-soft);
 }
 
+.arrival-card__deadline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.arrival-card--at_risk .arrival-card__deadline strong {
+  color: var(--risk);
+}
+
 .arrival-card__action {
   grid-area: action;
   display: inline-flex;
@@ -279,7 +288,7 @@
 
 .my-missions__status {
   padding: 1px 6px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   white-space: nowrap;
   color: var(--planned);
   background: var(--planned-bg);
@@ -462,6 +471,12 @@
   color: var(--ink-soft);
 }
 
+.urgent__what small {
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
 .urgent__item--risk .urgent__what span {
   color: var(--risk);
   font-weight: 500;
@@ -535,6 +550,10 @@
   .urgent__item {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
+  }
+
+  .urgent__action {
+    justify-self: start;
   }
 
   .urgent__deadline {
