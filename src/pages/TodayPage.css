@@ -279,7 +279,7 @@
 
 .my-missions__status {
   padding: 1px 6px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   white-space: nowrap;
   color: var(--planned);
   background: var(--planned-bg);

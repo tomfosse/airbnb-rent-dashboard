@@ -32,7 +32,7 @@
 }
 
 .planning__property small {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 400;
   color: var(--ink-faint);
 }
@@ -103,7 +103,7 @@
 
 .planning__stay small {
   flex-shrink: 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 400;
   color: var(--ink-soft);
 }
@@ -116,7 +116,7 @@
   align-items: center;
   gap: 4px;
   padding: 0 var(--space-2);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;

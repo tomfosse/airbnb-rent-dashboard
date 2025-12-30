@@ -228,7 +228,7 @@
 }
 
 .week-stays__stay small {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   opacity: 0.8;
 }
 
@@ -251,7 +251,7 @@
 }
 
 .stays thead th {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 400;
   color: var(--ink-faint);
   white-space: nowrap;
@@ -275,7 +275,7 @@
 
 .stays small {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 400;
   color: var(--ink-faint);
 }
@@ -291,7 +291,7 @@
 
 .stays__tag {
   padding: 2px var(--space-2);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--risk);
   background: var(--risk-bg);
   border-radius: 999px;
@@ -324,7 +324,7 @@
 
 .arrival-info dt,
 .arrival-info__wifi dt {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--ink-faint);
 }
 
@@ -402,7 +402,7 @@
 
 .preparation-steps small {
   margin-left: var(--space-2);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--ink-faint);
 }
 
@@ -434,7 +434,7 @@
 }
 
 .team__role {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--ink-faint);
 }
 
@@ -526,7 +526,7 @@
 }
 
 .activity__date {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--ink-faint);
 }
 
@@ -596,7 +596,7 @@
 
   .stays td[data-label]::before {
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--ink-faint);
     content: attr(data-label);
   }
