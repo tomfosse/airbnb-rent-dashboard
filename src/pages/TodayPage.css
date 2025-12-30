@@ -92,6 +92,15 @@
   color: var(--ink-soft);
 }
 
+.arrival-card__deadline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.arrival-card--at_risk .arrival-card__deadline strong {
+  color: var(--risk);
+}
+
 .arrival-card__action {
   grid-area: action;
   display: inline-flex;

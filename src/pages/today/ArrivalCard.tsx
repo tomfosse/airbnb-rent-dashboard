@@ -39,6 +39,10 @@ export function ArrivalCard({ view, now }: ArrivalCardProps) {
         </div>
         {headline && <p className="arrival-card__cause">{headline.label}</p>}
         <ul className="arrival-card__meta">
+          <li className="arrival-card__deadline">
+            Prêt avant{' '}
+            <strong className="tabular">{formatHour(readiness.deadline, timeZone)}</strong>
+          </li>
           <li>{arrival.guests} voyageurs</li>
           <li>{marginLabel(readiness.margin)}</li>
           {otherCauses > 0 && (
