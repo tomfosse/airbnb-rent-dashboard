@@ -13,8 +13,9 @@ import {
   minutesBetween,
   toZonedIso,
 } from '../lib/time'
-import { buildRotationView, canManageProperty } from '../store/selectors'
+import { buildRotationView, canManageProperty, rotationViews } from '../store/selectors'
 import { useRelais } from '../store/useRelais'
+import { PlanningList } from './planning/PlanningList'
 import './PlanningPage.css'
 
 const PARIS = 'Europe/Paris'
@@ -68,6 +69,13 @@ export function PlanningPage() {
       <header>
         <h1>Planning des sept prochains jours</h1>
       </header>
+
+      <PlanningList
+        views={rotationViews(state, currentPerson)}
+        people={state.people}
+        from={state.clock}
+        until={addMinutes(weekStart, weekMinutes)}
+      />
 
       <div
         className="planning__grid"
