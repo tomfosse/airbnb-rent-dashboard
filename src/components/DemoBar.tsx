@@ -16,7 +16,7 @@ export function DemoBar() {
     <div className="demo-bar" role="region" aria-label="Commandes de la démo">
       <div className="demo-bar__inner">
         <p className="demo-bar__clock">
-          Démo arrêtée au {formatDay(state.clock, 'Europe/Paris')},{' '}
+          Démo fictive, figée au {formatDay(state.clock, 'Europe/Paris')} à{' '}
           {formatHour(state.clock, 'Europe/Paris')}
         </p>
         <label className="demo-bar__person">

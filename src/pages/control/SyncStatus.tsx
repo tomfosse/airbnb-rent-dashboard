@@ -12,7 +12,7 @@ function syncAge(lastSyncAt: string, now: string) {
 }
 
 export function SyncStatus() {
-  const { state } = useRelais()
+  const { state, mode } = useRelais()
   const { lastSyncAt } = state.airbnb
 
   if (!lastSyncAt) {
@@ -25,6 +25,15 @@ export function SyncStatus() {
   }
 
   const today = isSameDay(lastSyncAt, state.clock, PARIS)
+
+  if (mode === 'demo') {
+    return (
+      <p className="sync">
+        <span className="sync__dot" aria-hidden="true" />
+        Activité Airbnb simulée pour la démo
+      </p>
+    )
+  }
 
   return (
     <p className="sync">
