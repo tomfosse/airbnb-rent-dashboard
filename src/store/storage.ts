@@ -10,7 +10,12 @@ interface SavedDemo {
 }
 
 function baselineOf(snapshot: RelaisState) {
-  return `${snapshot.clock}|${snapshot.bookings.length}|${snapshot.missions.length}`
+  const text = JSON.stringify(snapshot)
+  let hash = 0x811c9dc5
+  for (let index = 0; index < text.length; index++) {
+    hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193)
+  }
+  return `${snapshot.clock}|${(hash >>> 0).toString(36)}`
 }
 
 export function loadDemoState(snapshot: RelaisState): RelaisState {
