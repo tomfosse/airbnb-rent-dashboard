@@ -4,6 +4,26 @@ Les changements notables de Rent manager sont listés ici. Le format suit [Keep 
 
 ## [Unreleased]
 
+### Ajouté
+
+- Bloc « À traiter maintenant » en tête du tableau de bord : incidents bloquants, étapes en retard ou sans responsable et marges de moins de 30 minutes, avec l’heure limite et un lien direct vers l’action.
+- Explication du statut sur la fiche de rotation, avec la règle qui le décide.
+- Heure réelle de fin de chaque étape, enregistrée quand elle est terminée.
+- Verdict de la simulation d’arrivée anticipée : l’horaire est tenable, ou les étapes à déplacer avec leur responsable.
+- Liste jour par jour des prochaines préparations sur téléphone, à la place de la grille.
+
+### Modifié
+
+- Le signalement d’un incident reste en brouillon sur l’appareil tant qu’il n’est pas envoyé, et dit clairement si l’envoi a réussi.
+- Un incident renvoyé après une coupure n’est jamais créé deux fois.
+- Une réponse à une mission n’est confirmée qu’une fois enregistrée.
+- Petits libellés plus contrastés et plus grands, heure limite affichée sur chaque arrivée.
+- La démo indique que ses données et l’activité Airbnb sont simulées.
+
+### Corrigé
+
+- Une modification que le serveur n’a pas reçue n’apparaît plus comme enregistrée.
+
 ## [1.1.0] - 2025-12-19
 
 ### Ajouté
