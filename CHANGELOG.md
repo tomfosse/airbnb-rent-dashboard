@@ -23,6 +23,7 @@ Les changements notables de Rent manager sont listés ici. Le format suit [Keep 
 ### Corrigé
 
 - Une modification que le serveur n’a pas reçue n’apparaît plus comme enregistrée.
+- La démo recharge les données du serveur quand elles changent, au lieu de garder l’ancienne copie du navigateur.
 
 ## [1.1.0] - 2025-12-19
 
